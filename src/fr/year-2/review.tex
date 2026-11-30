@@ -1,0 +1,44 @@
+\chapter{Bilan de la deuxième année}\label{chap:y2-review}
+
+\chapterlead{L'année de l'autonomie : six missions courtes, menées chacune de bout en bout, du besoin exprimé par l'équipe à un outil documenté et présenté.}
+
+\section{Ce que l'année a produit}\label{sec:y2-review-results}
+
+La deuxième année couvre les périodes en entreprise de l'été 2024 au printemps 2025. Ses six missions se répartissent entre les trois fils conducteurs du rapport.
+
+\textbf{Sur la plateforme de développement}, quatre missions. La montée de version de VS Code et de son catalogue de plus de trente-cinq extensions internes a été préparée, testée extension par extension et documentée (\cref{mis:y2s1-platform-upgrade}). La connexion à SAS a été intégrée à l'éditeur en s'appuyant sur l'extension officielle et sur SASPy, puis présentée à l'équipe (\cref{mis:y2s1-sas-connection}). Ruff et BasedPyright ont remplacé Flake8 et Pyright, avec une configuration centralisée, un guide et une démonstration (\cref{mis:y2s2-ruff-basedpyright}). Enfin, une interface web a remplacé les fichiers épars dans lesquels étaient conservés identifiants et clés d'API (\cref{mis:y2s2-credentials-interface}).
+
+\textbf{Sur le callbot}, une première analyse en Python a croisé deux jeux de données pour comprendre les échecs que le tableau de bord de l'année précédente ne faisait que constater (\cref{mis:y2s1-callbot-performance}).
+
+\textbf{Sur les données}, un script a automatisé le transfert de fichiers volumineux d'un partage réseau vers AWS S3, après la comparaison chronométrée de plusieurs méthodes (\cref{mis:y2s2-smb-to-s3}). Il a ensuite servi à déplacer plus de 500~Go de données SAS.
+
+\begin{keyfigures}[4]
+  \keyfigure{6}{missions de deux à trois semaines}
+  \keyfigure{35+}{extensions internes testées pour la montée de version}
+  \keyfigure{$\approx$ 10 ×}{analyse plus rapide avec Ruff qu'avec Flake8}
+  \keyfigure{500+ Go}{de données SAS transférées vers AWS S3}
+\end{keyfigures}
+
+\section{Ce qui a changé dans ma façon de travailler}\label{sec:y2-review-lessons}
+
+\subsection{De l'exécution à la conduite d'une mission}
+
+En première année, on me confiait un sujet cadré. En deuxième année, on me confiait un besoin. La différence tient à tout ce qui précède et suit le développement : comprendre ce que les utilisateurs font aujourd'hui, comparer plusieurs solutions, en retenir une et le justifier, puis documenter, présenter et recueillir les retours. La mission sur Ruff et BasedPyright en est le meilleur exemple : la partie technique y pèse moins que le guide et la démonstration qui ont permis à l'équipe de s'en servir.
+
+\subsection{Mesurer avant de choisir}
+
+Deux missions reposent sur une mesure. Pour le transfert vers S3, c'est le chronométrage de cinq méthodes, dans deux situations, qui a désigné la bonne et écarté celle qui paraissait la plus directe. Pour la montée de version, c'est l'essai de chaque extension sur la version cible qui a fixé les versions retenues. Dans les deux cas, l'intuition de départ aurait conduit à un moins bon choix.
+
+\subsection{Livrer, c'est aussi nommer les limites}
+
+L'interface des identifiants a été livrée comme un prototype, avec ses limites écrites : un stockage en fichiers, une authentification à renforcer, pas de journal des accès. Les nommer a permis d'en faire le programme de son évolution, six mois plus tard (\cref{mis:y3s1-credentials-evolution}).
+
+\section{Les limites de l'année}\label{sec:y2-review-limits}
+
+Deux réserves doivent être faites. D'abord, à la fin du premier semestre, les deux livrables de plateforme étaient prêts mais pas encore entre les mains des utilisateurs : la montée de version attendait sa mise en production, et l'intégration de la connexion SAS n'avait pas fait l'objet d'une décision. Je n'ai donc pas pu, sur le moment, en mesurer l'usage. Ensuite, l'analyse du callbot est restée partielle : elle a montré où chercher, sur quels segments de clients et avec quelles données, sans produire encore de mesure d'ensemble.
+
+Sur le référentiel de compétences (annexe~\ref{chap:skills}), l'année est celle où les fiches de liaison passent le plus souvent du niveau \enquote{initiation} au niveau \enquote{savoir-faire} : pour l'intégration et le déploiement d'une solution, pour l'outillage de développement et pour la conception d'une application, ainsi que pour la communication en équipe (C0.3), qui apparaît dans les fiches à partir de l'été 2024.
+
+\section{Vers la troisième année}\label{sec:y2-review-next}
+
+L'été 2025 a été consacré presque entièrement au callbot : l'analyse partielle de l'hiver est devenue une évaluation complète, avec une méthode d'appariement des appels et une comparaison systématique avec les saisies des conseillers (\cref{mis:y3s1-callbot-evaluation}). Dans le même temps, deux sujets ouverts cette année appelaient une suite : l'interface des identifiants et, sur la plateforme, le besoin de savoir à tout moment sur quel serveur on travaille et pour combien de temps. La troisième année les reprend tous les trois, avant de s'attaquer au chantier le plus vaste du parcours, la sortie de SAS.
