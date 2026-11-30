@@ -1,0 +1,204 @@
+\mission{Analyse et évaluation de la performance du callbot}{y3s1-callbot-evaluation}
+
+\missioncard{
+  period       = {Juin -- novembre 2025, sur deux périodes en entreprise},
+  context      = {Le callbot accueille les appels entrants : il identifie le client et annonce un motif d'appel avant de passer la main à un conseiller. Restait à établir ce que valent ces deux prédictions.},
+  objective    = {Mesurer la qualité de l'identification et la justesse des motifs prédits en les confrontant aux saisies des conseillers, puis en tirer des pistes d'amélioration.},
+  role         = {Exploration des données, conception de la méthode d'appariement, analyses, visualisations et restitution.},
+  team         = {Mon maître d'apprentissage et les collaborateurs chargés du callbot ; restitution aux équipes métier et techniques.},
+  stack        = {Python, Jupyter Notebook, matplotlib, seaborn, plotly, GitLab},
+  deliverables = {Notebooks d'analyse, méthode d'appariement des appels, matrice de confusion des motifs, présentation de synthèse et trois recommandations d'amélioration.},
+  skills       = {C3.2 Traitement de l'information ; C0.3 Savoir communiquer en équipe},
+}
+
+\subsection{Contexte et objectifs}
+
+Cette mission referme un fil ouvert en première année. J'avais d'abord exploré les données du callbot et construit un tableau de bord pour en suivre l'activité (\cref{mis:y1s2-callbot-dashboard}), puis mené une première analyse de ses performances (\cref{mis:y2s1-callbot-performance}). Il restait à répondre à la question de fond : quand le callbot se prononce, a-t-il raison ?
+
+Le \glslink{callbot}{callbot}~\cite{callbot_ai} intervient au tout début d'un appel entrant. Il identifie automatiquement le client, propose une première estimation du motif de l'appel, puis transfère la communication à un conseiller. À la fin de la conversation, le conseiller saisit et valide les informations exactes de l'appel. Cette saisie fait foi : c'est la \glslink{ground_truth}{vérité terrain} à laquelle une prédiction automatique peut être comparée.
+
+L'évaluation portait donc sur deux questions, traitées dans cet ordre :
+
+\begin{enumerate}
+  \item \textbf{l'identification} : le client reconnu par le callbot est-il bien celui que le conseiller a eu en ligne ?
+  \item \textbf{le motif d'appel} : la raison annoncée par le callbot est-elle celle que le conseiller a retenue ?
+\end{enumerate}
+
+Répondre suppose de comparer les deux sources appel par appel. Or rien ne les relie : c'est la difficulté centrale de la mission, et l'essentiel de la méthode décrite ici. La~\cref{fig:y3s1-callbot-pipeline} en résume les étapes.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-pipeline}
+  \caption{Chaîne d'analyse de l'évaluation du callbot. Le contrôle global, en pointillé, compare les deux sources sans passer par l'appariement.}\label{fig:y3s1-callbot-pipeline}
+\end{figure}
+
+\subsection{Deux sources, deux périmètres}
+
+L'analyse a été menée en Python, dans des notebooks Jupyter, et ses figures tracées avec matplotlib~\cite{matplotlib_paper}, seaborn~\cite{seaborn_paper} et plotly~\cite{plotly_docs}. Elle reposait sur deux jeux de données, décrits dans le~\cref{tab:y3s1-callbot-sources}. Ils couvrent la même période, environ huit mois d'activité continue : assez pour lisser les effets de calendrier (jours ouvrés et fériés, variations saisonnières) et pour observer le comportement du callbot dans la durée.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les deux sources de l'évaluation.}\label{tab:y3s1-callbot-sources}
+  \begin{tabularx}{\linewidth}{@{}P{27mm}LL@{}}
+    \toprule
+    & \hd{Détections du callbot} & \hd{Saisies des conseillers} \\
+    \midrule
+    Contenu
+      & Ce que le système a détecté pendant l'appel : client identifié, motif présumé, horodatage.
+      & Ce que le conseiller a saisi et validé à l'issue de la conversation. \\
+    Statut
+      & Prédiction à évaluer.
+      & Référence, tenue pour exacte. \\
+    Période couverte
+      & Du 2~janvier au 25~août 2025, soit 235~jours.
+      & Du 2~janvier au 23~août 2025, soit 233~jours. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+L'exploration a d'abord montré que le callbot ne fait pas le même travail pour tous les appels. Deux segments coexistent :
+
+\begin{itemize}
+  \item \textbf{\gls{rcv}}, la relation client vie, pour les contrats d'assurance vie et d'épargne. Le callbot y remplit sa fonction la plus complète : il identifie le client \emph{et} qualifie le motif de son appel. Les demandes y sont assez structurées et prévisibles pour qu'une qualification automatique soit envisageable ;
+  \item \textbf{\gls{rcc}}, la relation client complémentaire, pour les assurances dommages (habitation, automobile, accidents de la vie). Le callbot se limite à identifier le client. Les demandes y sont plus variées, souvent urgentes, et mieux servies par l'intervention rapide d'un conseiller spécialisé.
+\end{itemize}
+
+Les saisies des conseillers sont elles aussi réparties entre deux bases : la base principale de gestion des contacts et une base complémentaire, consacrée à une autre typologie d'appels et de clients. L'évaluation se décompose ainsi en deux comparaisons distinctes, qui ne mesurent pas la même chose (\cref{tab:y3s1-callbot-pairs}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les deux paires comparées.}\label{tab:y3s1-callbot-pairs}
+  \begin{tabularx}{\linewidth}{@{}P{27mm}P{45mm}P{27mm}L@{}}
+    \toprule
+    \hd{Paire} & \hd{Rôle du callbot} & \hd{Référence} & \hd{Ce que la comparaison mesure} \\
+    \midrule
+    RCV -- base principale & Identifie le client et qualifie le motif & Base principale & Identification, puis motif d'appel \\
+    RCC -- base complémentaire & Identifie le client                      & Base complémentaire & Identification \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Apparier les appels sans identifiant commun}
+
+Dans chacune des deux sources, une ligne représente un appel. Mais aucune clé ne dit que telle détection du callbot et telle saisie d'un conseiller décrivent le même appel : les deux systèmes n'ont pas d'identifiant d'appel en commun. Avant toute mesure, il fallait donc reconstituer ce lien. C'est un problème classique d'\glslink{appariement}{appariement de données}~\cite{data_matching}, que j'ai résolu par deux règles appliquées l'une après l'autre.
+
+\subsubsection{Règle 1 : le même client}
+
+Le premier critère est l'identifiant du client, présent des deux côtés. Il ne suffit pas. Un même client peut appeler plusieurs fois dans la journée ou dans la semaine : rapprocher les deux sources sur ce seul identifiant associe chacun de ses appels à chacune des saisies qui le concernent. La relation obtenue est de type \glslink{many_to_many}{plusieurs-à-plusieurs}, et l'appariement reste ambigu.
+
+\subsubsection{Règle 2 : au même moment}
+
+Le second critère lève l'ambiguïté par la proximité temporelle. La saisie du conseiller est enregistrée peu après la détection du callbot, et l'écart entre les deux ne dépasse généralement pas 24~heures. Parmi les paires candidates d'un même client, seules celles dont les horodatages sont proches sont retenues. La~\cref{fig:y3s1-callbot-matching} illustre le principe sur un cas fictif.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-matching}
+  \caption{Principe de l'appariement, sur un exemple fictif : un client appelle deux fois à quelques jours d'intervalle.}\label{fig:y3s1-callbot-matching}
+\end{figure}
+
+Cette seconde règle ne repose pas sur une intuition : je l'ai vérifiée sur les données. La~\cref{fig:y3s1-callbot-time-gap} montre la distribution de l'écart pour les paires de même identifiant client. Pour la paire RCV -- base principale, près de la moitié des écarts se situent entre une et cinq minutes, et plus de quatre sur cinq sous le quart d'heure. Pour RCC -- base complémentaire, la saisie arrive un peu plus tard, mais plus de neuf écarts sur dix tiennent entre une minute et une demi-heure. Au-delà de 24~heures, il ne reste que 8,1\,\% et 1,8\,\% des paires : selon toute vraisemblance d'autres appels du même client, et non le même appel.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-time-gap}
+  \caption{Écart entre la détection du callbot et la saisie du conseiller, pour les paires de même identifiant client.}\label{fig:y3s1-callbot-time-gap}
+\end{figure}
+
+\subsubsection{Ce que l'appariement retrouve}
+
+Le taux d'appariement rapporte le nombre d'appels du callbot rattachés à une saisie au nombre total d'appels du callbot dans le segment. La~\cref{fig:y3s1-callbot-matching-rate} en donne l'évolution mensuelle. Le contraste entre les deux paires est net.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-matching-rate}
+  \caption{Taux d'appariement mensuel des deux paires, de janvier à août 2025.}\label{fig:y3s1-callbot-matching-rate}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{RCC -- base complémentaire : 71,8\,\% sur la période.} Le taux est satisfaisant et autorise une analyse fiable. Pour cette paire, il constitue en lui-même un indicateur de l'identification : un appel apparié est un appel pour lequel le client reconnu par le callbot est bien celui dont un conseiller a enregistré le contact quelques minutes plus tard. Le taux se maintient entre 76,7\,\% et 80,5\,\% de janvier à mai, puis recule nettement en juillet (57,9\,\%) et en août (55,2\,\%). J'ai signalé cette baisse comme un point à investiguer.
+  \item \textbf{RCV -- base principale : 13,1\,\% sur la période}, entre 10,3\,\% et 14,8\,\% selon les mois. Ce résultat modeste ne traduit pas une défaillance du callbot, mais une limite de la méthode : sans identifiant commun, et avec des horodatages plus complexes à rapprocher, toutes les correspondances ne peuvent pas être établies. S'y ajoute un effet mécanique repéré dès l'exploration : une part importante des appels RCV ne porte aucun identifiant client dans les données du callbot, et ces appels ne peuvent être rattachés à aucune saisie.
+\end{itemize}
+
+Cette limite n'empêchait pas de poursuivre. Sur les appels RCV effectivement appariés, il devenait possible de comparer le motif annoncé par le callbot à celui que le conseiller avait retenu. Pour ne pas dépendre de ce seul sous-ensemble, j'ai complété l'analyse par une comparaison globale des motifs sur l'ensemble des deux bases, sans appariement.
+
+\subsection{Comparer les motifs d'appel}
+
+\subsubsection{Deux nomenclatures à rapprocher}
+
+Le callbot et les conseillers ne classent pas les appels avec les mêmes mots. Après regroupement des libellés rares dans une modalité \enquote{Other}, la \glslink{nomenclature}{nomenclature} du callbot compte vingt-six motifs et celle des conseillers onze catégories. La première n'est pas exempte de doublons, comme ces deux variantes de \enquote{Déclaration ou information sinistre} que seule une majuscule distingue. Dire qu'une prédiction est juste suppose donc une table de correspondance entre les deux nomenclatures. Certains motifs du callbot n'y ont pas d'équivalent, par exemple \enquote{Demande non comprise} ou \enquote{Parler à un conseiller} : ils décrivent le déroulement de l'appel plutôt que son objet.
+
+\subsubsection{La matrice de confusion}
+
+La comparaison prend la forme d'une \glslink{matrice_confusion}{matrice de confusion}~\cite{confusion_matrix} : chaque ligne est un motif prédit par le callbot, chaque colonne une catégorie saisie par les conseillers, et chaque cellule compte les appels appariés qui tombent à ce croisement. Lorsque le callbot a raison, les appels d'une ligne se concentrent dans la colonne qui lui correspond ; lorsqu'il se trompe, ils se dispersent dans les autres. La matrice donne donc deux lectures à la fois : un taux global de reconnaissance, et la carte des confusions, motif par motif (\cref{fig:y3s1-callbot-confusion-matrix}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.74\linewidth]{y3s1/call-reasons-confusion-matrix}
+  \caption{Matrice de confusion des motifs d'appel : motifs prédits par le callbot (lignes) et catégories saisies par les conseillers (colonnes). Les valeurs sont masquées ; les repères signalent les confusions marquées (rouge) et les reconnaissances partielles (jaune).}\label{fig:y3s1-callbot-confusion-matrix}
+\end{figure}
+
+Trois constats se dégagent de la lecture de cette matrice.
+
+\begin{itemize}
+  \item \textbf{Les motifs standards et fréquents sont bien reconnus.} Pour ces catégories, les prédictions du callbot concordent avec les saisies des conseillers dans une forte proportion.
+  \item \textbf{Des zones de confusion marquées subsistent.} Pour certains croisements, les prédictions s'écartent nettement des saisies. Plusieurs causes sont possibles : un discours ambigu du client, des motifs complexes qui demandent une compréhension plus fine du contexte, ou les limites du modèle de prédiction.
+  \item \textbf{Entre les deux, des reconnaissances partielles.} Le callbot y approche le bon motif, sans régularité suffisante.
+\end{itemize}
+
+Au total, le callbot atteint un \textbf{taux de reconnaissance d'environ 80\,\%} : sur les appels appariés, le motif qu'il annonce est quatre fois sur cinq celui que le conseiller retient. Le résultat est honorable pour un système automatique, et il confirme la viabilité de l'approche tout en désignant les motifs à retravailler en priorité.
+
+\begin{confidentiality}
+  Les volumes d'appels et les métriques détaillées de performance sont des données métier sensibles : comme dans le rapport d'origine, ils ne sont pas publiés. Les graphiques de cette mission sont retracés à partir des seuls pourcentages, sans aucun effectif. La matrice de confusion est reproduite sans ses valeurs : il n'en reste que les libellés et les repères colorés.
+\end{confidentiality}
+
+\subsubsection{Le contrôle sans appariement}
+
+La comparaison globale a servi de garde-fou : elle met en regard la distribution des motifs annoncés par le callbot et celle des motifs saisis par les conseillers, toutes deux prises dans leur ensemble. Les tendances générales y sont cohérentes avec celles de l'analyse détaillée.
+
+Le même contrôle rappelle aussi ce qu'est un échantillon apparié. La~\cref{fig:y3s1-callbot-reasons-sample} compare, pour la base principale, la répartition des motifs saisis dans la base complète et parmi les seuls appels appariés. La plupart des catégories y pèsent un poids voisin, mais pas toutes : les successions représentent 20,3\,\% des saisies de la base complète et 8,2\,\% des appels appariés, quand les sinistres ITT passent de 6,8\,\% à 15,0\,\%. Le taux de 80\,\% décrit donc d'abord les appels que la méthode sait apparier, et c'est dans ce périmètre qu'il faut le lire.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-reasons-sample}
+  \caption{Motifs saisis par les conseillers dans la base principale : base complète et appels appariés (catégories communes aux dix plus fréquentes des deux distributions).}\label{fig:y3s1-callbot-reasons-sample}
+\end{figure}
+
+\subsubsection{Comprendre les erreurs}
+
+Un taux global dit combien de fois le callbot se trompe, pas dans quelles circonstances. Pour aller plus loin, j'ai appliqué un \glslink{arbre_decision}{arbre de décision} aux erreurs de reconnaissance~\cite{cart_book}. Ce modèle a ici un avantage décisif sur des méthodes plus puissantes : il se lit. Il découpe les appels par une suite de tests simples sur leurs caractéristiques et isole les situations où les erreurs se concentrent, ce qui se présente sans difficulté à des interlocuteurs qui ne sont pas statisticiens.
+
+\subsection{Résultats et restitution}
+
+\begin{keyfigures}
+  \keyfigure{8 mois}{de données analysées, du 2~janvier au 25~août 2025}
+  \keyfigure{$\approx$ 80\,\%}{des motifs d'appel reconnus, sur les appels appariés}
+  \keyfigure{3}{recommandations remises aux équipes}
+\end{keyfigures}
+
+Tout au long de la mission, j'ai organisé des réunions régulières avec mon maître d'apprentissage et les collaborateurs chargés du callbot, pour présenter les résultats intermédiaires et trier les points qui méritaient une réflexion supplémentaire. Quatre constats résument ce que l'analyse a fait remonter :
+
+\begin{itemize}
+  \item le callbot reconnaît environ 80\,\% des motifs sur les appels appariés, avec de bons résultats sur les demandes standards et fréquentes ;
+  \item les zones de confusion de la matrice désignent les motifs à traiter en priorité dans les évolutions du système ;
+  \item le recul du taux d'appariement RCC -- base complémentaire en juillet et en août reste à expliquer ;
+  \item faute d'identifiant d'appel commun aux deux systèmes, toute évaluation repose sur un appariement approché, qui laisse de côté une grande partie des appels RCV.
+\end{itemize}
+
+Une présentation de synthèse a ensuite été diffusée aux équipes métier et techniques, accompagnée de trois recommandations d'amélioration dont le détail relève des documents internes. Elle a engagé une réflexion collective sur les évolutions à apporter au système dans les mois suivants.
+
+\subsection{Difficultés et enseignements}
+
+La difficulté principale n'était pas statistique. Elle tenait à une question préalable : qu'a-t-on le droit de comparer ? La méthode d'appariement conditionne toute la portée des mesures qu'elle rend possibles. J'en retiens un réflexe : avant d'évaluer un système contre une référence, vérifier comment les deux se rejoignent, et dire quelle part des données ce rapprochement laisse de côté.
+
+Le faible taux d'appariement de la paire RCV -- base principale m'a aussi appris à présenter un résultat avec son périmètre : un taux mesuré sur une fraction des appels reste utile, à condition de dire sur quels appels il porte.
+
+Enfin, la restitution s'adressait à des publics différents. Une matrice de confusion ne se lit pas spontanément : un code de couleurs pour distinguer les bonnes reconnaissances, les reconnaissances partielles et les confusions marquées, et une synthèse en quelques messages, ont compté autant que l'analyse elle-même.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Huit mois de données du callbot ont été confrontés aux saisies des conseillers ; faute d'identifiant commun, les appels ont été appariés par l'identifiant du client et la proximité temporelle.
+    \item L'appariement retrouve 71,8\,\% des appels pour la paire RCC -- base complémentaire, mais 13,1\,\% pour RCV -- base principale : la limite vient de la méthode et des données, et elle a été présentée comme telle.
+    \item Sur les appels appariés, le callbot reconnaît environ 80\,\% des motifs d'appel ; la matrice de confusion localise les motifs à améliorer, et un arbre de décision a servi à caractériser les erreurs.
+    \item La restitution aux équipes métier et techniques s'est conclue par trois recommandations d'amélioration ; elle clôt l'étude du callbot commencée en première année (\cref{mis:y1s2-callbot-dashboard}, \cref{mis:y2s1-callbot-performance}).
+  \end{itemize}
+\end{takeaways}

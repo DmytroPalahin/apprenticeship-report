@@ -1,0 +1,33 @@
+\chapter{Premier semestre : mesurer, consolider, outiller}\label{chap:y3s1}
+
+\chapterlead{De l'été 2025 à janvier 2026, j'ai mené à son terme l'étude du callbot, ouverte en première année par un tableau de bord, fait évoluer l'interface de gestion des identifiants livrée au printemps 2025, puis écrit la première version d'une extension de VS Code qui dit à chacun sur quel serveur il travaille et de combien de temps il dispose avant le prochain nettoyage automatique.}
+
+Ce semestre ouvre la troisième et dernière année de l'alternance. Aucune de ses trois missions ne part de zéro : chacune reprend un travail des années précédentes pour le conclure, le consolider ou le prolonger.
+
+\begin{itemize}
+  \item \textbf{Mesurer.} L'évaluation du callbot (\cref{mis:y3s1-callbot-evaluation}) referme le fil ouvert par le tableau de bord de la première année (\cref{mis:y1s2-callbot-dashboard}) et poursuivi par une première analyse des performances en deuxième année (\cref{mis:y2s1-callbot-performance}). Cette fois, les prédictions du callbot sont confrontées, appel par appel, aux saisies des conseillers : c'est la mission la plus analytique du rapport.
+  \item \textbf{Consolider.} L'interface de gestion des identifiants, livrée au semestre précédent (\cref{mis:y2s2-credentials-interface}), avait trouvé ses utilisateurs et, avec eux, ses limites. Je l'ai fait évoluer sans en changer l'architecture (\cref{mis:y3s1-credentials-evolution}).
+  \item \textbf{Outiller.} Une nouvelle extension de VS Code (\cref{mis:y3s1-remote-servers-extension}) affiche dans l'éditeur le serveur distant utilisé et le temps restant avant le nettoyage automatique des processus. Elle a servi de point de départ à l'extension \code{session-management} du semestre suivant (\cref{mis:y3s2-session-management}).
+\end{itemize}
+
+Trois périodes en entreprise portent ce travail (\cref{tab:y3s1-missions}) : du 26~juin au 19~septembre, puis du 20~octobre au 14~novembre 2025, pour l'évaluation du callbot, l'évolution de l'interface des identifiants s'intercalant dans la seconde ; du 15~décembre 2025 au 9~janvier 2026 pour l'extension. Le bilan du semestre (\cref{sec:y3s1-review}) revient sur ce que ces missions ont en commun.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions du premier semestre de la troisième année.}\label{tab:y3s1-missions}
+  \begin{tabularx}{\linewidth}{@{}P{58mm}P{34mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Période} & \hd{Outils principaux} \\
+    \midrule
+    Analyse et évaluation de la performance du callbot (\cref{mis:y3s1-callbot-evaluation})
+      & Juin -- novembre 2025
+      & Python, Jupyter Notebook, matplotlib, seaborn, plotly \\
+    Évolution de l'interface de gestion des identifiants (\cref{mis:y3s1-credentials-evolution})
+      & Octobre -- novembre 2025, environ 2~semaines
+      & Flask, HTML, CSS, JavaScript, fichiers CSV chiffrés, Git \\
+    Extension VS Code de gestion des serveurs distants (\cref{mis:y3s1-remote-servers-extension})
+      & Décembre 2025 -- janvier 2026
+      & TypeScript, API de VS Code, JSON, GitLab \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,0 +1,51 @@
+% Why the time left matters: a long job started four hours before the automatic cleanup,
+% without and with the extension. The durations are those of the example of the original report.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % time t (hours) is drawn at x = 30 + 14.5 t
+  \tikzset{
+    rowlabel/.style={anchor=east, align=right, font=\aprheadfont\footnotesize\bfseries, text=aprink},
+    tick label/.style={font=\aprheadfont\scriptsize, text=aprmuted, anchor=north},
+    marker/.style={circle, fill=apraccent, draw=apraccent!80!black, line width=0.6pt,
+      inner sep=0pt, minimum size=2.6mm},
+    marker label/.style={font=\aprheadfont\scriptsize, text=apraccent!60!black, anchor=north},
+  }
+
+  % --- cleanup -------------------------------------------------------------------
+  \draw[draw=aprbad, line width=1pt] (88, -13) -- (88, 37);
+  \node[font=\aprheadfont\scriptsize\bfseries, text=aprbad, anchor=south] at (88, 37)
+    {\bi{nettoyage automatique}{automatic cleanup}};
+
+  % --- without the extension -------------------------------------------------------
+  \node[rowlabel] at (27, 27) {\bi{Sans\\ l'extension}{Without\\ the extension}};
+  \node[box bad, anchor=west, minimum width=58mm, minimum height=8mm, inner sep=0pt] (job) at (30, 27)
+    {\bi{traitement de 6 à 8 h, lancé sans visibilité}{6 to 8 h job, started blind}};
+  \draw[draw=aprmuted, dashed, line width=0.6pt] (88, 23) rectangle (146, 31);
+  \node[font=\aprheadfont\scriptsize, text=aprbad] at (117, 27)
+    {\bi{interrompu : calcul perdu}{interrupted: computation lost}};
+
+  % --- with the extension ----------------------------------------------------------
+  \node[rowlabel] at (27, 6) {\bi{Avec\\ l'extension}{With\\ the extension}};
+  \draw[link] (30, 2) -- (88, 2);
+  \node[box good, anchor=south west, minimum height=7mm] (info) at (30, 5.5)
+    {\bi{barre d'état : «~4 h restantes~»}{status bar: \enquote{4 h left}}};
+  \node[marker] at (30, 2) {};
+  \node[marker] (warn) at (59, 2) {};
+  \node[marker] (remind) at (80.75, 2) {};
+  \node[marker label] at (59, 0) {\bi{alerte}{warning}};
+  \node[marker label] at (80.75, 0) {\bi{rappel}{reminder}};
+  \node[font=\aprheadfont\scriptsize, text=aprgood!80!black, anchor=west, align=left] at (92, 6)
+    {\bi{décision prise en connaissance de cause :\\ lancer le traitement ou le reporter}
+        {an informed decision:\\ start the job or postpone it}};
+
+  % --- time axis -------------------------------------------------------------------
+  \draw[flow] (30, -13) -- (151, -13);
+  \foreach \x in {30, 59, 80.75, 88, 117, 146} {
+    \draw[draw=aprink!75, line width=0.6pt] (\x, -12) -- (\x, -14);
+  }
+  \node[tick label] at (30, -14.5) {\bi{maintenant}{now}};
+  \node[tick label] at (59, -14.5) {2 h};
+  \node[tick label, anchor=north east] at (82.5, -14.5) {3 h 30};
+  \node[tick label, anchor=north west] at (86.5, -14.5) {4 h};
+  \node[tick label] at (117, -14.5) {6 h};
+  \node[tick label] at (146, -14.5) {8 h};
+\end{tikzpicture}

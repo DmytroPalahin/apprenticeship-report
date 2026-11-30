@@ -1,0 +1,56 @@
+% Matching method of the callbot evaluation, on a made-up example: one customer, two calls.
+% Rule 1 (same customer identifier) gives four candidate pairs; rule 2 (time proximity) keeps two.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    lane/.style={draw=aprline, line width=0.6pt},
+    event/.style={box, minimum width=19mm, minimum height=8mm},
+    kept/.style={flow strong},
+    dropped/.style={->, draw=aprbad!85, line width=0.7pt, dashed},
+  }
+
+  % --- the two rules -------------------------------------------------------------
+  \node[step number] (r1) at (2.5, 37) {1};
+  \node[anchor=west] at (r1.east)
+    {\textbf{\bi{Même identifiant client}{Same customer identifier}}
+     \textcolor{aprmuted}{\bi{: 2 appels $\times$ 2 saisies = 4 paires candidates}
+                             {: 2 calls $\times$ 2 records = 4 candidate pairs}}};
+  \node[step number] (r2) at (2.5, 30.5) {2};
+  \node[anchor=west] at (r2.east)
+    {\textbf{\bi{Proximité temporelle}{Time proximity}}
+     \textcolor{aprmuted}{\bi{: 2 paires retenues, 2 écartées}{: 2 pairs kept, 2 discarded}}};
+
+  % --- lanes ---------------------------------------------------------------------
+  \node[box muted, text width=24mm] (lbot) at (13, 18)
+    {\textbf{\bi{Détections du callbot}{Callbot detections}}};
+  \node[box muted, text width=24mm] (lref) at (13, 0)
+    {\textbf{\bi{Saisies des conseillers}{Advisors' records}}};
+  \draw[lane] (lbot.east) -- (150, 18);
+  \draw[lane] (lref.east) -- (150, 0);
+
+  % --- events of one customer ----------------------------------------------------
+  \node[event] (c1) at (55, 18) {\bi{appel 1}{call 1}};
+  \node[event] (b1) at (68, 0) {\bi{saisie 1}{record 1}};
+  \node[event] (c2) at (119, 18) {\bi{appel 2}{call 2}};
+  \node[event] (b2) at (132, 0) {\bi{saisie 2}{record 2}};
+
+  % --- candidate pairs -----------------------------------------------------------
+  \draw[dropped] (c1.south east) -- (b2.north west);
+  \draw[dropped] (c2.south west) -- (b1.north east);
+  \node[edge label, text=aprbad, align=center] at (93.5, 9)
+    {\bi{écart trop long :\\ ce n'est pas le même appel}{gap too long:\\ not the same call}};
+  \draw[kept] (c1.south) -- node[edge label, left=1mm] {\bi{écart court}{short gap}} (b1.north -| c1.south);
+  \draw[kept] (c2.south) -- node[edge label, right=1mm] {\bi{écart court}{short gap}} (b2.north -| c2.south);
+
+  % --- time axis -----------------------------------------------------------------
+  \draw[flow] (28, -15) -- (150, -15) node[edge label, below left=0.8mm and 0mm] {\bi{temps}{time}};
+  \draw[decorate, decoration={brace, mirror, amplitude=3pt}, draw=aprmuted]
+    (44, -8) -- node[note text, below=2pt] {\bi{un jour donné}{on a given day}} (79, -8);
+  \draw[decorate, decoration={brace, mirror, amplitude=3pt}, draw=aprmuted]
+    (108, -8) -- node[note text, below=2pt] {\bi{quelques jours plus tard}{a few days later}} (143, -8);
+
+  % --- legend --------------------------------------------------------------------
+  \draw[kept] (30, -24) -- (40, -24) node[right, text=aprmuted, font=\aprheadfont\scriptsize]
+    {\bi{paire retenue}{pair kept}};
+  \draw[dropped] (72, -24) -- (82, -24) node[right, text=aprmuted, font=\aprheadfont\scriptsize]
+    {\bi{paire candidate écartée}{candidate pair discarded}};
+\end{tikzpicture}
