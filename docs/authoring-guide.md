@@ -127,14 +127,16 @@ mini-conclusion of the mission, three to five items.
 
 Languages: `python`, `sas`, `sql`, `bash`, `typescript`, `json`, `yaml`, `toml`, `markdown`, `text`.
 Inline: `\code{pl.scan\_parquet}` for code and `\file{utils/sas\_common.py}` for paths (escape `_`,
-`#`, `%`, `&` as usual). Keep lines under 95 characters. Code is ASCII or French accents only.
+`#`, `%`, `&` as usual). Keep lines under 95 characters. A listing may contain ASCII and the
+accented letters of French, nothing else: no `œ`, arrow, long dash or box-drawing character.
 
 ### Text
 
 | Command | Use |
 | --- | --- |
 | `\enquote{...}` | quotation marks of the language |
-| `\gls{key}`, `\glspl{key}`, `\Gls{key}` | a term of the glossary or an acronym |
+| `\gls{key}`, `\glspl{key}`, `\Gls{key}` | a term of the glossary or an acronym, printed with the name of its entry |
+| `\glslink{key}{<text>}` | the same link, with the words you choose |
 | `\cite{key}` | a source of `references.bib` |
 | `\cref{label}`, `\Cref{label}` | "figure 4.2", "mission 4.1", "tableau 4.1"; never write the word yourself |
 | `\link{<url>}{<text>}` | coloured hyperlink; plain `\url{...}` for a visible address |
@@ -222,12 +224,9 @@ occurrence. An entry that no text uses is not printed.
 pages are `@online` entries with `url`, and `urldate` when known. Cite only real sources that you
 can name precisely: official documentation, books, papers. Never invent a reference.
 
-**While a chapter is being written** by several people at once, do not edit the three files above.
-Put your new entries in files of your own, named after your chapter id; they are loaded
-automatically and merged later:
-
-- `src/fr/glossary/new-<chapter-id>.tex`
-- `src/common/bibliography/new-<chapter-id>.bib`
+When the name of an entry does not fit the sentence (a plural, a capital at the start of a
+sentence, an elision), either give the entry the right forms once, with the options `text=` and
+`plural=`, or write the words yourself at that place with `\glslink{key}{les mots exacts}`.
 
 ---
 
@@ -298,7 +297,9 @@ make draft ONLY=year-2/s1 L=en       # the same chapter of the English edition
 make fr                              # the whole French edition
 ```
 
-`ONLY` takes one or several path prefixes separated by commas. Without `make`:
+`ONLY` takes one or several path prefixes separated by commas. The PDF and its log are written
+outside the repository, in `$(BUILD_DIR)/draft-<lang>/`; the command prints the path. Without
+`make`:
 
 ```bash
 cd src
@@ -306,7 +307,7 @@ REPORT_ONLY=year-2/s1 latexmk -outdir=/tmp/apr-build/y2s1 -auxdir=/tmp/apr-build
 ```
 
 A chapter is ready when it builds without error, without undefined reference or citation, and
-without `Overfull \hbox` wider than 2 pt.
+without `Overfull \hbox` wider than 2 pt, and when `make lint` accepts it in both editions.
 
 ---
 
