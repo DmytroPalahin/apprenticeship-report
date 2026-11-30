@@ -1,0 +1,53 @@
+% Première année, premier semestre : bilan.
+\section{Bilan du semestre}\label{sec:y1s1-review}
+
+\subsection{Ce que le semestre a produit}
+
+En deux périodes et environ deux mois de présence, ce premier semestre a rempli son rôle : me rendre capable de travailler avec les outils et les données du Data Lab. Il se résume en quatre acquis.
+
+\begin{itemize}
+  \item \textbf{Deux frameworks étudiés et pratiqués.} J'ai appris à lire et à écrire un pipeline Kedro (\cref{mis:y1s1-kedro}), puis à suivre des entraînements de modèles dans MLflow (\cref{mis:y1s1-mlflow}), sur plusieurs projets de test reliant les deux outils.
+  \item \textbf{Une formation.} Deux jours auprès de l'éditeur m'ont donné les bases de SAS et de son langage macro (\cref{mis:y1s1-sas-training}).
+  \item \textbf{Une première analyse utile à l'équipe.} La comparaison d'une table SAS et de sa copie dans le DataLake (\cref{mis:y1s1-table-comparison}) a établi que les deux versions partageaient 3\,203\,227 lignes identiques, avec 0,01\,\% de lignes sans équivalent d'un côté et 0,18\,\% de l'autre, et a remis les lignes divergentes à l'équipe DataLake.
+  \item \textbf{Une connaissance du contexte.} L'intégration m'a présenté le Groupe, Société Générale Assurances, Sogécap et l'assurance vie, domaine que les cours d'économie de l'école abordaient eux aussi.
+\end{itemize}
+
+\subsection{Compétences acquises}
+
+Le~\cref{tab:y1s1-skills} rattache ces activités aux compétences du référentiel de l'école, avec les durées que j'avais déclarées dans les fiches de liaison des deux périodes.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Compétences du référentiel travaillées pendant le semestre.}\label{tab:y1s1-skills}
+  \begin{tabularx}{\linewidth}{@{}P{43mm}LP{31mm}@{}}
+    \toprule
+    \hd{Compétence} & \hd{Activité} & \hd{Durée} \\
+    \midrule
+    C0.1 Connaître l'entreprise et le monde du travail & Intégration : formations en ligne, présentation du Groupe, de Sogécap et de l'assurance vie & 2 à 3 jours \\
+    \addlinespace[2pt]
+    C4.3 Intégration de logiciels & Étude de Kedro, de MLflow et de kedro-mlflow ; mini-projets & 1,5 à 2 semaines \\
+    \addlinespace[2pt]
+    C3.2 Traitement de l'information & Comparaison des tables SAS et DataLake, en Python et SQL & 1,5 à 2 semaines, puis 1 à 1,5 semaine \\
+    \addlinespace[2pt]
+    C3.2 Traitement de l'information & Formation au langage SAS et à son langage macro & 2 jours \\
+    \addlinespace[2pt]
+    C4.3 Intégration de logiciels & Premiers pas dans le développement d'une extension VS Code & 1 à 1,5 semaine \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ces activités ont fait écho aux enseignements de l'école. Les cours de programmation en Python et en SQL fournissaient les bases de la manipulation de tables que la comparaison a mises en œuvre à grande échelle. La logique du langage macro de SAS, factoriser et paramétrer un traitement, était celle que nous appliquions en cours pour améliorer notre code.
+
+\subsection{Difficultés et enseignements}
+
+Le semestre a été dense : en deux mois, il a fallu découvrir une entreprise, une équipe, deux frameworks, un langage et un premier jeu de données réelles. La façon de faire qui m'a le mieux réussi est restée la même d'un sujet à l'autre : lire la documentation, puis construire aussitôt un petit projet qui oblige à s'en servir. C'est en écrivant un pipeline de deux nœuds que j'ai compris Kedro, et en comparant dix exécutions que j'ai compris l'intérêt de MLflow.
+
+La comparaison de tables m'a appris autre chose : la rigueur que demande un chiffre. Annoncer que deux tables concordent à 0,18\,\% près suppose d'avoir défini ce que l'on compare, traité les doublons et gardé la trace de chaque ligne écartée.
+
+Ce semestre a enfin confirmé mon orientation. Mon intérêt pour l'ingénierie des données et pour le \gls{mlops} en est sorti renforcé.
+
+\subsection{Vers le second semestre}
+
+La seconde période a aussi amorcé un changement de technologie. Avec mon maître d'apprentissage, j'ai commencé à développer une extension pour VS Code destinée aux fichiers YAML qui décrivent les jeux de données et les modèles d'un projet : l'idée était de les visualiser et de les configurer rapidement, tout au long du cycle d'apprentissage des modèles. Après Python et SAS, il a donc fallu découvrir TypeScript et JavaScript, et comprendre comment se construit une extension.
+
+Ce premier essai, dans le prolongement direct de l'étude de Kedro et de MLflow, a ouvert une voie. Dès le second semestre, le développement d'extensions pour VS Code est devenu l'un des fils conducteurs de mon alternance, avec cette fois un besoin précis et des utilisateurs identifiés (\cref{mis:y1s2-vscode-extension}).

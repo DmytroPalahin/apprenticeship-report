@@ -1,0 +1,25 @@
+% What the SAS macro language does: the macro processor rewrites the program into plain
+% SAS code before anything is executed.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+    snippet/.style={box muted, font=\ttfamily\scriptsize, minimum height=7mm},
+  ]
+  \node[box, text width=29mm, minimum height=17mm] (source) at (-57, 0)
+    {\textbf{\bi{Programme}{Program}}\\ \bi{code SAS et\\ instructions macro}{SAS code and\\ macro statements}};
+  \node[box strong, text width=29mm, minimum height=17mm] (processor) at (-19, 0)
+    {\bi{Processeur macro}{Macro processor}\\[1pt]
+     {\mdseries\scriptsize \bi{substitue, répète,\\ choisit}{substitutes, repeats,\\ selects}}};
+  \node[box, text width=29mm, minimum height=17mm] (generated) at (19, 0)
+    {\textbf{\bi{Code SAS généré}{Generated SAS code}}\\ \bi{étapes DATA\\ et PROC}{DATA and\\ PROC steps}};
+  \node[box good, text width=29mm, minimum height=17mm] (run) at (57, 0)
+    {\textbf{\bi{Exécution}{Execution}}\\ \bi{tables, rapports,\\ fichiers}{tables, reports,\\ files}};
+  \draw[flow strong] (source) -- (processor);
+  \draw[flow strong] (processor) -- (generated);
+  \draw[flow strong] (generated) -- (run);
+
+  % one line before and after the macro processor
+  \node[snippet] (before) at (-51, -20) {proc export data=\&lib..\&table};
+  \node[snippet] (after) at (40, -20) {proc export data=work.evenements};
+  \draw[link] (source.south) -- (source.south |- before.north);
+  \draw[link] (generated.south) -- (generated.south |- after.north);
+  \draw[flow dashed] (before) -- node[edge label] {lib=work, table=evenements} (after);
+\end{tikzpicture}

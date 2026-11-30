@@ -1,0 +1,63 @@
+% Graph of the spaceflights practice project, as its two pipelines declare it:
+% rectangles are nodes (Python functions), rounded shapes are datasets.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+    data/.style={box accent, rounded corners=3.6mm, font=\ttfamily\scriptsize,
+                 minimum height=7.2mm, inner xsep=7pt},
+    func/.style={box, font=\ttfamily\scriptsize, minimum height=7.2mm},
+  ]
+  % raw datasets
+  \node[data] (companies) at (-38, 0) {companies};
+  \node[data] (shuttles) at (24, 0) {shuttles};
+  \node[data] (reviews) at (58, 0) {reviews};
+
+  % data_processing
+  \node[func] (confusion) at (-59, -12) {create\_confusion\_matrix};
+  \node[func] (prepc) at (-18, -12) {preprocess\_companies};
+  \node[func] (preps) at (24, -12) {preprocess\_shuttles};
+  \node[data] (matrix) at (-59, -24) {confusion\_matrix};
+  \node[data] (cleanc) at (-18, -24) {preprocessed\_companies};
+  \node[data] (cleans) at (24, -24) {preprocessed\_shuttles};
+  \node[func] (join) at (3, -36) {create\_model\_input\_table};
+  \node[data] (table) at (3, -48) {model\_input\_table};
+
+  % data_science, first namespace (expanded)
+  \node[func] (split) at (-56, -66) {split\_data};
+  \node[func] (train) at (-13, -66) {train\_model};
+  \node[func] (eval) at (28, -66) {evaluate\_model};
+  \node[data] (metrics) at (61, -66) {metrics};
+  \coordinate (bend) at ([yshift=-7mm]split.south);
+  \begin{scope}[on background layer]
+    \node[group, fit=(split) (train) (eval) (bend)] (active) {};
+  \end{scope}
+  \node[group title, anchor=south east] at (active.north east)
+    {\bi{espace de noms}{namespace} {\ttfamily active\_modelling\_pipeline}};
+
+  % data_science, second namespace (collapsed)
+  \path let \p1 = (active.west), \p2 = (active.east) in
+    node[box muted, minimum width=\x2-\x1, minimum height=12mm, anchor=north west]
+      (candidate) at ([yshift=-5mm]active.south west)
+      {\bi{espace de noms}{namespace} {\ttfamily\scriptsize candidate\_modelling\_pipeline}\\
+       \bi{les trois mêmes nœuds, sur la même table d'entrée}{the same three nodes, on the same input table}};
+  \node[data] (metricsbis) at (metrics |- candidate) {metrics};
+
+  % edges
+  \draw[flow] (companies) -- (confusion);
+  \draw[flow] (companies) -- (prepc);
+  \draw[flow] (shuttles) -- (preps);
+  \draw[flow] (confusion) -- (matrix);
+  \draw[flow] (prepc) -- (cleanc);
+  \draw[flow] (preps) -- (cleans);
+  \draw[flow] (cleanc.south) -- ([xshift=-9mm]join.north);
+  \draw[flow] (cleans.south) -- ([xshift=9mm]join.north);
+  \draw[flow] (reviews.south) |- (join.east);
+  \draw[flow] (join) -- (table);
+  \coordinate (bus) at (-75, 0);
+  \draw[flow strong] (table.west) -| (bus |- split) -- (split.west);
+  \draw[flow strong] (bus |- split) |- (candidate.west);
+  \fill[aprtheme] (bus |- split) circle[radius=0.7];
+  \draw[flow] (split) -- node[edge label] {X\_train, y\_train} (train);
+  \draw[flow] (train) -- node[edge label] {regressor} (eval);
+  \draw[flow] (split.south) -- (bend) -| node[edge label, pos=0.25] {X\_test, y\_test} (eval.south);
+  \draw[flow] (eval) -- (metrics);
+  \draw[flow] (candidate.east |- metricsbis) -- (metricsbis);
+\end{tikzpicture}
