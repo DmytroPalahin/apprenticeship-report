@@ -13,9 +13,9 @@
 % available for \foreignlanguage{...}{...}
 % ---------------------------------------------------------------------------
 \ifaprfrench
-  \RequirePackage[english, main=french]{babel}
+  \RequirePackage[british, main=french]{babel}
 \else
-  \RequirePackage[french, main=english]{babel}
+  \RequirePackage[french, main=british]{babel}
 \fi
 
 % babel-french would otherwise restyle the lists, the captions and the part names;
@@ -25,6 +25,9 @@
   SmallCapsFigTabCaptions=false,
   PartNameFull=false,
 }
+
+% product names that the hyphenation patterns would break in the wrong place
+\babelhyphenation{Jupyter-Hub Jupyter-Lab Git-Lab Git-Hub Post-gre-SQL Type-Script Java-Script Duck-DB Base-d-Py-right}
 
 % \enquote{...}: « guillemets » in French, “quotes” in English
 \RequirePackage[autostyle=true]{csquotes}

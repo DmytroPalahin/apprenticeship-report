@@ -127,9 +127,9 @@
     {\par\endgroup}%
   \renewcommand*{\glossaryheader}{}%
   \renewcommand*{\glsgroupheading}[1]{%
-    \par\vspace{.9\baselineskip}%
+    \par\vspace{.9\baselineskip}\pagebreak[2]%
     {\aprdisplayfont\fontsize{14}{17}\selectfont\color{aprtheme}\glsgetgrouptitle{##1}\par}%
-    \vspace{2pt}{\color{aprline}\hrule height 0.5pt}\vspace{.55\baselineskip}%
+    \nopagebreak\vspace{2pt}{\color{aprline}\hrule height 0.5pt}\nopagebreak\vspace{.55\baselineskip}%
   }%
   \renewcommand*{\glossentry}[2]{%
     \par
