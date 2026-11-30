@@ -1,0 +1,41 @@
+% Monthly matching rate of the two compared pairs, January to August 2025:
+% matched callbot calls / callbot calls of the segment. Percentages as published in the
+% original report; no volumes.
+\begin{tikzpicture}[apr]
+  \bi{\pgfkeys{/pgf/number format/use comma}}{}
+  \begin{axis}[
+    apr axis,
+    /pgf/number format/assume math mode=true,
+    yticklabel={\pgfmathprintnumber{\tick}},
+    width=150mm, height=60mm,
+    ymin=0, ymax=100,
+    ytick={0, 20, 40, 60, 80, 100},
+    ylabel={\bi{appels du callbot appariés (\%)}{matched callbot calls (\%)}},
+    xmin=0.6, xmax=10.4,
+    xtick={1, 2, 3, 4, 5, 6, 7, 8},
+    xticklabels={
+      \bi{janv.}{Jan}, \bi{févr.}{Feb}, \bi{mars}{Mar}, \bi{avr.}{Apr},
+      \bi{mai}{May}, \bi{juin}{Jun}, \bi{juil.}{Jul}, \bi{août}{Aug}},
+    x tick label style={font=\aprheadfont\scriptsize, text=aprmuted, text height=1.6ex, text depth=.5ex},
+    xtick style={draw=none},
+    clip=false,
+    nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=1]{\pgfplotspointmeta}},
+    nodes near coords style={font=\aprheadfont\fontsize{6}{7}\selectfont, text=aprmuted},
+  ]
+    % averages over the whole period
+    \draw[draw=apraccent!85!black, dashed, line width=0.5pt] (axis cs:0.6, 71.8) -- (axis cs:8.5, 71.8);
+    \draw[draw=aprtheme, dashed, line width=0.5pt] (axis cs:0.6, 13.1) -- (axis cs:8.5, 13.1);
+
+    \addplot[draw=apraccent!85!black, mark=*, mark size=1.6pt, mark options={fill=apraccent!85!black}]
+      coordinates {(1, 77.4) (2, 79.4) (3, 80.5) (4, 80.5) (5, 76.7) (6, 70.0) (7, 57.9) (8, 55.2)};
+    \addplot[draw=aprtheme, mark=*, mark size=1.6pt, mark options={fill=aprtheme}]
+      coordinates {(1, 10.6) (2, 14.6) (3, 10.3) (4, 11.5) (5, 13.7) (6, 13.8) (7, 13.0) (8, 14.8)};
+
+    \node[anchor=west, align=left, font=\aprheadfont\scriptsize, text=apraccent!70!black]
+      at (axis cs:8.6, 71.8)
+      {\textbf{\bi{Paire RCC}{RCC pair}}\\ \bi{période entière : 71,8\,\%}{whole period: 71.8\,\%}};
+    \node[anchor=west, align=left, font=\aprheadfont\scriptsize, text=aprtheme]
+      at (axis cs:8.6, 13.1)
+      {\textbf{\bi{Paire RCV}{RCV pair}}\\ \bi{période entière : 13,1\,\%}{whole period: 13.1\,\%}};
+  \end{axis}
+\end{tikzpicture}

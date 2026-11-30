@@ -1,0 +1,74 @@
+\section{Bilan du semestre}\label{sec:y3s1-review}
+
+Ce premier semestre de la troisième année a été celui des aboutissements : une étude menée à son terme, un outil consolidé, un autre mis entre les mains de l'équipe. Les trois missions n'ont ni le même objet ni la même technique, mais chacune reprend un travail antérieur et le pousse un cran plus loin.
+
+\subsection{Ce qui a été livré}
+
+Le~\cref{tab:y3s1-deliverables} rassemble les livrables et le résultat principal de chaque mission.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Livrables et résultats du semestre.}\label{tab:y3s1-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}LL@{}}
+    \toprule
+    \hd{Mission} & \hd{Livré} & \hd{Résultat principal} \\
+    \midrule
+    Évaluation du callbot (\cref{mis:y3s1-callbot-evaluation})
+      & Méthode d'appariement des appels, matrice de confusion des motifs, présentation de synthèse, trois recommandations.
+      & Environ 80\,\% des motifs d'appel reconnus sur les appels appariés ; 71,8\,\% d'appels appariés pour la paire RCC -- base complémentaire, 13,1\,\% pour RCV -- base principale. \\
+    \addlinespace
+    Interface des identifiants (\cref{mis:y3s1-credentials-evolution})
+      & Nouvelle version : affichage structuré, recherche, génération de clés, export chiffré, journalisation, sessions à durée limitée.
+      & Environ 40\,\% de temps en moins pour retrouver et modifier un identifiant ; plus de 60\,\% d'erreurs de saisie en moins. \\
+    \addlinespace
+    Extension VS Code (\cref{mis:y3s1-remote-servers-extension})
+      & Extension déployée sur le registre interne, avec son guide d'installation et sa documentation.
+      & Serveur utilisé et temps restant visibles en permanence ; nette baisse des interruptions inopinées de traitements longs. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Compétences mobilisées}
+
+Les fiches de liaison du semestre rattachent ces missions à quatre compétences du référentiel de Sup Galilée (\cref{tab:y3s1-skills}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Compétences du référentiel mobilisées pendant le semestre.}\label{tab:y3s1-skills}
+  \begin{tabularx}{\linewidth}{@{}P{47mm}P{33mm}L@{}}
+    \toprule
+    \hd{Compétence} & \hd{Mission} & \hd{Ce qui a été pratiqué} \\
+    \midrule
+    C3.2 Traitement de l'information
+      & Évaluation du callbot
+      & Exploration de deux sources, appariement d'enregistrements, analyse statistique, visualisation. \\
+    C3.3 Sécurité de l'information et web
+      & Interface des identifiants
+      & Chiffrement et déchiffrement côté serveur, sessions, journalisation, interface web. \\
+    C4.3 Intégration de logiciels
+      & Extension VS Code
+      & Extension en TypeScript intégrée à l'éditeur, puis déployée sur le registre interne. \\
+    C0.3 Savoir communiquer en équipe
+      & Évaluation du callbot, extension VS Code
+      & Réunions d'avancement, restitution à des équipes métier et techniques, documentation. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Au-delà du référentiel, le semestre a renforcé trois savoir-faire. En \textbf{science des données} : évaluer un système contre une référence, apparier des sources sans clé commune, présenter des résultats à des interlocuteurs métier. En \textbf{développement sécurisé} : le chiffrement et la conception d'interfaces que leurs utilisateurs adoptent. En \textbf{outillage} : lire l'état d'un environnement distant et l'afficher dans l'éditeur. S'y ajoute une manière de travailler plus autonome : organiser mes priorités, documenter ce que je livre et présenter mes résultats de façon claire.
+
+\subsection{Difficultés et enseignements}
+
+\begin{itemize}
+  \item \textbf{Mesurer, c'est d'abord délimiter.} Pour le callbot, le chiffre final dépendait entièrement de la manière de relier deux sources sans identifiant commun. Un résultat ne vaut que si l'on dit sur quelle part des données il porte.
+  \item \textbf{Faire évoluer est un métier différent de créer.} Reprendre l'interface des identifiants imposait de préserver l'existant, de procéder par petites étapes testées, et d'écouter ceux qui s'en servaient avant d'écrire une ligne.
+  \item \textbf{Une information vaut par le moment où elle arrive.} L'extension n'apprend rien que l'infrastructure ne savait déjà. Elle le dit au bon endroit et assez tôt pour que l'utilisateur puisse encore décider.
+\end{itemize}
+
+Ces trois leçons, que je crois transposables, se rejoignent : la maîtrise technique ne suffit pas sans une compréhension fine du besoin et sans la capacité de s'expliquer auprès de ceux à qui le travail est destiné, qu'ils soient conseillers, développeurs ou responsables métier.
+
+\subsection{Vers le second semestre}
+
+À la fin du semestre, chaque mission laissait des pistes ouvertes. Pour le callbot, une analyse temporelle plus fine, une segmentation par profil de client et des modèles capables d'anticiper les échecs de reconnaissance ; l'étude menée pendant l'alternance, elle, s'achève avec cette évaluation. Pour l'interface des identifiants, une base relationnelle, l'authentification multi-facteurs, des rôles et une API REST. Pour l'extension, un suivi plus complet des ressources et un tableau de bord des serveurs.
+
+C'est la troisième voie que le second semestre a prolongée. L'extension y a été reprise sous le nom \code{session-management} (\cref{mis:y3s2-session-management}) et complétée par une seconde extension, consacrée aux ressources des serveurs (\cref{mis:y3s2-resource-monitoring}). Le semestre suivant a aussi ouvert le chantier le plus vaste de ces trois années : l'inventaire des programmes SAS (\cref{mis:y3s2-sas-inventory}) et leur migration vers Python (\cref{mis:y3s2-sas-migration}).

@@ -1,0 +1,42 @@
+% Call reasons recorded by the advisors (main database): whole base against the matched calls only.
+% Shares in percent, as published in the original report; no volumes. The nine categories are
+% those present in the ten most frequent of both distributions; their names belong to the
+% business nomenclature and stay in French in both editions.
+\begin{tikzpicture}[apr]
+  \bi{\pgfkeys{/pgf/number format/use comma}}{}
+  \begin{axis}[
+    apr axis,
+    /pgf/number format/assume math mode=true,
+    xticklabel={\pgfmathprintnumber{\tick}},
+    xbar=0.6pt,
+    bar width=2.5mm,
+    width=118mm, height=72mm,
+    xmin=0, xmax=25,
+    xtick={0, 5, 10, 15, 20, 25},
+    xlabel={\bi{part des motifs saisis (\%)}{share of the recorded reasons (\%)}},
+    ymajorgrids=false, xmajorgrids,
+    axis lines*=left,
+    symbolic y coords={i,h,g,f,e,d,c,b,a},
+    % ticks and labels in the same order: a is the top row
+    ytick={a,b,c,d,e,f,g,h,i},
+    yticklabels={
+      {Adhésion / Souscription}, {Successions}, {Rachat / Sortie}, {Sinistre ITT},
+      {Sinistre DC / PTIA}, {Cotisation}, {Résiliation / Réduction}, {Versement},
+      {Vie du contrat}},
+    y tick label style={font=\aprheadfont\scriptsize, text=aprink},
+    ytick style={draw=none},
+    enlarge y limits=0.08,
+    nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=1]{\pgfplotspointmeta}},
+    nodes near coords style={font=\aprheadfont\fontsize{5.6}{6}\selectfont, text=aprmuted, inner sep=1.5pt},
+    legend style={at={(0.98, 0.04)}, anchor=south east, legend columns=1},
+    legend cell align=left,
+    reverse legend,
+    legend image code/.code={\fill[#1, draw=none] (0mm, -1.2mm) rectangle (3.2mm, 1.2mm);},
+  ]
+    \addplot[fill=aprtheme, draw=none] coordinates
+      {(19.9,a) (8.2,b) (12.9,c) (15.0,d) (2.8,e) (6.9,f) (6.2,g) (2.7,h) (4.5,i)};
+    \addplot[fill=aprline!70!aprmuted, draw=none] coordinates
+      {(21.4,a) (20.3,b) (12.1,c) (6.8,d) (4.5,e) (3.8,f) (3.8,g) (3.6,h) (2.9,i)};
+    \legend{\bi{appels appariés}{matched calls}, \bi{base complète}{whole base}}
+  \end{axis}
+\end{tikzpicture}
