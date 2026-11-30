@@ -19,17 +19,6 @@
 
 \addbibresource{common/bibliography/references.bib}
 
-% TEMPORARY, while the chapters are being written: glossary and bibliography entries
-% that a chapter adds wait in new-<id> files until they are merged into the files above.
-\makeatletter
-\@for\apr@id:=y1s1,y1s2,y2s1,y2s2,y3s1,y3s2a,y3s2b,appx\do{%
-  \InputIfFileExists{\reportlang/glossary/new-\apr@id}{}{}%
-  \IfFileExists{common/bibliography/new-\apr@id.bib}{%
-    \edef\apr@tmp{\noexpand\addbibresource{common/bibliography/new-\apr@id.bib}}\apr@tmp
-  }{}%
-}
-\makeatother
-
 \begin{document}
 
 % ---------------------------------------------------------------------------
