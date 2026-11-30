@@ -1,0 +1,80 @@
+\chapter{Vue d'ensemble des missions}\label{chap:roadmap}
+
+\chapterlead{Dix-neuf missions en trois ans, mais trois histoires seulement. Avant d'entrer dans le détail de chaque semestre, ce chapitre donne la carte de l'ensemble : les fils conducteurs, la place de chaque mission et la progression d'une année à l'autre.}
+
+\section{Trois fils conducteurs}\label{sec:roadmap-threads}
+
+Prises une à une, les missions paraissent très diverses : une extension d'éditeur, un tableau de bord, un script de transfert de fichiers, une interface web, une analyse statistique, un système de migration. Elles répondent pourtant à trois besoins durables de l'équipe, que j'ai retrouvés d'une année à l'autre.
+
+\begin{description}
+  \item[Outiller la plateforme de développement.] Le Data Lab développe dans un VS Code servi dans le navigateur (\cref{sec:data-lab-platform}). Neuf missions ont consisté à faire vivre cet environnement : le mettre à jour, y brancher SAS et de nouveaux outils d'analyse de code, sécuriser la gestion des identifiants, et l'enrichir de trois extensions, de la création d'un projet type en un clic à l'affichage en temps réel des ressources consommées.
+  \item[Analyser le callbot.] Le robot qui accueille les appels des clients a fait l'objet de trois missions qui s'enchaînent : un tableau de bord pour observer, une première analyse pour comprendre les échecs, puis une évaluation complète face aux saisies des conseillers. C'est le fil le plus analytique du rapport.
+  \item[Maîtriser les données, puis migrer de SAS vers Python.] Sept missions vont de l'apprentissage des outils de l'équipe (Kedro, MLflow, SAS) au contrôle de cohérence entre SAS et le DataLake, puis au transfert des données vers AWS S3, à l'inventaire du parc de programmes SAS et, pour finir, à un système de migration assistée par GitHub Copilot.
+\end{description}
+
+\section{La carte des missions}\label{sec:roadmap-map}
+
+La \cref{fig:context-roadmap} place les dix-neuf missions sur cette trame : une ligne par fil conducteur, une colonne par semestre, une couleur par année.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-roadmap}
+  \caption{Les dix-neuf missions, par fil conducteur et par semestre.}\label{fig:context-roadmap}
+\end{figure}
+
+Trois lectures de cette carte sont utiles pour la suite.
+
+\textbf{Le premier fil est continu.} De la deuxième à la dernière colonne, il ne se passe pas un semestre sans une mission sur la plateforme : c'est le travail de fond du poste, celui dont les utilisateurs sont mes propres collègues.
+
+\textbf{Le deuxième fil est une seule étude en trois temps.} Chaque mission sur le callbot reprend les données et les questions de la précédente, avec une méthode plus rigoureuse. Les flèches de la figure le rappellent : il faut lire ces trois sections comme une suite.
+
+\textbf{Le troisième fil s'ouvre et se referme sur SAS.} Les deux jours de formation au langage macro de la première année et la comparaison d'une table SAS avec sa copie dans le DataLake peuvent sembler loin du système de migration de la dernière année. Ils en sont pourtant le point de départ : c'est parce que j'avais appris à lire du SAS, puis vu de près ce qu'un écart de données implique, que j'ai pu contribuer à sortir de SAS.
+
+\section{Une progression en trois temps}\label{sec:roadmap-progression}
+
+La carte se lit aussi de gauche à droite, comme une montée en responsabilité.
+
+\begin{description}
+  \item[Première année : apprendre.] Les sujets sont cadrés et servent d'abord à me former : étudier les outils de l'équipe, mener une première analyse, livrer une première extension et un premier tableau de bord (\cref{part:y1}).
+  \item[Deuxième année : livrer en autonomie.] Les missions durent deux à trois semaines et je les conduis de bout en bout, du besoin à la documentation : comparer des solutions, choisir, mesurer, expliquer (\cref{part:y2}).
+  \item[Troisième année : concevoir pour l'équipe.] Les livrables sont utilisés chaque jour par l'ensemble de l'équipe, ou destinés à servir après mon départ : deux extensions en production, une évaluation présentée aux métiers, un inventaire qui éclaire une décision, un système de migration transmis à ceux qui le poursuivent (\cref{part:y3}).
+\end{description}
+
+\section{Les missions en un tableau}\label{sec:roadmap-table}
+
+Le \cref{tab:context-missions} donne, pour chaque mission, sa période et la section qui la décrit.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les dix-neuf missions du rapport.}\label{tab:context-missions}
+  \begin{tabularx}{\linewidth}{@{}LP{37mm}P{25mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{Période} & \hd{Section} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\hd{Outiller la plateforme de développement}} \\
+    Extension VS Code de création d'un projet d'analyse & févr. -- avr. 2024 & \cref{mis:y1s2-vscode-extension} \\
+    Mise à jour de VS Code et de ses extensions & été et oct. 2024 & \cref{mis:y2s1-platform-upgrade} \\
+    Connexion SAS dans VS Code & été et oct. 2024 & \cref{mis:y2s1-sas-connection} \\
+    Intégration de Ruff et de BasedPyright & févr. -- avr. 2025 & \cref{mis:y2s2-ruff-basedpyright} \\
+    Interface sécurisée de gestion des identifiants & févr. -- avr. 2025 & \cref{mis:y2s2-credentials-interface} \\
+    Évolution de l'interface des identifiants & oct. -- nov. 2025 & \cref{mis:y3s1-credentials-evolution} \\
+    Extension de gestion des serveurs distants & déc. 2025 -- janv. 2026 & \cref{mis:y3s1-remote-servers-extension} \\
+    Extension \code{session-management} & févr. -- juin 2026 & \cref{mis:y3s2-session-management} \\
+    Extension \code{user-resource-monitoring} & févr. -- juin 2026 & \cref{mis:y3s2-resource-monitoring} \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Analyser le callbot}} \\
+    Tableau de bord Apache Superset & avr. -- mai 2024 & \cref{mis:y1s2-callbot-dashboard} \\
+    Analyse des performances & déc. 2024 -- janv. 2025 & \cref{mis:y2s1-callbot-performance} \\
+    Évaluation complète & juin -- nov. 2025 & \cref{mis:y3s1-callbot-evaluation} \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Maîtriser les données, puis migrer de SAS vers Python}} \\
+    Kedro : pipelines de données reproductibles & oct. -- nov. 2023 & \cref{mis:y1s1-kedro} \\
+    MLflow : suivi du cycle de vie des modèles & oct. -- nov. 2023 & \cref{mis:y1s1-mlflow} \\
+    Formation au langage macro de SAS & déc. 2023 & \cref{mis:y1s1-sas-training} \\
+    Comparaison d'une table SAS et de sa copie dans le DataLake & oct. 2023 -- janv. 2024 & \cref{mis:y1s1-table-comparison} \\
+    Transfert automatisé de fichiers de SMB vers AWS S3 & févr. -- avr. 2025 & \cref{mis:y2s2-smb-to-s3} \\
+    Inventaire et analyse des programmes SAS & févr. -- août 2026 & \cref{mis:y3s2-sas-inventory} \\
+    Migration de SAS vers Python avec GitHub Copilot & févr. -- août 2026 & \cref{mis:y3s2-sas-migration} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
