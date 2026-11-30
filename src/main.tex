@@ -1,0 +1,128 @@
+% main.tex
+%
+% Structure of the report, written once for both editions.
+%
+% This file is never compiled directly: apprenticeship-report-fr.tex and
+% apprenticeship-report-en.tex define \reportlang and then read it.
+% \reportfile{<path>} reads <lang>/<path>.tex, so the French and the English
+% editions always have the same parts, chapters and missions, in the same order.
+\documentclass[\reportlang]{apprenticeship-report}
+
+% ---------------------------------------------------------------------------
+% metadata, glossary, bibliography
+% ---------------------------------------------------------------------------
+\input{common/metadata}
+\input{\reportlang/metadata}
+
+\input{\reportlang/glossary/terms}
+\input{\reportlang/glossary/acronyms}
+
+\addbibresource{common/bibliography/references.bib}
+
+% TEMPORARY, while the chapters are being written: glossary and bibliography entries
+% that a chapter adds wait in new-<id> files until they are merged into the files above.
+\makeatletter
+\@for\apr@id:=y1s1,y1s2,y2s1,y2s2,y3s1,y3s2a,y3s2b,appx\do{%
+  \InputIfFileExists{\reportlang/glossary/new-\apr@id}{}{}%
+  \IfFileExists{common/bibliography/new-\apr@id.bib}{%
+    \edef\apr@tmp{\noexpand\addbibresource{common/bibliography/new-\apr@id.bib}}\apr@tmp
+  }{}%
+}
+\makeatother
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% front matter
+% ---------------------------------------------------------------------------
+\reportiffull{\makecover}
+\reportfile{front/about}
+\reportfile{front/abstract}
+\reportfile{front/acknowledgements}
+\reportiffull{\tableofcontents}
+
+% ---------------------------------------------------------------------------
+% part I: context
+% ---------------------------------------------------------------------------
+\reportfile{context/opening}
+\reportfile{context/introduction}
+\reportfile{context/company}
+\reportfile{context/data-lab}
+\reportfile{context/roadmap}
+
+% ---------------------------------------------------------------------------
+% part II: first year, 2023-2024
+% ---------------------------------------------------------------------------
+\reportfile{year-1/opening}
+
+\reportfile{year-1/s1/opening}
+\reportfile{year-1/s1/kedro}
+\reportfile{year-1/s1/mlflow}
+\reportfile{year-1/s1/sas-training}
+\reportfile{year-1/s1/table-comparison}
+\reportfile{year-1/s1/review}
+
+\reportfile{year-1/s2/opening}
+\reportfile{year-1/s2/vscode-extension}
+\reportfile{year-1/s2/callbot-dashboard}
+\reportfile{year-1/s2/review}
+
+\reportfile{year-1/review}
+
+% ---------------------------------------------------------------------------
+% part III: second year, 2024-2025
+% ---------------------------------------------------------------------------
+\reportfile{year-2/opening}
+
+\reportfile{year-2/s1/opening}
+\reportfile{year-2/s1/platform-upgrade}
+\reportfile{year-2/s1/sas-connection}
+\reportfile{year-2/s1/callbot-performance}
+\reportfile{year-2/s1/review}
+
+\reportfile{year-2/s2/opening}
+\reportfile{year-2/s2/smb-to-s3}
+\reportfile{year-2/s2/ruff-basedpyright}
+\reportfile{year-2/s2/credentials-interface}
+\reportfile{year-2/s2/review}
+
+\reportfile{year-2/review}
+
+% ---------------------------------------------------------------------------
+% part IV: third year, 2025-2026
+% ---------------------------------------------------------------------------
+\reportfile{year-3/opening}
+
+\reportfile{year-3/s1/opening}
+\reportfile{year-3/s1/callbot-evaluation}
+\reportfile{year-3/s1/credentials-evolution}
+\reportfile{year-3/s1/remote-servers-extension}
+\reportfile{year-3/s1/review}
+
+\reportfile{year-3/s2/opening}
+\reportfile{year-3/s2/session-management}
+\reportfile{year-3/s2/resource-monitoring}
+\reportfile{year-3/s2/sas-inventory}
+\reportfile{year-3/s2/sas-migration}
+\reportfile{year-3/s2/review}
+
+\reportfile{year-3/review}
+
+% ---------------------------------------------------------------------------
+% part V: synthesis
+% ---------------------------------------------------------------------------
+\reportfile{synthesis/opening}
+\reportfile{synthesis/review}
+\reportfile{synthesis/perspectives}
+
+% ---------------------------------------------------------------------------
+% appendices and reference lists
+% ---------------------------------------------------------------------------
+\reportfile{appendices/opening}
+\reportfile{appendices/timeline}
+\reportfile{appendices/skills}
+
+\printreportglossaries
+\printreferences
+
+\end{document}
