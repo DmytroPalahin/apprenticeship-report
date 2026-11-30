@@ -1,0 +1,39 @@
+\chapter{Perspectives}\label{chap:perspectives}
+
+\chapterlead{Les missions décrites dans ce rapport ne s'arrêtent pas avec lui. Ce dernier chapitre indique les suites possibles pour les outils et pour l'équipe, puis la direction que ces trois années donnent à mon propre parcours.}
+
+\section{Pour les outils et pour l'équipe}\label{sec:perspectives-team}
+
+Chaque mission s'est achevée sur une liste d'évolutions identifiées mais non réalisées. Les rassembler dessine la suite logique du travail.
+
+\subsection{La plateforme de développement}
+
+Les deux extensions de la barre d'état appellent des prolongements que leurs utilisateurs ont eux-mêmes suggérés : pouvoir prolonger une session avant le nettoyage automatique, avec l'accord d'un administrateur ; disposer d'un tableau de bord centralisé des serveurs et de leur charge ; suivre l'historique de sa consommation au cours d'une session, et y ajouter les mesures réseau.
+
+L'interface de gestion des identifiants peut encore gagner en robustesse : remplacer le stockage en fichiers par une base de données relationnelle, renforcer l'authentification jusqu'à plusieurs facteurs, distinguer des rôles, et exposer une API pour que d'autres outils l'utilisent.
+
+\subsection{La migration de SAS vers Python}
+
+C'est le chantier le plus ouvert. Le système de migration a été livré avec ses premiers programmes migrés et validés ; l'inventaire indique lesquels traiter ensuite. Trois directions se présentent pour l'équipe qui l'a repris :
+
+\begin{itemize}
+  \item \textbf{étendre le périmètre migré}, en suivant les priorités issues de l'inventaire : d'abord les programmes exécutés souvent et peu chargés en macros ;
+  \item \textbf{enrichir le module partagé} au fil des migrations, chaque motif récurrent identifié réduisant l'effort des suivantes ;
+  \item \textbf{traiter les chaînes de programmes} interdépendants comme des pipelines Kedro, avec un catalogue de données commun.
+\end{itemize}
+
+La boucle se refermerait alors sur le premier outil que j'ai étudié en arrivant.
+
+\subsection{Le callbot}
+
+L'évaluation a montré ce que la méthode d'appariement permet de mesurer et ce qu'elle laisse de côté. Un identifiant commun aux deux sources, posé au moment de l'appel, lèverait la principale limite de l'étude et permettrait de suivre la performance du callbot en continu plutôt que par une analyse ponctuelle.
+
+\section{Pour mon parcours}\label{sec:perspectives-career}
+
+J'ai obtenu mon diplôme d'ingénieur au terme de cette alternance. Elle m'a donné une orientation nette : l'\textbf{ingénierie des données} et le \textbf{MLOps}, c'est-à-dire tout ce qui permet à des équipes de données de travailler vite et de façon fiable, des pipelines aux plateformes.
+
+Trois envies en découlent. La première est de continuer à construire des outils pour d'autres développeurs : c'est le travail dont l'effet est le plus direct, et celui que j'ai préféré. La deuxième est d'approfondir l'ingénierie des données à grande échelle, que mes missions ont abordée par le transfert, le contrôle et la migration, mais pas encore par la conception d'une plateforme complète. La troisième est de suivre de près l'ingénierie assistée par l'IA : la migration avec Copilot m'a montré qu'elle demande moins de savoir interroger un modèle que de savoir l'encadrer, avec des conventions, des tests et des revues, et que c'est là un vrai travail d'ingénieur.
+
+\section{En conclusion}\label{sec:perspectives-conclusion}
+
+Je suis arrivé au Data Lab en octobre 2023 pour apprendre à me servir des outils d'une équipe. J'en suis reparti en août 2026 après en avoir conçu plusieurs. Entre les deux, il y a eu dix-neuf missions, des collègues qui ont pris le temps d'expliquer, et la confiance de ceux qui m'ont confié, chaque année, un peu plus que l'année précédente. Ce rapport en est la trace ; le reste est dans les outils.

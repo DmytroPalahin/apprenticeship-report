@@ -1,0 +1,46 @@
+% Three years, three postures: learn, deliver on my own, design for the team.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+  stage/.style={
+    draw=#1, fill=#1, text=white, rounded corners=2pt, minimum width=46mm, minimum height=11mm,
+    font=\aprheadfont\small\bfseries, align=center,
+  },
+  detail/.style={
+    draw=#1!60, fill=#1!8, line width=0.6pt, rounded corners=2pt, text width=42mm, minimum height=31mm,
+    inner sep=5.5pt, align=flush left,
+    font={\aprheadfont\fontsize{7.6}{10.4}\selectfont\hyphenpenalty=10000\relax},
+  },
+]
+  \foreach \x/\theme/\year/\titlefr/\titleen in {
+    0/apryearone/{2023--2024}/{Apprendre}/{Learn},
+    52/apryeartwo/{2024--2025}/{Livrer en autonomie}/{Deliver on my own},
+    104/apryearthree/{2025--2026}/{Concevoir pour l'équipe}/{Design for the team}%
+  } {
+    \node[font=\aprheadfont\scriptsize, text=aprmuted] at (\x + 23, 9.5) {\year};
+    \node[stage=\theme] at (\x + 23, 0) {\bi{\titlefr}{\titleen}};
+  }
+
+  \node[detail=apryearone, anchor=north] at (23, -8.5) {\bi{%
+    Des sujets cadrés\\[1.5pt]
+    Étudier les outils de l'équipe\\[1.5pt]
+    Une première analyse, une première extension, un premier tableau de bord}{%
+    Well-framed subjects\\[1.5pt]
+    Studying the team's tools\\[1.5pt]
+    A first analysis, a first extension, a first dashboard}};
+  \node[detail=apryeartwo, anchor=north] at (75, -8.5) {\bi{%
+    Un besoin plutôt qu'un sujet\\[1.5pt]
+    Comparer, mesurer, choisir\\[1.5pt]
+    Documenter, présenter, recueillir les retours}{%
+    A need rather than a subject\\[1.5pt]
+    Compare, measure, choose\\[1.5pt]
+    Document, present, collect feedback}};
+  \node[detail=apryearthree, anchor=north] at (127, -8.5) {\bi{%
+    Des outils utilisés chaque jour\\[1.5pt]
+    Des résultats présentés aux métiers\\[1.5pt]
+    Un système transmis à ceux qui le poursuivent}{%
+    Tools used every day\\[1.5pt]
+    Results presented to the business\\[1.5pt]
+    A system handed over to those who carry it on}};
+
+  \draw[flow strong, aprink!60] (46.5, 0) -- (51.5, 0);
+  \draw[flow strong, aprink!60] (98.5, 0) -- (103.5, 0);
+\end{tikzpicture}
