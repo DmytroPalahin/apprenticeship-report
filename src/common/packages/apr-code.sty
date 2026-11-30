@@ -24,8 +24,9 @@
 % ---------------------------------------------------------------------------
 % base style
 % ---------------------------------------------------------------------------
-% listings reads one byte at a time: the characters outside ASCII that the
-% listings of the report contain are declared here, each as one unit.
+% listings handles one character at a time and only up to U+00FF: the accented
+% letters of French are declared here, each as one unit. Characters beyond that
+% range (œ, arrows, dashes, box-drawing) cannot be used in a listing.
 \lstdefinestyle{apr}{
   basicstyle=\ttfamily\fontsize{8.4}{11.2}\selectfont\color{aprink},
   keywordstyle=\color{aprcodekeyword},
@@ -48,12 +49,8 @@
     {à}{{à}}1 {â}{{â}}1 {î}{{î}}1 {ï}{{ï}}1
     {ô}{{ô}}1 {ù}{{ù}}1 {û}{{û}}1 {ç}{{ç}}1
     {É}{{É}}1 {È}{{È}}1 {À}{{À}}1 {Ç}{{Ç}}1
-    {œ}{{œ}}1 {’}{{'}}1 {«}{{«}}1 {»}{{»}}1
-    {→}{{$\rightarrow$}}1 {←}{{$\leftarrow$}}1
-    {—}{{---}}1 {–}{{--}}1 {…}{{...}}3
-    {├}{{\apr@tree{|-}}}2 {└}{{\apr@tree{`-}}}2 {│}{{\apr@tree{| }}}2 {─}{{\apr@tree{-}}}1,
+    {«}{{«}}1 {»}{{»}}1,
 }
-\newcommand*{\apr@tree}[1]{\textcolor{aprmuted}{#1}}
 
 % ---------------------------------------------------------------------------
 % languages that listings does not know
