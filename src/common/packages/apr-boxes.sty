@@ -1,0 +1,180 @@
+% apr-boxes.sty
+%
+% Boxes of the report. All of them take the colour of the current theme.
+%
+%   \missioncard{period=..., objective=..., stack={A, B}, ...}   summary under a mission title
+%   \begin{takeaways}[<title>] ... \end{takeaways}               conclusion of a mission
+%   \begin{note}[<title>] ... \end{note}                         side remark
+%   \begin{confidentiality} ... \end{confidentiality}            what was masked, and why
+%   \begin{keyfigures}[<columns>] \keyfigure{<value>}{<label>} ... \end{keyfigures}
+%   \pill{<text>}                                                small technology label
+%   \screenshot[<includegraphics options>]{<file>}               framed image
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-boxes}[2026/11/30 v1.0.0 Boxes]
+
+\RequirePackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------------------
+% technology label
+% ---------------------------------------------------------------------------
+\newtcbox{\pill}{
+  enhanced, on line, nobeforeafter,
+  boxsep=0pt, left=3.2pt, right=3.2pt, top=1.8pt, bottom=1.8pt,
+  boxrule=0.4pt, arc=2.2pt,
+  colback=white, colframe=aprtheme!45,
+  fontupper=\ttfamily\fontsize{7.6}{8}\selectfont\color{aprink},
+}
+
+% ---------------------------------------------------------------------------
+% mission card
+% ---------------------------------------------------------------------------
+\newlength{\apr@cardlabelwidth}
+\setlength{\apr@cardlabelwidth}{33mm}
+
+% one row: icon, label, value
+\newcommand{\apr@cardrow}[3]{%
+  \par\noindent
+  % \leavevmode: a colour change at the very top of a \parbox[t] would shift its first line
+  \parbox[t]{\apr@cardlabelwidth}{\raggedright
+    \aprheadfont\footnotesize\bfseries\leavevmode\color{aprtheme!85!black}%
+    \makebox[1.5em][l]{\faIcon{#1}}#2\strut}%
+  \parbox[t]{\dimexpr\linewidth-\apr@cardlabelwidth\relax}{\raggedright\small\leavevmode #3\strut}%
+  \par\vspace{2.4pt}%
+}
+
+\newtcolorbox{apr@cardbox}{
+  enhanced, breakable, sharp corners,
+  colback=aprsurface, colframe=aprsurface, boxrule=0pt,
+  borderline north={2.4pt}{0pt}{aprtheme},
+  left=5mm, right=5mm, top=4.5mm, bottom=3mm,
+  before skip=.9\baselineskip, after skip=1.4\baselineskip,
+  before upper={%
+    {\aprheadfont\scriptsize\bfseries\color{aprtheme}%
+     \textls[100]{\MakeUppercase{\aprstrMissionCard}}\par}%
+    \vspace{2.5mm}%
+  },
+}
+
+\ExplSyntaxOn
+\keys_define:nn { apr / card }
+  {
+    period       .tl_set:N    = \l__apr_card_period_tl ,
+    context      .tl_set:N    = \l__apr_card_context_tl ,
+    objective    .tl_set:N    = \l__apr_card_objective_tl ,
+    role         .tl_set:N    = \l__apr_card_role_tl ,
+    team         .tl_set:N    = \l__apr_card_team_tl ,
+    stack        .clist_set:N = \l__apr_card_stack_clist ,
+    deliverables .tl_set:N    = \l__apr_card_deliverables_tl ,
+    skills       .tl_set:N    = \l__apr_card_skills_tl ,
+    status       .tl_set:N    = \l__apr_card_status_tl ,
+  }
+
+% print a row only when its value was given
+\cs_new_protected:Npn \__apr_card_row:nnN #1 #2 #3
+  {
+    \tl_if_empty:NF #3 { \apr@cardrow {#1} {#2} {#3} }
+  }
+
+\NewDocumentCommand \missioncard { +m }
+  {
+    \group_begin:
+    \keys_set:nn { apr / card } {#1}
+    \begin{apr@cardbox}
+      \__apr_card_row:nnN { calendar-alt }    { \aprstrPeriod }       \l__apr_card_period_tl
+      \__apr_card_row:nnN { compass }         { \aprstrContext }      \l__apr_card_context_tl
+      \__apr_card_row:nnN { bullseye }        { \aprstrObjective }    \l__apr_card_objective_tl
+      \__apr_card_row:nnN { user }            { \aprstrRole }         \l__apr_card_role_tl
+      \__apr_card_row:nnN { users }           { \aprstrTeam }         \l__apr_card_team_tl
+      \clist_if_empty:NF \l__apr_card_stack_clist
+        {
+          \apr@cardrow { tools } { \aprstrStack }
+            {
+              \lineskiplimit = 2pt \lineskip = 3.2pt
+              \clist_map_inline:Nn \l__apr_card_stack_clist { \pill {##1} ~ }
+            }
+        }
+      \__apr_card_row:nnN { box-open }        { \aprstrDeliverables } \l__apr_card_deliverables_tl
+      \__apr_card_row:nnN { graduation-cap }  { \aprstrSkills }       \l__apr_card_skills_tl
+      \__apr_card_row:nnN { flag-checkered }  { \aprstrStatus }       \l__apr_card_status_tl
+    \end{apr@cardbox}
+    \group_end:
+  }
+\ExplSyntaxOff
+
+% ---------------------------------------------------------------------------
+% conclusion of a mission
+% ---------------------------------------------------------------------------
+\NewTColorBox{takeaways}{ O{\aprstrTakeaways} }{
+  enhanced, breakable, sharp corners,
+  colback=aprtheme!7, colframe=aprtheme!7, boxrule=0pt,
+  borderline west={2.6pt}{0pt}{aprtheme},
+  left=5.5mm, right=5mm, top=3.5mm, bottom=3.5mm,
+  before skip=1.3\baselineskip, after skip=1.2\baselineskip,
+  before upper={%
+    {\aprheadfont\small\bfseries\color{aprtheme!80!black}%
+     \faIcon{check-circle}\enspace #1\par}%
+    \vspace{1.5mm}%
+  },
+}
+
+% ---------------------------------------------------------------------------
+% notes
+% ---------------------------------------------------------------------------
+\tcbset{
+  apr note/.style 2 args={
+    enhanced, breakable,
+    colback=white, colframe=aprline, boxrule=0.5pt, arc=1.2mm,
+    left=4.5mm, right=4.5mm, top=3mm, bottom=3mm,
+    before skip=1.1\baselineskip, after skip=1.1\baselineskip,
+    fontupper=\small,
+    before upper={%
+      {\aprheadfont\footnotesize\bfseries\color{aprmuted}\faIcon{#1}\enspace #2\par}%
+      \vspace{1mm}%
+    },
+  },
+}
+\NewTColorBox{note}{ O{\aprstrNote} }{apr note={info-circle}{#1}}
+\NewTColorBox{confidentiality}{ O{\aprstrConfidentiality} }{
+  apr note={lock}{#1}, colback=aprsurface,
+}
+
+% ---------------------------------------------------------------------------
+% key figures: a row of tiles
+% ---------------------------------------------------------------------------
+\NewDocumentEnvironment{keyfigures}{ O{3} }
+  {%
+    \begin{tcbraster}[
+      raster columns=#1, raster equal height=rows,
+      raster column skip=3mm, raster row skip=3mm,
+      raster before skip=1.1\baselineskip, raster after skip=1.2\baselineskip,
+    ]%
+  }
+  {\end{tcbraster}}
+
+\NewDocumentCommand{\keyfigure}{ m m }{%
+  \begin{tcolorbox}[
+    enhanced, sharp corners,
+    colback=aprsurface, colframe=aprsurface, boxrule=0pt,
+    borderline south={2pt}{0pt}{aprtheme},
+    left=2.5mm, right=2.5mm, top=3.5mm, bottom=3.5mm,
+    halign=center, valign=center,
+  ]
+    {\aprdisplayfont\fontsize{19}{22}\selectfont\color{aprtheme}#1\par}%
+    \vspace{1.2mm}%
+    {\aprheadfont\scriptsize\color{aprmuted}#2\par}%
+  \end{tcolorbox}%
+}
+
+% ---------------------------------------------------------------------------
+% screenshot
+% ---------------------------------------------------------------------------
+\NewDocumentCommand{\screenshot}{ O{width=\linewidth} m }{%
+  \tcbox[
+    enhanced, nobeforeafter, on line,
+    boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt,
+    boxrule=0.5pt, arc=1.2mm, colframe=aprline, colback=white,
+    clip upper, drop fuzzy shadow=black!30,
+  ]{\includegraphics[#1]{#2}}%
+}
+
+\endinput

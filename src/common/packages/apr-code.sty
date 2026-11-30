@@ -1,0 +1,132 @@
+% apr-code.sty
+%
+% Source code.
+%
+%   \begin{codeblock}[<listings options>]{<language>}{<caption>}{<label>}
+%   ...
+%   \end{codeblock}
+%
+%   languages: python, sas, sql, bash, typescript, json, yaml, toml, markdown, text
+%
+%   \code{<text>}    inline code
+%   \file{<path>}    file or directory name
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-code}[2026/11/30 v1.0.0 Source code]
+
+\RequirePackage{listings}
+
+% ---------------------------------------------------------------------------
+% inline
+% ---------------------------------------------------------------------------
+\newcommand*{\code}[1]{{\ttfamily\small #1}}
+\newcommand*{\file}[1]{{\ttfamily\small #1}}
+
+% ---------------------------------------------------------------------------
+% base style
+% ---------------------------------------------------------------------------
+% listings reads one byte at a time: the characters outside ASCII that the
+% listings of the report contain are declared here, each as one unit.
+\lstdefinestyle{apr}{
+  basicstyle=\ttfamily\fontsize{8.4}{11.2}\selectfont\color{aprink},
+  keywordstyle=\color{aprcodekeyword},
+  commentstyle=\color{aprcodecomment}\itshape,
+  stringstyle=\color{aprcodestring},
+  numbers=left,
+  numberstyle=\ttfamily\fontsize{6.5}{8}\selectfont\color{aprmuted!70},
+  numbersep=3.2mm,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{aprmuted}{$\hookrightarrow$}\space},
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  extendedchars=true,
+  literate=
+    {é}{{é}}1 {è}{{è}}1 {ê}{{ê}}1 {ë}{{ë}}1
+    {à}{{à}}1 {â}{{â}}1 {î}{{î}}1 {ï}{{ï}}1
+    {ô}{{ô}}1 {ù}{{ù}}1 {û}{{û}}1 {ç}{{ç}}1
+    {É}{{É}}1 {È}{{È}}1 {À}{{À}}1 {Ç}{{Ç}}1
+    {œ}{{œ}}1 {’}{{'}}1 {«}{{«}}1 {»}{{»}}1
+    {→}{{$\rightarrow$}}1 {←}{{$\leftarrow$}}1
+    {—}{{---}}1 {–}{{--}}1 {…}{{...}}3
+    {├}{{\apr@tree{|-}}}2 {└}{{\apr@tree{`-}}}2 {│}{{\apr@tree{| }}}2 {─}{{\apr@tree{-}}}1,
+}
+\newcommand*{\apr@tree}[1]{\textcolor{aprmuted}{#1}}
+
+% ---------------------------------------------------------------------------
+% languages that listings does not know
+% ---------------------------------------------------------------------------
+\lstdefinelanguage{TypeScript}{
+  keywords={
+    abstract, any, as, async, await, boolean, break, case, catch, class, const,
+    constructor, continue, declare, default, delete, do, else, enum, export,
+    extends, false, finally, for, from, function, get, if, implements, import,
+    in, instanceof, interface, let, module, namespace, new, null, number, of,
+    private, protected, public, readonly, return, set, static, string, super,
+    switch, this, throw, true, try, type, typeof, undefined, var, void, while,
+    yield,
+  },
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+}
+\lstdefinelanguage{JSON}{
+  keywords={true, false, null},
+  sensitive=true,
+  morestring=[b]",
+}
+\lstdefinelanguage{YAML}{
+  keywords={true, false, null, yes, no},
+  sensitive=false,
+  comment=[l]{\#},
+  morestring=[b]',
+  morestring=[b]",
+}
+\lstdefinelanguage{TOML}{
+  keywords={true, false},
+  sensitive=true,
+  comment=[l]{\#},
+  morestring=[b]',
+  morestring=[b]",
+}
+
+% one style per language name accepted by the `codeblock` environment
+\lstdefinestyle{apr-python}{language=Python, morekeywords={as, with, yield, async, await, match, case, None, True, False}}
+\lstdefinestyle{apr-sas}{language=SAS}
+\lstdefinestyle{apr-sql}{language=SQL, morekeywords={jsonb, text, with, over, partition, coalesce, interval}}
+\lstdefinestyle{apr-bash}{language=bash}
+\lstdefinestyle{apr-typescript}{language=TypeScript}
+\lstdefinestyle{apr-json}{language=JSON}
+\lstdefinestyle{apr-yaml}{language=YAML}
+\lstdefinestyle{apr-toml}{language=TOML}
+\lstdefinestyle{apr-markdown}{}
+\lstdefinestyle{apr-text}{}
+
+% ---------------------------------------------------------------------------
+% the `codeblock` environment
+% ---------------------------------------------------------------------------
+\newtcblisting[auto counter, number within=chapter]{codeblock}[4][]{
+  enhanced, breakable,
+  listing only, listing engine=listings,
+  listing options={style=apr, style=apr-#2, #1},
+  colback=aprsurface, colframe=aprline, boxrule=0.5pt, arc=1.2mm,
+  left=8.5mm, right=3mm, top=1mm, bottom=1mm,
+  before skip=1.1\baselineskip, after skip=1.2\baselineskip,
+  colbacktitle=white, coltitle=aprtext,
+  fonttitle=\aprheadfont\footnotesize,
+  toptitle=2mm, bottomtitle=2mm, lefttitle=4mm, righttitle=3mm,
+  titlerule=0.5pt,
+  title={%
+    {\bfseries\color{aprtheme}\aprstrListing~\thetcbcounter}%
+    \enspace\textendash\enspace #3%
+    \hfill{\ttfamily\fontsize{7}{8}\selectfont\color{aprmuted}\MakeUppercase{#2}}%
+  },
+  label={#4}, label type=listing,
+}
+
+\endinput
