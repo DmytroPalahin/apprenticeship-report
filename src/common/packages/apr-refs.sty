@@ -1,0 +1,183 @@
+% apr-refs.sty
+%
+% Everything that points somewhere: links, cross-references, glossary, bibliography.
+%
+%   \cref{fig:...}, \cref{mis:...}              "figure 4.2", "mission 4.1" (cleveref)
+%   \term[<options>]{<key>}{<name>}{<description>}
+%   \acronym[<options>]{<key>}{<short>}{<long form>}{<explanation>}
+%   \gls{<key>}, \glspl{<key>}, \Gls{<key>}     use of a term or an acronym in the text
+%   \link{<url>}{<text>}                        coloured hyperlink
+%   \printreportglossaries, \printreferences    the lists at the end of the report
+%
+% hyperref is loaded here, late on purpose; glossaries and cleveref must follow it.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-refs}[2026/11/30 v1.0.0 Links, glossary and bibliography]
+
+\RequirePackage{xurl}   % URLs may break at any character
+
+% ---------------------------------------------------------------------------
+% bibliography: biblatex + biber, numbered in order of first citation
+% ---------------------------------------------------------------------------
+\RequirePackage[
+  backend=biber,
+  style=numeric-comp,
+  sorting=none,
+  sortcites=true,
+  giveninits=true,
+  maxbibnames=6, minbibnames=3,
+  backref=true,
+  dateabbrev=false,
+  urldate=long,
+  defernumbers=true,
+]{biblatex}
+
+\renewcommand*{\bibfont}{\small\raggedright}
+\setlength{\bibitemsep}{.5\baselineskip}
+\DeclareFieldFormat{labelnumberwidth}{{\aprheadfont\footnotesize\color{aprmuted}\mkbibbrackets{#1}}}
+\AtEveryCite{\color{aprlink}}
+
+\defbibfilter{apr-print}{
+  type=book or type=article or type=inproceedings or type=incollection or type=report
+}
+\defbibfilter{apr-online}{
+  not type=book and not type=article and not type=inproceedings
+  and not type=incollection and not type=report
+}
+
+\NewDocumentCommand{\printreferences}{}{%
+  \printbibheading[heading=bibintoc, title={\aprstrBibliography}]%
+  \printbibliography[heading=subbibliography, title={\aprstrBibPrint}, filter=apr-print]%
+  \printbibliography[heading=subbibliography, title={\aprstrBibOnline}, filter=apr-online]%
+}
+
+% ---------------------------------------------------------------------------
+% links: clickable everywhere, coloured only where a reader expects it
+% ---------------------------------------------------------------------------
+\RequirePackage{hyperref}
+\hypersetup{
+  hidelinks,
+  unicode,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=0,
+  pdfdisplaydoctitle=true,
+}
+\RequirePackage{bookmark}
+
+\renewcommand*{\UrlFont}{\ttfamily\small\color{aprlink}}
+\Urlmuskip=0mu\relax   % no stretchable space inside a URL
+\NewDocumentCommand{\link}{ m m }{\href{#1}{\textcolor{aprlink}{#2}}}
+
+% ---------------------------------------------------------------------------
+% glossary: two lists, terms and acronyms, sorted by makeindex
+% ---------------------------------------------------------------------------
+\RequirePackage[
+  acronym,
+  toc=true,
+  section=chapter,
+  nopostdot,
+  nonumberlist,
+  translate=babel,
+]{glossaries}
+\makeglossaries
+
+% makeindex compares bytes: "Épargne" would be filed after "Z". The sort key of an
+% entry is therefore its name in lower case without accents, computed here.
+\directlua{
+  apr = apr or {}
+  local nfd = require("lua-uni-algos").normalize.NFD
+  function apr.sortkey(name)
+    local out = {}
+    for _, c in utf8.codes(nfd(name)) do
+      if c < 0x300 or c > 0x36F then
+        table.insert(out, utf8.char(c))
+      end
+    end
+    tex.sprint(-2, unicode.utf8.lower(table.concat(out)))
+  end
+}
+
+% #1 list, #2 key, #3 name, #4 description, #5 extra glossaries options (a sort= here wins)
+\newcommand{\apr@newentry}[5]{%
+  \edef\apr@sort{\directlua{apr.sortkey("\luaescapestring{\detokenize{#3}}")}}%
+  \edef\apr@do{%
+    \unexpanded{\newglossaryentry{#2}}{%
+      type=#1,
+      name={\unexpanded{#3}},
+      description={\unexpanded{#4}},
+      sort={\apr@sort},
+      \unexpanded{#5}%
+    }%
+  }%
+  \apr@do
+}
+
+\NewDocumentCommand{\term}{ O{} m m +m }{%
+  \apr@newentry{main}{#2}{#3}{#4}{#1}%
+}
+\NewDocumentCommand{\acronym}{ O{} m m m +m }{%
+  \apr@newentry{acronym}{#2}{#3}{\emph{#4}\IfBlankF{#5}{. #5}}{#1}%
+}
+
+% --- style of the list of terms: name, then description under it ---------------
+\newglossarystyle{apr-terms}{%
+  \renewenvironment{theglossary}%
+    {\begingroup\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}}%
+    {\par\endgroup}%
+  \renewcommand*{\glossaryheader}{}%
+  \renewcommand*{\glsgroupheading}[1]{%
+    \par\vspace{.9\baselineskip}%
+    {\aprdisplayfont\fontsize{14}{17}\selectfont\color{aprtheme}\glsgetgrouptitle{##1}\par}%
+    \vspace{2pt}{\color{aprline}\hrule height 0.5pt}\vspace{.55\baselineskip}%
+  }%
+  \renewcommand*{\glossentry}[2]{%
+    \par
+    \glsentryitem{##1}%
+    \glstarget{##1}{{\aprheadfont\small\bfseries\color{aprink}\glossentryname{##1}}}%
+    \par\nopagebreak\vspace{1.5pt}%
+    {\small\leftskip=1.3em \glossentrydesc{##1}\glspostdescription\par}%
+    \vspace{.6\baselineskip}%
+  }%
+  \renewcommand*{\subglossentry}[3]{\glossentry{##2}{##3}}%
+  \renewcommand*{\glsgroupskip}{}%
+}
+
+% --- style of the list of acronyms: short form on the left ---------------------
+\newlength{\apr@acronymwidth}
+\setlength{\apr@acronymwidth}{27mm}
+\newglossarystyle{apr-acronyms}{%
+  \setglossarystyle{apr-terms}%
+  \renewcommand*{\glossentry}[2]{%
+    \par\noindent
+    \parbox[t]{\apr@acronymwidth}{\raggedright
+      \glsentryitem{##1}%
+      \glstarget{##1}{{\aprheadfont\small\bfseries\color{aprink}\glossentryname{##1}}}\strut}%
+    \parbox[t]{\dimexpr\linewidth-\apr@acronymwidth\relax}{\small\raggedright
+      \glossentrydesc{##1}\glspostdescription\strut}%
+    \par\vspace{.4\baselineskip}%
+  }%
+}
+
+\NewDocumentCommand{\printreportglossaries}{}{%
+  \printglossary[type=main, title={\aprstrGlossary}, style=apr-terms]%
+  \printglossary[type=acronym, title={\aprstrAcronyms}, style=apr-acronyms]%
+}
+
+% ---------------------------------------------------------------------------
+% cross-references
+% ---------------------------------------------------------------------------
+\ifaprfrench
+  \RequirePackage[french, nameinlink, noabbrev]{cleveref}
+  \crefname{mission}{mission}{missions}
+  \Crefname{mission}{Mission}{Missions}
+  \crefname{listing}{listing}{listings}
+  \Crefname{listing}{Listing}{Listings}
+\else
+  \RequirePackage[english, nameinlink, noabbrev]{cleveref}
+  \crefname{mission}{mission}{missions}
+  \Crefname{mission}{Mission}{Missions}
+  \crefname{listing}{listing}{listings}
+  \Crefname{listing}{Listing}{Listings}
+\fi
+
+\endinput

@@ -1,0 +1,76 @@
+% apr-i18n.sty
+%
+% Languages: babel, quotation marks, and every string the class prints itself.
+%
+%   \bi{texte français}{English text}    picks the text of the edition being built;
+%                                        used by the shared figures of common/figures/
+%   \aprstr...                           labels printed by the class (boxes, headings)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-i18n}[2026/11/30 v1.0.0 Languages and localised strings]
+
+% ---------------------------------------------------------------------------
+% babel: the main language is the language of the edition, the other one stays
+% available for \foreignlanguage{...}{...}
+% ---------------------------------------------------------------------------
+\ifaprfrench
+  \RequirePackage[english, main=french]{babel}
+\else
+  \RequirePackage[french, main=english]{babel}
+\fi
+
+% babel-french would otherwise restyle the lists, the captions and the part names;
+% the class does all three itself
+\frenchsetup{
+  StandardLists=true,
+  SmallCapsFigTabCaptions=false,
+  PartNameFull=false,
+}
+
+% \enquote{...}: « guillemets » in French, “quotes” in English
+\RequirePackage[autostyle=true]{csquotes}
+
+% ---------------------------------------------------------------------------
+% bilingual helper
+% ---------------------------------------------------------------------------
+\newcommand{\bi}[2]{\ifaprfrench #1\else #2\fi}
+\newcommand*{\aprlangcode}{\ifaprfrench fr\else en\fi}
+\newcommand*{\aprlangtag}{\ifaprfrench fr-FR\else en-GB\fi}
+
+% ---------------------------------------------------------------------------
+% strings printed by the class
+% ---------------------------------------------------------------------------
+\newcommand*{\aprstrPart}{\bi{Partie}{Part}}
+\newcommand*{\aprstrMission}{\bi{Mission}{Mission}}
+\newcommand*{\aprstrMissionCard}{\bi{Fiche mission}{Mission sheet}}
+\newcommand*{\aprstrPeriod}{\bi{Période}{Period}}
+\newcommand*{\aprstrContext}{\bi{Contexte}{Context}}
+\newcommand*{\aprstrObjective}{\bi{Objectif}{Objective}}
+\newcommand*{\aprstrRole}{\bi{Mon rôle}{My role}}
+\newcommand*{\aprstrTeam}{\bi{Interlocuteurs}{Stakeholders}}
+\newcommand*{\aprstrStack}{\bi{Technologies}{Stack}}
+\newcommand*{\aprstrDeliverables}{\bi{Livrables}{Deliverables}}
+\newcommand*{\aprstrSkills}{\bi{Compétences}{Skills}}
+\newcommand*{\aprstrStatus}{\bi{Statut}{Status}}
+\newcommand*{\aprstrTakeaways}{\bi{Bilan de la mission}{Mission takeaways}}
+\newcommand*{\aprstrNote}{\bi{À noter}{Note}}
+\newcommand*{\aprstrConfidentiality}{\bi{Note de confidentialité}{Confidentiality note}}
+\newcommand*{\aprstrListing}{\bi{Listing}{Listing}}
+\newcommand*{\aprstrGlossary}{\bi{Glossaire}{Glossary}}
+\newcommand*{\aprstrAcronyms}{\bi{Sigles et acronymes}{Acronyms and abbreviations}}
+\newcommand*{\aprstrBibliography}{\bi{Références}{References}}
+\newcommand*{\aprstrBibPrint}{\bi{Ouvrages et articles}{Books and papers}}
+\newcommand*{\aprstrBibOnline}{\bi{Documentation et ressources en ligne}{Documentation and online resources}}
+\newcommand*{\aprstrAuthor}{\bi{Auteur}{Author}}
+\newcommand*{\aprstrSchool}{\bi{École}{School}}
+\newcommand*{\aprstrCompany}{\bi{Entreprise}{Company}}
+\newcommand*{\aprstrMentor}{\bi{Maître d'apprentissage}{Company mentor}}
+\newcommand*{\aprstrTutor}{\bi{Tuteur pédagogique}{Academic tutor}}
+\newcommand*{\aprstrProgramme}{\bi{Formation}{Programme}}
+\newcommand*{\aprstrEdition}{\bi{Édition}{Edition}}
+
+% "Sommaire" reads better than "Table des matières" above a two-page overview
+\ifaprfrench
+  \renewcaptionname{french}{\contentsname}{Sommaire}
+\fi
+
+\endinput

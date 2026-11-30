@@ -1,0 +1,127 @@
+% apr-figures.sty
+%
+% Figures and tables: captions, screenshots, table helpers, and the TikZ styles
+% shared by the diagrams of common/figures/.
+%
+%   \screenshot[<includegraphics options>]{<file>}   image with a thin frame and a shadow
+%   \hd{<text>}                                      header cell of a table
+%   \begin{tikzpicture}[apr] ... \end{tikzpicture}   diagram with the house styles
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-figures}[2026/11/30 v1.0.0 Figures, tables and diagrams]
+
+\RequirePackage{graphicx}
+\graphicspath{{common/img/}}
+
+% ---------------------------------------------------------------------------
+% tables
+% ---------------------------------------------------------------------------
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{xltabular}
+\RequirePackage{multirow}
+
+\setlength{\heavyrulewidth}{0.9pt}
+\setlength{\lightrulewidth}{0.45pt}
+\arrayrulecolor{aprline}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand*{\hd}[1]{{\aprheadfont\footnotesize\bfseries\color{aprink}#1}}
+
+% ragged-right paragraph columns: L (tabularx, takes the free width) and P{<width>}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------------------
+% captions and floats
+% ---------------------------------------------------------------------------
+\setkomafont{caption}{\small\color{aprtext}}
+\setkomafont{captionlabel}{\aprheadfont\footnotesize\bfseries\color{aprtheme}}
+\setcapindent{0pt}
+\AtBeginDocument{\renewcommand*{\captionformat}{\enspace\textendash\enspace}}
+
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.07}
+\renewcommand{\floatpagefraction}{.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+% ---------------------------------------------------------------------------
+% diagrams
+% ---------------------------------------------------------------------------
+\usetikzlibrary{
+  arrows.meta, backgrounds, calc, chains, decorations.pathreplacing, fit,
+  matrix, positioning, shapes.geometric, shapes.misc, shapes.multipart,
+  shapes.symbols,
+}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\tikzset{
+  % put on the picture: \begin{tikzpicture}[apr]
+  apr/.style={
+    font=\aprheadfont\footnotesize,
+    text=aprink,
+    line cap=round, line join=round,
+    >={Stealth[length=2.3mm, width=1.7mm]},
+    node distance=8mm and 12mm,
+  },
+  % --- nodes ---------------------------------------------------------------
+  box/.style={
+    draw=aprtheme!65, fill=aprtheme!8, line width=0.6pt, rounded corners=2pt,
+    minimum height=9mm, inner xsep=6pt, inner ysep=5pt, align=center,
+  },
+  box strong/.style={
+    box, draw=aprtheme, fill=aprtheme, text=white, font=\aprheadfont\footnotesize\bfseries,
+  },
+  box muted/.style={box, draw=aprline, fill=aprsurface},
+  box accent/.style={box, draw=apraccent!80!black, fill=apraccent!15},
+  box good/.style={box, draw=aprgood!80, fill=aprgood!10},
+  box bad/.style={box, draw=aprbad!80, fill=aprbad!9},
+  store/.style={
+    cylinder, shape border rotate=90, aspect=0.22,
+    draw=aprtheme!65, fill=aprtheme!8, line width=0.6pt,
+    minimum height=11mm, minimum width=16mm, inner sep=4pt, align=center,
+  },
+  decision/.style={
+    diamond, aspect=2, draw=apraccent!80!black, fill=apraccent!15, line width=0.6pt,
+    inner sep=1.5pt, align=center,
+  },
+  step number/.style={
+    circle, fill=aprtheme, text=white, font=\aprheadfont\scriptsize\bfseries,
+    inner sep=0pt, minimum size=5mm,
+  },
+  group/.style={
+    draw=aprline, line width=0.6pt, dashed, rounded corners=4pt, inner sep=8pt,
+  },
+  group title/.style={font=\aprheadfont\scriptsize\bfseries, text=aprmuted},
+  note text/.style={font=\aprheadfont\scriptsize, text=aprmuted, align=center},
+  % --- edges ---------------------------------------------------------------
+  flow/.style={->, draw=aprink!75, line width=0.7pt},
+  flow strong/.style={->, draw=aprtheme, line width=1pt},
+  flow dashed/.style={flow, dashed},
+  link/.style={draw=aprink!55, line width=0.6pt},
+  edge label/.style={
+    font=\aprheadfont\scriptsize, text=aprmuted, fill=white, inner sep=1.5pt,
+  },
+}
+
+% charts drawn with pgfplots: \begin{axis}[apr axis, ...]
+\pgfplotsset{
+  apr axis/.style={
+    font=\aprheadfont\footnotesize,
+    axis line style={draw=aprline},
+    tick style={draw=aprline},
+    tick label style={text=aprmuted, font=\aprheadfont\scriptsize},
+    label style={text=aprmuted},
+    grid style={draw=aprline!60},
+    ymajorgrids,
+    axis lines*=left,
+    legend style={draw=none, fill=none, font=\aprheadfont\scriptsize},
+    every axis plot/.append style={line width=0.9pt},
+  },
+}
+
+\endinput

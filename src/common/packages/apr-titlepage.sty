@@ -1,0 +1,133 @@
+% apr-titlepage.sty
+%
+% Metadata of the report and its cover page.
+%
+% The metadata is set in the preamble (common/metadata.tex for what both editions
+% share, <lang>/metadata.tex for what is translated):
+%
+%   \reporttitle{...}      \reportsubtitle{...}   \reportperiod{...}
+%   \reportauthor{...}     \reportauthorrole{...} \reportprogramme{...}
+%   \reportschool{...}     \reportcompany{...}
+%   \reportmentor{...}     \reporttutor{...}
+%   \reportedition{...}    \reportfooter{...}     \reportkeywords{...}
+%   \reportlogos{<file>|<height>, <file>|<height>, ...}
+%
+%   \makecover             prints the cover and writes the PDF metadata
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-titlepage}[2026/11/30 v1.0.0 Metadata and cover page]
+
+% ---------------------------------------------------------------------------
+% metadata
+% ---------------------------------------------------------------------------
+% \apr@field{<name>} defines \report<name>{<value>}, stored in \apr@<name>
+\newcommand*{\apr@field}[1]{%
+  \expandafter\newcommand\csname apr@#1\endcsname{}%
+  \expandafter\NewDocumentCommand\csname report#1\endcsname{ m }{%
+    \expandafter\renewcommand\csname apr@#1\endcsname{##1}%
+  }%
+}
+\apr@field{title}
+\apr@field{subtitle}
+\apr@field{period}
+\apr@field{author}
+\apr@field{authorrole}
+\apr@field{programme}
+\apr@field{school}
+\apr@field{company}
+\apr@field{mentor}
+\apr@field{tutor}
+\apr@field{edition}
+\apr@field{keywords}
+\apr@field{logos}
+
+\NewDocumentCommand{\reportfooter}{ m }{\renewcommand*{\aprfootertext}{#1}}
+
+\AtBeginDocument{%
+  \hypersetup{
+    pdftitle={\apr@title\ \textendash\ \apr@period},
+    pdfauthor={\apr@author},
+    pdfsubject={\apr@subtitle},
+    pdfkeywords={\apr@keywords},
+  }%
+}
+
+% ---------------------------------------------------------------------------
+% cover
+% ---------------------------------------------------------------------------
+% one labelled value of the cover: small letter-spaced label, value under it
+\newcommand{\apr@coverfield}[2]{%
+  \parbox[t]{74mm}{\raggedright
+    {\aprheadfont\fontsize{7.5}{9}\selectfont\leavevmode\color{aprmuted}%
+     \textls[100]{\MakeUppercase{#1}}\par}%
+    \vspace{1.3mm}%
+    {\aprheadfont\fontsize{10.5}{14.5}\selectfont\leavevmode\color{aprink}#2\par}%
+  }%
+}
+
+\ExplSyntaxOn
+% the logos, centred on one line: each item is <file>|<height>
+\cs_new_protected:Npn \__apr_cover_logos:
+  {
+    \clist_map_inline:on { \apr@logos }
+      { \__apr_cover_logo:w ##1 \q_stop \hspace{9mm} }
+  }
+\cs_new_protected:Npn \__apr_cover_logo:w #1 | #2 \q_stop
+  { \raisebox{-.5\height}{ \includegraphics[height=#2]{#1} } }
+\cs_generate_variant:Nn \clist_map_inline:nn { on }
+\cs_new_eq:NN \apr@coverlogos \__apr_cover_logos:
+\ExplSyntaxOff
+
+\NewDocumentCommand{\makecover}{}{%
+  \begin{titlepage}%
+    \begin{tikzpicture}[remember picture, overlay]
+      % dark block, then one stripe per year in the colour of its part
+      \fill[aprink] (current page.north west) rectangle ([yshift=-160mm]current page.north east);
+      \foreach \theme [count=\i from 0] in {apryearone, apryeartwo, apryearthree} {
+        \fill[\theme] ([xshift=\i*70mm, yshift=-160mm]current page.north west)
+          rectangle ++(70mm, -3.4mm);
+      }
+      \node[anchor=north west, inner sep=0pt, text=white, opacity=.75,
+            font=\aprheadfont\fontsize{9.5}{12}\selectfont]
+        at ([xshift=28mm, yshift=-36mm]current page.north west)
+        {\textls[120]{\MakeUppercase{\apr@programme}}};
+      \node[anchor=north west, inner sep=0pt, text=white, text width=154mm, align=flush left]
+        at ([xshift=28mm, yshift=-58mm]current page.north west) {%
+          {\aprdisplayfont\fontsize{44}{50}\selectfont \apr@title\par}%
+          \vspace{8mm}%
+          {\aprlightfont\fontsize{17}{24}\selectfont \apr@subtitle\par}%
+          \vspace{11mm}%
+          {\aprdisplayfont\fontsize{20}{24}\selectfont \apr@period\par}%
+        };
+      % author
+      \node[anchor=north west, inner sep=0pt, text width=154mm, align=flush left]
+        at ([xshift=28mm, yshift=-180mm]current page.north west) {%
+          {\aprdisplayfont\fontsize{22}{26}\selectfont\color{aprink}\apr@author\par}%
+          \vspace{2.2mm}%
+          {\aprheadfont\fontsize{11}{15}\selectfont\color{aprmuted}\apr@authorrole\par}%
+        };
+      % school and company, tutor and mentor
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=28mm, yshift=-207mm]current page.north west)
+        {\apr@coverfield{\aprstrSchool}{\apr@school}};
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=108mm, yshift=-207mm]current page.north west)
+        {\apr@coverfield{\aprstrCompany}{\apr@company}};
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=28mm, yshift=-231mm]current page.north west)
+        {\apr@coverfield{\aprstrTutor}{\apr@tutor}};
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=108mm, yshift=-231mm]current page.north west)
+        {\apr@coverfield{\aprstrMentor}{\apr@mentor}};
+      % logos and edition
+      \draw[aprline, line width=0.5pt]
+        ([xshift=28mm, yshift=44mm]current page.south west) -- ([xshift=-28mm, yshift=44mm]current page.south east);
+      \node[anchor=west, inner sep=0pt]
+        at ([xshift=28mm, yshift=28mm]current page.south west) {\apr@coverlogos};
+      \node[anchor=south east, inner sep=0pt, text=aprmuted,
+            font=\aprheadfont\fontsize{8}{10}\selectfont, align=right]
+        at ([xshift=-28mm, yshift=14mm]current page.south east) {\apr@edition};
+    \end{tikzpicture}%
+  \end{titlepage}%
+}
+
+\endinput

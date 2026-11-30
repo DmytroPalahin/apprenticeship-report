@@ -1,0 +1,75 @@
+% apr-fonts.sty
+%
+% Fonts. All three families ship with TeX Live, so a build needs no system font
+% and gives the same pages on every machine and in CI.
+%
+%   text      Source Serif 4
+%   headings  Inter                (\aprheadfont, \aprdisplayfont for the heavy cuts)
+%   code      JetBrains Mono
+%   icons     Font Awesome 5       (\faIcon{...})
+%
+% The fonts are loaded by file name: no font-name database has to be built first.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-fonts}[2026/11/30 v1.0.0 Fonts]
+
+\RequirePackage{fontspec}
+
+% TeX ligatures (-- and ---) for text only: in code, two hyphens stay two hyphens
+\defaultfontfeatures[\rmfamily, \sffamily]{Ligatures=TeX}
+
+\setmainfont{SourceSerif4}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  ItalicFont     = *-RegularIt,
+  BoldFont       = *-Semibold,
+  BoldItalicFont = *-SemiboldIt,
+  Numbers        = {Proportional, Lining},
+]
+
+\setsansfont{Inter}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  ItalicFont     = *-Italic,
+  BoldFont       = *-SemiBold,
+  BoldItalicFont = *-SemiBoldItalic,
+  Scale          = MatchLowercase,
+]
+
+\setmonofont{JetBrainsMono}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  ItalicFont     = *-Italic,
+  BoldFont       = *-Bold,
+  BoldItalicFont = *-BoldItalic,
+  Scale          = MatchLowercase,
+  RawFeature     = {-calt, -liga},   % no programming ligatures: != stays ! and =
+]
+
+% heavy cuts of Inter for the cover, the part pages and the chapter titles
+\newfontfamily\aprdisplayfont{Inter}[
+  Extension      = .otf,
+  UprightFont    = *-Bold,
+  ItalicFont     = *-BoldItalic,
+  BoldFont       = *-ExtraBold,
+  BoldItalicFont = *-ExtraBoldItalic,
+  Ligatures      = TeX,
+]
+
+% light cut of Inter for large secondary text
+\newfontfamily\aprlightfont{Inter}[
+  Extension      = .otf,
+  UprightFont    = *-Light,
+  ItalicFont     = *-LightItalic,
+  BoldFont       = *-Medium,
+  BoldItalicFont = *-MediumItalic,
+  Ligatures      = TeX,
+]
+
+\newcommand*{\aprheadfont}{\sffamily}
+
+% character protrusion and font expansion, and \textls for letter-spaced capitals
+\RequirePackage{microtype}
+
+\RequirePackage{fontawesome5}
+
+\endinput
