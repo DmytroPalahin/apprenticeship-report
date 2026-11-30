@@ -1,0 +1,55 @@
+% Static analysis of Python code in VS Code, before and after the mission:
+% Flake8 and Pyright with one configuration each, then Ruff and BasedPyright with a shared file.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    tool/.style={box, text width=25mm, minimum height=15mm},
+    new tool/.style={box strong, text width=25mm, minimum height=15mm},
+    editor/.style={box muted, minimum width=61mm},
+    config/.style={box muted, text width=25mm, minimum height=13mm},
+  }
+
+  % --- before ------------------------------------------------------------------
+  \node[editor] (vs1) at (33, 0) {VS Code};
+  \node[tool] (flake8) at (16, -19)
+    {\textbf{Flake8}\\ \bi{linter,\\ écrit en Python}{linter,\\ written in Python}};
+  \node[tool] (pyright) at (50, -19)
+    {\textbf{Pyright}\\ \bi{vérification\\ des types}{type\\ checking}};
+  \node[config] (cfg1) at (16, -40)
+    {\bi{configuration propre à Flake8}{Flake8's own configuration}};
+  \node[config] (cfg2) at (50, -40)
+    {\bi{configuration propre à Pyright}{Pyright's own configuration}};
+
+  \draw[flow] (cfg1) -- (flake8);
+  \draw[flow] (cfg2) -- (pyright);
+  \draw[flow] (flake8) -- (flake8 |- vs1.south);
+  \draw[flow] (pyright) -- (pyright |- vs1.south);
+
+  % --- after -------------------------------------------------------------------
+  \node[editor] (vs2) at (117, 0) {VS Code};
+  \node[new tool] (ruff) at (100, -19)
+    {Ruff\\ {\mdseries \bi{linter,\\ écrit en Rust}{linter,\\ written in Rust}}};
+  \node[new tool] (based) at (134, -19)
+    {BasedPyright\\ {\mdseries \bi{types,\\ fork de Pyright}{types,\\ fork of Pyright}}};
+  \node[box accent, minimum width=61mm, minimum height=13mm, align=center] (pyproject) at (117, -40)
+    {{\ttfamily pyproject.toml}\\
+     \bi{une configuration, versionnée avec le projet}{one configuration, versioned with the project}};
+
+  \draw[flow] (pyproject.north -| ruff) -- (ruff);
+  \draw[flow] (pyproject.north -| based) -- (based);
+  \draw[flow] (ruff) -- (ruff |- vs2.south);
+  \draw[flow] (based) -- (based |- vs2.south);
+
+  % --- frames and titles ---------------------------------------------------------
+  \begin{scope}[on background layer]
+    \node[group, fit=(vs1) (cfg1) (cfg2)] (before) {};
+    \node[group, fit=(vs2) (pyproject)] (after) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (before.north west) {\bi{AVANT}{BEFORE}};
+  \node[group title, anchor=south west] at (after.north west) {\bi{APRÈS}{AFTER}};
+
+  \draw[flow strong] (before.east) -- (after.west);
+
+  % what flows upwards
+  \node[note text, anchor=west] at ([xshift=1mm, yshift=-5.5mm]vs1.south -| flake8.east) {diagnostics};
+  \node[note text, anchor=west] at ([xshift=1mm, yshift=-5.5mm]vs2.south -| ruff.east) {diagnostics};
+\end{tikzpicture}
