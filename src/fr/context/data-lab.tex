@@ -1,0 +1,51 @@
+\chapter{Le Data Lab et son environnement technique}\label{chap:data-lab}
+
+\chapterlead{Toutes les missions de ce rapport ont été menées dans la même équipe et, pour la plupart, sur la même plateforme. Les présenter une fois pour toutes évite de les redécrire à chaque mission.}
+
+\section{L'équipe Data Lab}\label{sec:data-lab-team}
+
+Le \textbf{Data Lab} est l'équipe de Sogécap qui met la donnée au service des métiers de l'assurance. Son activité couvre trois domaines : la science des données, l'ingénierie des données et l'analyse des données.
+
+Ses travaux visent d'abord l'\textbf{optimisation des processus internes} : catégorisation automatique des courriels, reconnaissance automatique de documents, vérification des déclarations bancaires, gestion des sinistres de santé collective, détection de la fraude. Ils visent aussi l'\textbf{amélioration de l'expérience des clients} : personnalisation des offres, indemnisation automatique, parcours plus simples et plus rapides.
+
+L'équipe est rattachée au Data Hub, la direction qui réunit les activités liées à la donnée, aux côtés de l'équipe chargée du Data Lake (\cref{fig:context-data-lab-organisation}). Elle rassemble des profils complémentaires : data scientists, data engineers, spécialistes de l'exploitation (DataOps), chargés d'études proches des métiers, et plusieurs alternants. J'y ai travaillé sous la responsabilité de mon maître d'apprentissage, le \emph{tech lead} de l'équipe, en lien régulier avec les responsables du Data Lab et avec les collègues concernés par chaque mission.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-data-lab-organisation}
+  \caption{Le Data Lab au sein du Data Hub, présenté par rôles.}\label{fig:context-data-lab-organisation}
+\end{figure}
+
+\section{L'environnement technique}\label{sec:data-lab-platform}
+
+Le Data Lab travaille sur une plateforme interne dont les principaux éléments, représentés sur la \cref{fig:context-platform}, reviennent tout au long de ce rapport. Les utilisateurs y accèdent depuis leur navigateur ; leurs programmes lisent et écrivent les données de l'entreprise.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-platform}
+  \caption{L'environnement technique du Data Lab : plateforme de développement, données et outillage.}\label{fig:context-platform}
+\end{figure}
+
+\subsection{Une plateforme de développement dans le navigateur}
+
+Les membres de l'équipe ne développent pas sur leur poste de travail mais sur des serveurs partagés, auxquels ils accèdent depuis leur navigateur. \Gls{jupyterhub} en est la porte d'entrée : il authentifie les utilisateurs, ouvre leurs sessions et les répartit sur des serveurs de calcul, les \glspl{worker}, dotés de processeurs, de mémoire et, pour certains, de \glspl{gpu}. Ces ressources étant partagées, un nettoyage automatique libère périodiquement les processus inactifs ou trop anciens.
+
+Dans sa session, chacun dispose de notebooks \gls{jupyter} et surtout de \gls{code_server}, une version de \gls{vscode} qui s'exécute sur le serveur et s'affiche dans le navigateur~\cite{code_server_docs}. L'éditeur est enrichi d'\glspl{vscode_extension} : celles de la communauté, et plus de trente-cinq extensions internes qui adaptent l'outil aux besoins de l'équipe. Une quarantaine de personnes utilisent cette plateforme.
+
+Faire vivre cet environnement, c'est-à-dire le mettre à jour, l'outiller et le rendre plus sûr et plus lisible pour ses utilisateurs, est le premier fil conducteur de mon alternance.
+
+\subsection{Deux mondes de données}
+
+Les données de l'entreprise vivent dans deux univers. Le premier est \gls{sas}, la plateforme historique : pendant des années, les études statistiques et actuarielles ont été écrites en SAS, souvent depuis l'interface \gls{sas_eguide}, et un vaste parc de programmes en dépend encore. Le second est le \textbf{DataLake}, bâti sur le stockage objet \gls{aws_s3}, vers lequel les données et les traitements migrent progressivement, avec Python comme langage de référence.
+
+La cohabitation de ces deux mondes, puis le passage de l'un à l'autre, forment le troisième fil conducteur de ce rapport : contrôle de cohérence entre une table SAS et sa copie dans le DataLake, transfert de fichiers vers S3, inventaire du parc SAS, et enfin migration assistée des programmes vers Python. Des bases \gls{postgresql} complètent le paysage pour les données applicatives, comme celles du callbot.
+
+\subsection{L'outillage commun}
+
+Le code de l'équipe est versionné dans GitLab, où \gls{gitlab_ci} automatise les contrôles et les déploiements. Les projets de science des données sont structurés avec \gls{kedro} et suivis avec MLflow, deux outils que j'ai étudiés dès mon arrivée (\cref{mis:y1s1-kedro,mis:y1s1-mlflow}). Les tableaux de bord sont construits avec Apache Superset.
+
+\section{Ma place dans l'équipe}\label{sec:data-lab-role}
+
+Mon poste d'apprenti \emph{Data Engineer / MLOps} m'a placé à la jonction de ces sujets : je n'ai pas entraîné les modèles de l'équipe, j'ai travaillé sur ce qui les entoure. Cela recouvre l'environnement dans lequel les data scientists développent, les données qu'ils utilisent et la qualité de ces données, les outils qui leur font gagner du temps, et l'analyse de systèmes déjà en production.
+
+Ce positionnement a évolué avec les années. En première année, les sujets étaient cadrés et servaient d'abord à me former ; en deuxième année, j'ai mené des missions de bout en bout, du besoin à la livraison ; en troisième année, j'ai conçu des solutions destinées à être utilisées par toute l'équipe et à me survivre. Les bilans d'année reviennent sur cette progression.
