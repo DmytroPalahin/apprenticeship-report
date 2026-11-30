@@ -1,0 +1,288 @@
+# useful commands:
+#   git check-attr -a -- <file>    attributes that apply to a file
+#   git ls-files --eol             line endings in the index and the worktree
+#   git add --renormalize .        apply changed line-ending rules to tracked
+#                                  files (it also stages every tracked change)
+
+
+# -----------------------------------------------------------------------------
+# line endings
+# -----------------------------------------------------------------------------
+# git detects which files are text, stores them with LF and checks them out
+# with LF on every OS; for native endings on checkout (CRLF on Windows)
+# write `* text=auto` instead
+* text=auto eol=lf
+
+# Windows scripts expect CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+
+# -----------------------------------------------------------------------------
+# shell and build files
+# -----------------------------------------------------------------------------
+# they break with CRLF, so they keep LF even if the default above is changed
+*.sh          text eol=lf diff=bash
+*.bash        text eol=lf diff=bash
+*.zsh         text eol=lf diff=bash
+Makefile      text eol=lf
+*.mk          text eol=lf
+Dockerfile*   text eol=lf
+*.dockerfile  text eol=lf
+
+
+# -----------------------------------------------------------------------------
+# source code
+# -----------------------------------------------------------------------------
+# `text` forces text even when the content looks unusual;
+# `diff=<language>` makes the hunk headers of `git diff` name the enclosing
+# function or class; git has built-in patterns for the languages below
+*.py     text diff=python
+*.pyi    text diff=python
+*.pyw    text diff=python
+*.pyx    text diff=python
+*.pxd    text diff=python
+*.ipynb  text
+
+*.c      text diff=cpp
+*.h      text diff=cpp
+*.cc     text diff=cpp
+*.cpp    text diff=cpp
+*.hpp    text diff=cpp
+*.cs     text diff=csharp
+*.go     text diff=golang
+*.rs     text diff=rust
+*.java   text diff=java
+*.kt     text diff=kotlin
+*.kts    text diff=kotlin
+*.swift  text diff=swift
+*.rb     text diff=ruby
+*.php    text diff=php
+*.pl     text diff=perl
+*.pm     text diff=perl
+*.ex     text diff=elixir
+*.exs    text diff=elixir
+*.R      text
+*.lua    text
+
+# git has no built-in pattern for JavaScript and TypeScript
+*.js     text
+*.mjs    text
+*.cjs    text
+*.jsx    text
+*.ts     text
+*.tsx    text
+*.vue    text
+*.html   text diff=html
+*.htm    text diff=html
+*.css    text diff=css
+*.scss   text diff=css
+# SVG is XML
+*.svg    text
+
+
+# -----------------------------------------------------------------------------
+# documents
+# -----------------------------------------------------------------------------
+*.md        text diff=markdown
+*.markdown  text diff=markdown
+*.rst       text
+*.txt       text
+*.tex       text diff=tex
+*.sty       text diff=tex
+*.cls       text diff=tex
+*.bib       text diff=bibtex
+
+
+# -----------------------------------------------------------------------------
+# data and configuration
+# -----------------------------------------------------------------------------
+*.json          text
+*.yaml          text
+*.yml           text
+*.toml          text
+*.ini           text
+*.cfg           text
+*.conf          text
+*.xml           text
+*.csv           text
+*.tsv           text
+*.sql           text
+.editorconfig   text
+.gitattributes  text
+.gitignore      text
+
+
+# -----------------------------------------------------------------------------
+# lock files and generated files
+# -----------------------------------------------------------------------------
+# written by tools, not by hand: GitHub collapses their diffs in pull requests
+# and does not count them in the language bar
+uv.lock            linguist-generated=true
+poetry.lock        linguist-generated=true
+pdm.lock           linguist-generated=true
+Pipfile.lock       linguist-generated=true
+package-lock.json  linguist-generated=true
+yarn.lock          linguist-generated=true
+pnpm-lock.yaml     linguist-generated=true
+Cargo.lock         linguist-generated=true
+go.sum             linguist-generated=true
+
+# minified files and source maps are one huge line: `git diff` only says that
+# they changed
+*.min.js   -diff linguist-generated=true
+*.min.css  -diff linguist-generated=true
+*.map      -diff linguist-generated=true
+
+
+# -----------------------------------------------------------------------------
+# binary files
+# -----------------------------------------------------------------------------
+# `binary` is `-text -diff -merge`: the bytes are never converted, `git diff`
+# only says that the file changed, and a merge keeps our version and reports
+# a conflict
+
+# images
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.heic  binary
+*.bmp   binary
+*.tif   binary
+*.tiff  binary
+*.ico   binary
+*.icns  binary
+*.psd   binary
+
+# documents
+*.pdf   binary
+*.doc   binary
+*.docx  binary
+*.xls   binary
+*.xlsx  binary
+*.ppt   binary
+*.pptx  binary
+*.odt   binary
+*.ods   binary
+*.odp   binary
+
+# archives and packages
+*.zip   binary
+*.gz    binary
+*.tgz   binary
+*.tar   binary
+*.bz2   binary
+*.xz    binary
+*.zst   binary
+*.7z    binary
+*.rar   binary
+*.whl   binary
+
+# fonts
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+*.eot    binary
+
+# audio and video
+*.mp3   binary
+*.wav   binary
+*.flac  binary
+*.ogg   binary
+*.m4a   binary
+*.mp4   binary
+*.mov   binary
+*.avi   binary
+*.mkv   binary
+*.webm  binary
+
+# data and models
+*.parquet      binary
+*.feather      binary
+*.arrow        binary
+*.avro         binary
+*.orc          binary
+*.npy          binary
+*.npz          binary
+*.pkl          binary
+*.pickle       binary
+*.joblib       binary
+*.h5           binary
+*.hdf5         binary
+*.pt           binary
+*.ckpt         binary
+*.safetensors  binary
+*.onnx         binary
+
+# databases
+*.db       binary
+*.sqlite   binary
+*.sqlite3  binary
+*.duckdb   binary
+
+# compiled files
+*.pyc    binary
+*.pyd    binary
+*.so     binary
+*.dylib  binary
+*.dll    binary
+*.exe    binary
+*.o      binary
+*.a      binary
+*.class  binary
+*.jar    binary
+*.wasm   binary
+
+
+# -----------------------------------------------------------------------------
+# GitHub language bar
+# -----------------------------------------------------------------------------
+# GitHub (its Linguist library) counts the languages of the repository from
+# its files; these lines change what is counted
+
+# third-party code is not counted as the project's own
+.claude/skills/**  linguist-vendored
+vendor/**          linguist-vendored
+third_party/**     linguist-vendored
+
+# documentation is not counted
+docs/**            linguist-documentation
+
+# uncomment to leave scratch notebooks out of the language bar
+# notebooks/**     -linguist-detectable
+
+# uncomment to set the language of files Linguist cannot detect,
+# for example scripts without an extension
+# scripts/*        linguist-language=Python
+
+
+# -----------------------------------------------------------------------------
+# optional: needs extra setup or changes how git behaves
+# -----------------------------------------------------------------------------
+# large binaries stored in git lfs (needs `git lfs install`;
+# `git lfs track "*.psd"` writes such a line itself)
+# *.psd  filter=lfs diff=lfs merge=lfs -text
+# *.mp4  filter=lfs diff=lfs merge=lfs -text
+
+# strip notebook outputs on every commit (needs `nbstripout --install`)
+# *.ipynb  filter=nbstripout
+
+# readable notebook diffs and merges (needs `nbdime config-git --enable`)
+# *.ipynb  diff=jupyternotebook merge=jupyternotebook
+
+# on conflicting edits keep the lines of both sides instead of stopping with
+# a conflict; check the order of the entries after such a merge
+# CHANGELOG.md  merge=union
+
+# leave development files out of `git archive` and out of the source archives
+# GitHub offers for download and on releases
+# /.github                  export-ignore
+# /.gitattributes           export-ignore
+# /.gitignore               export-ignore
+# /.pre-commit-config.yaml  export-ignore
+# /tests                    export-ignore
