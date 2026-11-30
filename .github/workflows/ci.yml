@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # release.yml runs the same jobs before it publishes the PDFs
+  workflow_call:
+
+# no permissions by default: every job asks for exactly what it needs
+permissions: {}
+
+# a new push to a pull request cancels the run of the previous push;
+# runs on main and on tags are never cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: "1"
+  # every uv command fails instead of silently changing an outdated uv.lock
+  UV_LOCKED: "1"
+
+jobs:
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # JOB 1 — sources of the report and Python scripts: no LaTeX needed
+  # ───────────────────────────────────────────────────────────────────────────
+  lint:
+    name: "🔎 Sources and scripts"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Check the sources of the report (structure, references, style)
+        run: make lint
+
+      - name: Lint and test the scripts
+        run: make test
+        env:
+          # findings show up as annotations on the changed lines
+          RUFF_OUTPUT_FORMAT: github
+
+      - name: Restore the pre-commit hook environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run the pre-commit hooks on every file
+        run: make hooks
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # JOB 2 — build and check each edition (FR / EN in parallel)
+  # ───────────────────────────────────────────────────────────────────────────
+  build:
+    name: "📄 Build ${{ matrix.label }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+
+    # the complete TeX Live of the TeX Users Group: the same packages and fonts as a
+    # local MacTeX or TeX Live installation
+    container:
+      image: texlive/texlive:latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: fr
+            label: "🇫🇷 FR"
+          - lang: en
+            label: "🇬🇧 EN"
+
+    env:
+      EDITION: apprenticeship-report-${{ matrix.lang }}
+      BUILD_DIR: /tmp/apprenticeship-report-build
+
+    steps:
+      - name: Install make, git and Poppler
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends make git poppler-utils ca-certificates
+
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Compile LaTeX → PDF
+        run: make build L=${{ matrix.lang }}
+
+      - name: Check the log and the PDF
+        run: make verify L=${{ matrix.lang }}
+
+      - name: Add the size of the edition to the run summary
+        if: ${{ !cancelled() }}
+        run: |
+          pdf="dist/$EDITION.pdf"
+          [ -f "$pdf" ] || exit 0
+          {
+            echo "## ${{ matrix.label }}"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Pages | $(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}') |"
+            echo "| Size | $(du -h "$pdf" | cut -f1) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the PDF
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.EDITION }}
+          path: dist/${{ env.EDITION }}.pdf
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload the LaTeX log when the build fails
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.EDITION }}-log
+          path: ${{ env.BUILD_DIR }}/${{ matrix.lang }}/*.log
+          retention-days: 7
+          if-no-files-found: ignore
