@@ -31,10 +31,12 @@ V       ?=
 # versions of uv.lock (created in .venv on the first run).
 UV      ?= uv
 
-# README previews: pages of the French edition to render, and their resolution.
+# README previews: pages of the French edition to render (cover, a part opener, the map of
+# the missions, a mission sheet, a diagram, a mission review) and their resolution. Update
+# the page numbers when the pagination moves.
 PREVIEW_DIR   ?= docs/img
-PREVIEW_PAGES ?= 1
-PREVIEW_DPI   ?= 110
+PREVIEW_PAGES ?= 1 23 21 64 140 109
+PREVIEW_DPI   ?= 90
 
 ifneq ($(filter /%,$(BUILD_DIR)),$(BUILD_DIR))
 $(error BUILD_DIR must be one absolute path without spaces, got '$(BUILD_DIR)')
@@ -215,5 +217,5 @@ help:
 	@echo "          BUILD_DIR=/path     where auxiliary files and test builds go"
 	@echo "          MIN_PAGES=100       smallest page count accepted by verify"
 	@echo "          MAX_OVERFULL=2      widest overfull line accepted by verify, in points"
-	@echo "          PREVIEW_PAGES='1 5' pages rendered by preview (PREVIEW_DPI=110)"
+	@echo "          PREVIEW_PAGES='1 5' pages rendered by preview (PREVIEW_DPI=90)"
 	@echo "          V=1                 show the output of latexmk"
