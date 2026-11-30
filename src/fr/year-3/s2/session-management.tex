@@ -1,0 +1,184 @@
+\mission[Extension session-management]{Extension session-management : sessions JupyterHub}{y3s2-session-management}
+
+\missioncard{
+  period       = {Février -- juin 2026},
+  context      = {Les sessions de la plateforme s'exécutent sur plusieurs workers JupyterHub, et un nettoyage automatique y interrompt périodiquement les processus. Rien, dans l'éditeur, ne disait où l'on travaillait ni combien de temps il restait.},
+  objective    = {Afficher en permanence dans la barre d'état de VS Code le serveur actif, le worker et le temps restant avant le prochain nettoyage, et prévenir l'utilisateur quand l'échéance approche.},
+  role         = {Reprise et approfondissement d'une extension existante : conception, développement en TypeScript et déploiement sur la plateforme.},
+  team         = {Les utilisateurs de la plateforme : plus de trente data scientists et data analysts.},
+  stack        = {TypeScript, VS Code API, JupyterHub REST API, code-server, JSON, GitLab},
+  deliverables = {Extension \code{session-management} publiée sur la marketplace interne et déployée pour toute l'équipe : indicateur de barre d'état, infobulle détaillée, notification de seuil.},
+  skills       = {C4.3 Intégration de logiciels},
+}
+
+\subsection{Contexte et objectifs}
+
+Sur la plateforme du Data Lab, chacun développe dans \gls{code_server} depuis son navigateur, et sa session s'exécute sur l'un des \glslink{worker}{workers} que \gls{jupyterhub} met à disposition, certains dotés de \glspl{gpu}~\cite{jupyterhub_docs}. Cette souplesse avait deux revers, que l'éditeur ne laissait pas voir.
+
+\begin{itemize}
+  \item \textbf{La confusion d'environnement.} Avec plusieurs fenêtres ou plusieurs sessions ouvertes, rien n'indiquait sur quel serveur tournait la session active. On pouvait donc lancer un traitement sur le mauvais serveur ou modifier des fichiers dans le mauvais environnement.
+  \item \textbf{L'interruption des traitements longs.} Pour libérer les ressources partagées, un \glslink{cleanup}{nettoyage automatique} met fin périodiquement aux processus des serveurs. Ce mécanisme est nécessaire, mais il ne prévenait pas : un utilisateur pouvait lancer un entraînement de modèle de six à huit heures alors qu'il n'en restait que quatre avant le nettoyage, et perdre tout le travail en cours.
+\end{itemize}
+
+La mission du semestre précédent (\cref{mis:y3s1-remote-servers-extension}) avait posé le principe : montrer le serveur et l'échéance dans l'éditeur. Ce semestre, j'ai repris et approfondi le développement de l'extension pour y intégrer la gestion des sessions JupyterHub, l'affichage du temps restant avant le nettoyage et un système de notification. L'extension devait répondre, sans que l'utilisateur ait rien à faire, à deux questions : \enquote{où suis-je en train de travailler ?} et \enquote{ai-je le temps de lancer ce traitement ?}
+
+\subsection{Architecture de l'extension}
+
+L'extension est écrite en \gls{typescript}~\cite{typescript_docs} et repose sur les \gls{api} officielles de VS Code~\cite{vscode_api}. Un point d'architecture de code-server a guidé sa conception : les extensions n'y tournent pas dans le navigateur, mais sur le serveur, dans l'\glslink{extension_host}{hôte d'extensions}~\cite{vscode_extension_host}. Le code de l'extension s'exécute donc à l'intérieur de la session JupyterHub de l'utilisateur et peut en lire directement les \glslink{env_var}{variables d'environnement}. Elles constituent sa configuration (\cref{tab:y3s2-session-environment}) ; les trois dernières ont une valeur par défaut, que l'extension applique lorsque la variable est absente.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Variables d'environnement lues par l'extension.}\label{tab:y3s2-session-environment}
+  \begin{tabularx}{\linewidth}{@{}P{56mm}LP{17mm}@{}}
+    \toprule
+    \hd{Variable} & \hd{Rôle} & \hd{Défaut} \\
+    \midrule
+    \code{JUPYTERHUB\_SERVER\_NAME} & Nom du serveur actif & \\
+    \code{WORKER} & Nom d'hôte du worker qui exécute la session & \\
+    \code{AVAILABLE\_WORKERS} & Liste des workers disponibles, avec leur nom d'affichage & \\
+    \code{JUPYTERHUB\_API\_URL}, \code{JUPYTERHUB\_USER}, \code{JUPYTERHUB\_API\_TOKEN} & Adresse de l'API de JupyterHub, utilisateur et jeton d'accès de la session & \\
+    \code{SERVER\_LIFESPAN\_SEC} & Durée de vie d'un serveur & 48~h \\
+    \code{SERVER\_STOP\_HOUR} & Heure du nettoyage automatique & 4~h \\
+    \code{NOTIFICATION\_THRESHOLD\_SEC} & Temps restant en dessous duquel l'utilisateur est prévenu & 20~h \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le traitement suit le flux de la~\cref{fig:y3s2-session-architecture}. La fonction \code{buildServerInfo()} en est le cœur : elle rassemble les informations de la session et cherche l'heure de démarrage du serveur, dont dépend tout le calcul. Deux sources sont possibles.
+
+\begin{itemize}
+  \item \textbf{L'API de JupyterHub, en priorité.} L'extension interroge cette API REST en HTTPS~\cite{jupyterhub_rest_api}, avec le \glslink{token}{jeton} que JupyterHub fournit à chaque session, et obtient l'heure exacte du démarrage.
+  \item \textbf{Un \glslink{fallback}{repli} local.} Si l'API ne répond pas (réseau indisponible, jeton expiré), l'extension prend l'heure courante comme estimation du démarrage. L'affichage reste ainsi disponible en toutes circonstances, et l'infobulle signale que l'heure est \enquote{estimée}.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-session-architecture}
+  \caption{Flux de données de l'extension \code{session-management}.}\label{fig:y3s2-session-architecture}
+\end{figure}
+
+La fonction \code{computeExpectedStop()} en déduit ensuite l'heure du prochain nettoyage, puis \code{refreshStatusBar()} met à jour l'affichage. Ce cycle complet est relancé toutes les 60~secondes.
+
+\subsection{Calcul de l'échéance}
+
+Le nettoyage ne survient pas simplement \enquote{48~heures après le démarrage}. Un serveur dispose d'une durée de vie, puis il est arrêté au passage suivant de l'heure de nettoyage, fixée à 4~heures du matin par défaut. Le calcul reproduit cette règle en deux temps (\cref{lst:y3s2-compute-expected-stop}) : il ajoute la durée de vie à l'heure de démarrage, puis avance d'heure en heure jusqu'à l'heure de nettoyage.
+
+\begin{codeblock}{typescript}{Calcul de l'heure du prochain nettoyage automatique.}{lst:y3s2-compute-expected-stop}
+function computeExpectedStop(
+        startedAt: Date,
+        lifespanSec: number,
+        stopHour: number): Date {
+
+    // Ajouter la durée de vie au temps de démarrage
+    let expected = new Date(startedAt.getTime() + lifespanSec * 1000);
+
+    // Avancer heure par heure jusqu'à atteindre l'heure de nettoyage
+    while (expected.getHours() !== stopHour) {
+        expected = new Date(expected.getTime() + 3600 * 1000);
+    }
+    return expected;
+}
+\end{codeblock}
+
+La~\cref{fig:y3s2-session-timeline} déroule ce calcul sur un exemple. Un serveur démarré un lundi à 18~heures atteint la fin de sa durée de vie le mercredi à 18~heures ; le nettoyage est donc attendu le jeudi à 4~heures, dix heures plus tard. Le temps restant affiché est l'écart entre cette échéance et l'instant présent, ramené à zéro s'il devient négatif.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-session-timeline}
+  \caption{Du démarrage du serveur au nettoyage automatique, avec les réglages par défaut (exemple).}\label{fig:y3s2-session-timeline}
+\end{figure}
+
+Ce calcul montre pourquoi l'API passe en premier. Avec l'heure exacte du démarrage, l'échéance affichée est celle que la plateforme appliquera. Avec le repli local, l'extension raisonne comme si le serveur venait de démarrer : l'estimation est optimiste par construction, et l'infobulle la présente donc comme telle.
+
+\subsection{Notification à l'approche de l'échéance}
+
+Afficher le temps restant ne suffit pas si personne ne regarde la barre d'état au bon moment. À chaque rafraîchissement, la fonction \code{checkAndNotifyIfTimeRunningOut()} compare donc le temps restant à un seuil, de 20~heures par défaut. Lorsqu'il est franchi, VS Code affiche un avertissement qui rappelle le worker et le serveur concernés, le temps restant et l'heure prévue du nettoyage. Le seuil se compte en heures et non en minutes : l'alerte doit arriver quand il est encore temps de sauvegarder son travail, de renoncer à un traitement long ou de le reprogrammer.
+
+Comme le contrôle a lieu toutes les minutes, une comparaison naïve aurait renvoyé le même avertissement soixante fois par heure. Un drapeau, \code{hasNotifiedBelowThreshold}, mémorise l'envoi : l'avertissement n'est émis qu'au franchissement du seuil, et le drapeau n'est remis à zéro que si le temps restant repasse au-dessus, par exemple après le démarrage d'un nouveau serveur (\cref{fig:y3s2-session-notification}). Cette retenue rejoint les recommandations de VS Code, qui demandent de ne pas répéter les notifications~\cite{vscode_notifications}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-session-notification}
+  \caption{Logique de la notification : un seul avertissement par franchissement du seuil.}\label{fig:y3s2-session-notification}
+\end{figure}
+
+\subsection{Résultats}
+
+L'extension a été publiée sur la marketplace interne de la plateforme et déployée pour toute l'équipe, qui l'utilise quotidiennement sans avoir changé ses habitudes de travail. Le~\cref{tab:y3s2-session-interface} résume ce qu'elle montre.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Ce que l'extension affiche.}\label{tab:y3s2-session-interface}
+  \begin{tabularx}{\linewidth}{@{}P{34mm}L@{}}
+    \toprule
+    \hd{Élément} & \hd{Contenu} \\
+    \midrule
+    Barre d'état & Texte compact et toujours visible, par exemple \code{mlops - worker3 | Time left: 18h 42m} : nom du serveur, nom court du worker et temps restant, précédés d'une icône de serveur \\
+    \Glslink{tooltip}{Infobulle}, au survol & Nom complet du serveur, nom d'hôte et nom d'affichage du worker, heure de démarrage (exacte ou estimée), heure du prochain nettoyage, temps restant en jours, heures et minutes \\
+    Notification & Avertissement unique lorsque le temps restant passe sous le seuil \\
+    Session sans serveur & Mention \code{No JupyterHub server}, plutôt qu'un indicateur qui disparaît \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Les bénéfices constatés sont qualitatifs ; je n'ai pas de mesure chiffrée à leur associer.
+
+\begin{itemize}
+  \item \textbf{Plus de confusion d'environnement} : le serveur et le worker actifs se lisent d'un coup d'œil, dans chaque fenêtre.
+  \item \textbf{Des traitements longs décidés en connaissance de cause} : avant de lancer un calcul de plusieurs heures, l'utilisateur sait s'il aboutira avant le nettoyage. Les interruptions inopinées de traitements critiques ont nettement diminué dans l'équipe depuis le déploiement.
+  \item \textbf{Un affichage qui ne tombe pas en panne} : grâce au repli local, l'indicateur reste présent même lorsque l'API de JupyterHub est indisponible.
+\end{itemize}
+
+\begin{confidentiality}
+  Le rapport d'origine montrait la page de cette extension et celle de la suivante, photographiées à l'écran. Un identifiant de connexion y était visible : ces images ne sont pas reproduites, et la~\cref{fig:y3s2-platform-status-bar} en reprend l'essentiel avec des valeurs d'exemple.
+\end{confidentiality}
+
+\subsection{Difficultés et enseignements}
+
+\textbf{Ne prévenir qu'une fois.} La principale difficulté fonctionnelle a été la répétition des notifications, décrite plus haut. Elle m'a rappelé qu'une alerte utile est une alerte rare : répétée chaque minute, elle aurait été désactivée par ses destinataires.
+
+\textbf{Prévoir le cas dégradé dès la conception.} L'API indisponible, la variable absente, la session sans serveur : chacun de ces cas a une réponse explicite, et aucun ne fait disparaître l'indicateur. Pour un outil que l'on consulte sans y penser, cette constance compte autant que l'exactitude, à condition de dire quand la valeur affichée n'est qu'une estimation.
+
+\textbf{Lire une variable qui n'est pas du \gls{json}.} L'affichage devait montrer un nom de worker lisible, et non son nom d'hôte. La correspondance existe dans la variable \code{AVAILABLE\_WORKERS}, mais sous la forme d'une liste écrite à la manière de Python, faite de dictionnaires à guillemets simples : \code{[\{'ip\_host': '...', 'worker\_display\_name': '...'\}, ...]}. Ce n'est pas du JSON valide, et les fonctions d'analyse habituelles de JavaScript la refusent. J'ai donc extrait l'information avec deux \glslink{regex}{expressions régulières} (\cref{lst:y3s2-worker-display-name}) : la première isole chaque dictionnaire, la seconde lit la valeur d'une clé. Le worker actif est retrouvé par son adresse, puis son nom d'affichage est raccourci à la partie qui suit le premier tiret, pour tenir dans la barre d'état.
+
+\begin{codeblock}{typescript}{Résolution du nom d'affichage du worker actif à partir de \code{AVAILABLE\_WORKERS}.}{lst:y3s2-worker-display-name}
+function findWorkerDisplayNameFromAvailableWorkers(
+        workerHost: string,
+        raw: string): string | undefined {
+
+    if (!workerHost || !raw) { return undefined; }
+
+    // Extraire chaque dictionnaire Python-like {key: 'val', ...}
+    const dicts = raw.match(/\{[^}]*\}/g);
+    if (!dicts) { return undefined; }
+
+    for (const d of dicts) {
+        const ip = extractSingleQuotedValue(d, "ip_host");
+        if (!ip) { continue; }
+        if (ip.trim() === workerHost.trim()) {
+            return extractSingleQuotedValue(
+                d, "worker_display_name")?.trim();
+        }
+    }
+    return undefined;
+}
+
+// Extrait la valeur d'une clé dans un bloc 'key': 'value'
+function extractSingleQuotedValue(
+        block: string, key: string): string | undefined {
+    const re = new RegExp(
+        String.raw`'${escapeRegExp(key)}'\s*:\s*'([^']*)'`);
+    return re.exec(block)?.[1];
+}
+\end{codeblock}
+
+\textbf{Évolutions identifiées.} En fin de mission, deux évolutions possibles ont été relevées à partir des retours des utilisateurs, sans être réalisées : permettre de prolonger manuellement une session avant le nettoyage, avec l'accord d'un administrateur, et offrir un tableau de bord centralisé des serveurs disponibles.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Le serveur, le worker et le temps restant avant le nettoyage automatique sont visibles en permanence dans l'éditeur de toute l'équipe, et une notification unique prévient quand il reste moins de 20~heures.
+    \item L'extension privilégie l'heure de démarrage exacte, fournie par l'API de \mbox{JupyterHub}, et se replie sur une estimation locale, signalée comme telle, lorsque l'API ne répond pas.
+    \item J'y ai appris à intégrer un outil dans une plateforme existante, en composant avec ce qu'elle expose : variables d'environnement, API REST, formats qui ne sont pas toujours standard.
+    \item Le suivi des ressources des serveurs, qui complète cette information de temps, a fait l'objet d'une extension distincte (\cref{mis:y3s2-resource-monitoring}).
+  \end{itemize}
+\end{takeaways}
