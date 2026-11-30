@@ -1,0 +1,63 @@
+\section{Bilan du semestre}\label{sec:y3s2-review}
+
+Ce dernier semestre a concentré les contributions les plus ambitieuses de l'alternance : quatre missions, menées en grande partie de front, sur deux axes que tout semblait séparer. D'un côté, deux extensions d'éditeur ; de l'autre, la sortie d'un parc entier de programmes SAS. Elles ont pourtant un point commun. Chacune a consisté à \textbf{rendre visible une information qui manquait pour décider} : où tourne ma session et pour combien de temps, ce serveur a-t-il encore des ressources, quels programmes SAS vivent encore, ce script Python fait-il bien ce que faisait le programme SAS ?
+
+\subsection{Ce qui a été livré}
+
+Les quatre missions ont abouti à un livrable utilisé par d'autres que moi (\cref{tab:y3s2-review-deliverables}). Les deux extensions sont entrées dans le quotidien de l'équipe ; l'inventaire a nourri les décisions des managers ; le système de migration a été transmis à l'équipe, qui a poursuivi le travail avec lui.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les livrables du semestre et leur situation à la fin de l'alternance.}\label{tab:y3s2-review-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{35mm}LP{43mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{Ce qui a été livré} & \hd{Situation en août 2026} \\
+    \midrule
+    Extension \code{session-management} (\cref{mis:y3s2-session-management}) & Serveur actif, worker et temps restant avant le nettoyage automatique dans la barre d'état ; notification à l'approche de l'échéance & Déployée auprès de toute l'équipe, utilisée quotidiennement \\
+    \addlinespace
+    Extension \code{user-resource-monitoring} (\cref{mis:y3s2-resource-monitoring}) & Outil conçu de bout en bout : consommation de processeur, de mémoire et de GPU dans la barre d'état, code couleur et alertes de saturation & Déployée auprès de toute l'équipe, utilisée quotidiennement \\
+    \addlinespace
+    Inventaire des programmes SAS (\cref{mis:y3s2-sas-inventory}) & Base de plus de 500~programmes, indicateurs d'activité, score de priorité, classeurs Excel par projet métier & Présenté aux managers ; base du plan de migration \\
+    \addlinespace
+    Migration de SAS vers Python (\cref{mis:y3s2-sas-migration}) & Système de migration assistée par GitHub Copilot : contexte persistant, six Skills, module partagé, tests à deux niveaux & Deux premiers programmes migrés et validés ; système transmis à l'équipe \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Compétences acquises}
+
+\textbf{Développer des outils qui s'intègrent à une plateforme.} Les deux extensions m'ont fait approfondir \gls{typescript} et les \gls{api} de VS Code, et associer à l'éditeur un collecteur de mesures écrit en Python. J'y ai surtout travaillé la robustesse : prévoir le repli quand une source ne répond pas, gérer les erreurs de réseau, ne jamais envoyer deux fois la même alerte. J'en retiens qu'une information critique, affichée de façon discrète mais permanente, peut peser sur la productivité de toute une équipe.
+
+\textbf{Mettre la donnée au service d'une décision.} L'inventaire n'était pas le développement d'un outil. Il a fallu collecter des données dans des sources hétérogènes, les structurer, puis les restituer à des managers et à des responsables métier, dans des formats qui leur conviennent.
+
+\textbf{Concevoir un système plutôt qu'un script.} La migration a été la contribution la plus complexe et la plus innovante du semestre. Elle m'a appris à raisonner à l'échelle d'une infrastructure, avec des conventions, des tests qui les vérifient et des décisions documentées, et à encadrer un assistant d'IA générative plutôt qu'à s'en remettre à lui.
+
+Les fiches de restitution du semestre rattachent trois de ces missions au référentiel de compétences de la spécialité informatique de Sup Galilée (\cref{tab:y3s2-review-skills}). Elles prolongeaient plusieurs enseignements de l'école : la programmation web avancée, l'architecture des ordinateurs et les systèmes d'exploitation pour les extensions ; la programmation en Python, les probabilités et statistiques et la fouille de données pour l'inventaire.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Compétences du référentiel mobilisées pendant le semestre.}\label{tab:y3s2-review-skills}
+  \begin{tabularx}{\linewidth}{@{}LP{48mm}P{38mm}@{}}
+    \toprule
+    \hd{Compétence} & \hd{Mission} & \hd{Niveau, avant puis après} \\
+    \midrule
+    C4.3 Intégration de logiciels & Extension \code{session-management} & Initiation, puis savoir-faire \\
+    C5.1 Interactions entre le logiciel et le matériel & Extension \code{user-resource-monitoring} & Initiation, puis savoir-faire \\
+    C3.2 Traitement de l'information & Inventaire des programmes SAS & Initiation, puis savoir-faire \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Difficultés et enseignements}
+
+\textbf{Mener de front des sujets de nature différente.} Passer d'une extension en TypeScript à une analyse de métadonnées, puis à la conception d'un système de migration, demande de changer d'outils, mais aussi d'interlocuteurs et de critères de réussite. Ce semestre a consolidé ma capacité à travailler en autonomie sur plusieurs projets à fort enjeu opérationnel.
+
+\textbf{La fiabilité compte autant que la fonctionnalité.} Un indicateur que l'on consulte sans y penser ne doit jamais tromper, et un script migré ne doit jamais s'écarter de l'original sans que cela se voie. Dans les deux cas, la réponse a été la même : traiter explicitement les cas dégradés et vérifier par du code ce qui peut l'être, qu'il s'agisse d'un repli signalé à l'utilisateur ou de tests à deux niveaux.
+
+\textbf{L'IA générative a besoin d'un cadre.} GitHub Copilot accélère réellement certaines tâches de migration. Il ne dispense ni de la validation humaine, ni d'un travail spécifique sur les macros complexes et sur les logiques métier particulières. Les instructions, les étapes et les tests que j'ai construits autour de lui font la différence entre une suite de traductions isolées et une méthode que l'équipe peut reprendre.
+
+\subsection{Ce qui reste ouvert}
+
+Ce semestre clôt l'alternance, et ce qui en reste est entre les mains de l'équipe. Les deux extensions sont en service ; des évolutions ont été identifiées à partir des retours des utilisateurs, sans avoir été réalisées. Le système de migration a été conçu pour être utilisé sans son auteur : étendre le périmètre migré à partir des priorités de l'inventaire, enrichir le module partagé et traiter les projets à plusieurs fichiers avec Kedro sont les suites naturelles de ce travail.
+
+Outillage de la plateforme, inventaire, automatisation de la migration : ces quatre missions forment un ensemble cohérent, au service de la transformation technique de Sogécap. Le bilan de l'année, qui suit, les replace dans la progression des trois années.

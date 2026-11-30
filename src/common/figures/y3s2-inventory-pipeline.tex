@@ -1,0 +1,68 @@
+% Collection pipeline of the SAS inventory: two complementary sources, three processing
+% steps in Python, four deliverables, and the people who decide with them.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    every node/.append style={execute at begin node={\hyphenpenalty10000 \exhyphenpenalty10000 }},
+    hint/.style={note text, align=left, text width=38mm},
+    stage/.style={box, text width=39mm, minimum height=18mm},
+    deliverable/.style={box muted, text width=30mm, minimum height=12mm},
+  }
+
+  % --- sources -------------------------------------------------------------------
+  \node[store, text width=25mm] (eg) at (-60, 0) {\textbf{SAS Enterprise\\ Guide}};
+  \node[hint] (eghint) at (-24.5, 0)
+    {\bi{\textbf{l'usage} : dernier run, fréquence, durée, utilisateurs, tables lues et écrites}
+        {\textbf{usage}: last run, frequency, duration, users, tables read and written}};
+  \node[store, text width=24mm] (gl) at (17, 0) {\textbf{GitLab}\\ \bi{dépôts}{repositories}};
+  \node[hint] (glhint) at (52.5, 0)
+    {\bi{\textbf{la maintenance} : commits, auteurs, dates, rythme des modifications}
+        {\textbf{maintenance}: commits, authors, dates, pace of change}};
+
+  % --- processing ----------------------------------------------------------------
+  \node[stage] (extract) at (-50, -31)
+    {\textbf{\bi{Extraction}{Extraction}}\\[1pt]
+     {\scriptsize\bi{fichiers \texttt{.sas}, métadonnées d'exécution, historique Git}
+                    {\texttt{.sas} files, execution metadata, Git history}}};
+  \node[stage] (enrich) at (0, -31)
+    {\textbf{\bi{Enrichissement}{Enrichment}}\\[1pt]
+     {\scriptsize\bi{indicateurs d'activité, volume de code, dépendances entre tables}
+                    {activity indicators, code volume, dependencies between tables}}};
+  \node[stage, box accent] (score) at (50, -31)
+    {\textbf{\bi{Priorisation}{Prioritisation}}\\[1pt]
+     {\scriptsize\bi{six critères, un score de priorité proposé par programme}
+                    {six criteria, one proposed priority score per program}}};
+  \node[step number] at (extract.north west) {1};
+  \node[step number] at (enrich.north west) {2};
+  \node[step number] at (score.north west) {3};
+
+  % --- deliverables --------------------------------------------------------------
+  \node[deliverable] (d1) at (-55.5, -61) {\bi{Tableau de bord global}{Global dashboard}};
+  \node[deliverable] (d2) at (-18.5, -61) {\bi{Tableaux détaillés par projet métier}{Detailed tables per business project}};
+  \node[deliverable] (d3) at (18.5, -61) {\bi{Visualisations analytiques}{Analytical charts}};
+  \node[deliverable] (d4) at (55.5, -61) {\bi{Cartographie des dépendances}{Dependency map}};
+
+  % --- decision ------------------------------------------------------------------
+  \node[box strong, minimum width=104mm] (managers) at (0, -84)
+    {\bi{Managers et responsables de projet : plan de migration priorisé}
+        {Managers and project owners: prioritised migration plan}};
+
+  % --- groups --------------------------------------------------------------------
+  \begin{scope}[on background layer]
+    \node[group, fit=(eg) (eghint) (gl) (glhint)] (sources) {};
+    \node[group, fit=(extract) (enrich) (score)] (processing) {};
+    \node[group, fit=(d1) (d2) (d3) (d4)] (deliverables) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (sources.north west)
+    {\bi{SOURCES : OÙ VIVENT LES PROGRAMMES SAS}{SOURCES: WHERE THE SAS PROGRAMS LIVE}};
+  \node[group title, anchor=south west] at (processing.north west)
+    {\bi{COLLECTE ET ANALYSE EN PYTHON}{COLLECTION AND ANALYSIS IN PYTHON}};
+  \node[group title, anchor=south west] at (deliverables.north west)
+    {\bi{LIVRABLES : CLASSEURS EXCEL}{DELIVERABLES: EXCEL WORKBOOKS}};
+
+  % --- flows ---------------------------------------------------------------------
+  \draw[flow strong] (0, 0 |- sources.south) -- (0, 0 |- processing.north);
+  \draw[flow] (extract) -- (enrich);
+  \draw[flow] (enrich) -- (score);
+  \draw[flow strong] (0, 0 |- processing.south) -- (0, 0 |- deliverables.north);
+  \draw[flow strong] (0, 0 |- deliverables.south) -- (managers.north);
+\end{tikzpicture}

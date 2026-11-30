@@ -1,0 +1,47 @@
+% The two test levels of the migration system: a static check of the conventions, then a
+% check of the business logic in memory. Neither needs SAS or S3.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    every node/.append style={execute at begin node={\hyphenpenalty10000 \exhyphenpenalty10000 }},
+    level/.style={box, text width=60mm, minimum height=27mm},
+  }
+
+  % --- inputs ------------------------------------------------------------------------
+  \node[box muted, text width=44mm] (script) at (-40, 0)
+    {\textbf{\bi{Script migré}{Migrated script}}\\[1pt] {\ttfamily\scriptsize migrated/<\bi{nom}{name}>.py}};
+  \node[box muted, text width=52mm] (fixtures) at (40, 0)
+    {\textbf{\bi{Tables d'essai en mémoire}{In-memory test tables}}\\[1pt]
+     {\scriptsize\bi{cas nominal, filtres, entrée vide, cas mixtes}{nominal case, filters, empty input, mixed cases}}};
+
+  % --- the two levels ----------------------------------------------------------------
+  \node[level] (level1) at (-40, -29)
+    {\textbf{\bi{Niveau 1 : tests structurels}{Level 1: structural tests}}\\[1pt]
+     {\ttfamily\scriptsize test\_structure.py}\\[3pt]
+     {\scriptsize\bi{lit le code source de chaque script de {\ttfamily migrated/}, sans aucune donnée}
+                    {reads the source code of every script of {\ttfamily migrated/}, with no data at all}}\\[3pt]
+     {\scriptsize\itshape\bi{Le script respecte-t-il les conventions ?}{Does the script follow the conventions?}}};
+  \node[level] (level2) at (40, -29)
+    {\textbf{\bi{Niveau 2 : tests logiques}{Level 2: logic tests}}\\[1pt]
+     {\ttfamily\scriptsize test\_<\bi{nom}{name}>.py}\\[3pt]
+     {\scriptsize\bi{rejoue la logique du script sans entrée-sortie ; tolérance de $10^{-6}$ sur les colonnes flottantes}
+                    {replays the logic of the script with no I/O; tolerance of $10^{-6}$ on float columns}}\\[3pt]
+     {\scriptsize\itshape\bi{Le script calcule-t-il le bon résultat ?}{Does the script compute the right result?}}};
+  \node[step number] at (level1.north west) {1};
+  \node[step number] at (level2.north west) {2};
+
+  % --- outcomes ----------------------------------------------------------------------
+  \node[box accent, text width=60mm] (fix) at (-40, -62)
+    {\textbf{Correction}\\[1pt]
+     {\scriptsize\bi{proposée par Copilot, relue par le développeur}{proposed by Copilot, reviewed by the developer}}};
+  \node[box good, text width=34mm, minimum height=11.5mm] (valid) at (53, -62)
+    {\textbf{\bi{Script validé}{Validated script}}};
+
+  % --- flows -------------------------------------------------------------------------
+  \draw[flow strong] (script) -- (level1);
+  \draw[flow] (fixtures) -- (level2);
+  \draw[flow strong] (level1) -- node[edge label, above] {\bi{réussi}{passed}} (level2);
+  \draw[flow strong] (level2.south -| valid.north) -- node[edge label, right] {\bi{réussi}{passed}} (valid.north);
+  \draw[flow dashed] ([xshift=-9mm]level1.south) -- node[edge label, left] {\bi{échec}{failure}} ([xshift=-9mm]fix.north);
+  \draw[flow] ([xshift=9mm]fix.north) -- node[edge label, right] {\bi{relance}{run again}} ([xshift=9mm]level1.south);
+  \draw[flow dashed] ([xshift=-20mm]level2.south) |- node[edge label, pos=0.25, right] {\bi{échec}{failure}} (fix.east);
+\end{tikzpicture}

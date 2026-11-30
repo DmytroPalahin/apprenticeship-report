@@ -1,0 +1,80 @@
+% Data flow of the session-management extension: from the environment variables of the
+% JupyterHub session to the status bar, with the API as first source and a local fallback.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}}]
+  \def\fn{\ttfamily\bfseries\fontsize{7.2}{9}\selectfont}% name of a function
+  \tikzset{
+    side/.style={box muted, text width=25mm},
+    stage/.style={box, text width=50mm},
+  }
+
+  % --- extension ---------------------------------------------------------------
+  \node[box strong, text width=50mm] (build) at (77, 0)
+    {{\ttfamily buildServerInfo()}\\[1pt]
+     {\normalfont\aprheadfont\scriptsize\bi{rassemble les informations de la session}{gathers the session information}}};
+
+  \node[box good, text width=30mm] (api) at (59.9, -17)
+    {{\fn fetchServerStartedAt()}\\[1pt]
+     {\scriptsize\bi{heure de démarrage exacte}{exact start time}}};
+  \node[box accent, text width=26mm] (local) at (96.1, -17)
+    {\textbf{\bi{Repli local}{Local fallback}}\\[1pt]
+     {\scriptsize\bi{heure courante, démarrage \enquote{estimé}}{current time, start \enquote{estimated}}}};
+
+  \node[stage] (stop) at (77, -34)
+    {{\fn computeExpectedStop()}\\[1pt]
+     {\scriptsize\bi{démarrage + durée de vie, puis report\\ à l'heure du nettoyage}
+                    {start + lifespan, then moved\\ to the cleanup hour}}};
+
+  \node[stage] (refresh) at (77, -50)
+    {{\fn refreshStatusBar()}\\[1pt]
+     {\scriptsize\bi{mise en forme, toutes les 60 secondes}{formatting, every 60 seconds}}};
+
+  \node[stage] (notify) at (77, -65)
+    {{\fn checkAndNotifyIfTimeRunningOut()}\\[1pt]
+     {\scriptsize\bi{une seule alerte sous le seuil}{a single alert below the threshold}}};
+
+  % --- session and hub -----------------------------------------------------------
+  \node[side] (env) at (17.9, 0)
+    {\textbf{\bi{Variables\\ d'environnement}{Environment\\ variables}}\\[1pt]
+     {\scriptsize\bi{serveur, worker, durée de vie, heure du nettoyage, seuil}
+                    {server, worker, lifespan, cleanup hour, threshold}}};
+  \node[side] (hub) at (17.9, -22)
+    {\textbf{\bi{API REST\\ de JupyterHub}{JupyterHub\\ REST API}}\\[1pt]
+     {\scriptsize\bi{interrogée en HTTPS}{queried over HTTPS}}};
+
+  % --- user interface ------------------------------------------------------------
+  \node[side] (bar) at (135.9, -37)
+    {\textbf{\bi{Barre d'état}{Status bar}}\\[1pt]
+     {\scriptsize\bi{serveur, worker, temps restant}{server, worker, time left}}};
+  \node[side] (tip) at (135.9, -51)
+    {\textbf{\bi{Infobulle}{Tooltip}}\\[1pt]
+     {\scriptsize\bi{détail de la session}{session details}}};
+  \node[side] (toast) at (135.9, -65)
+    {\textbf{Notification}\\[1pt]
+     {\scriptsize\bi{avertissement}{warning}}};
+
+  % --- groups --------------------------------------------------------------------
+  \begin{scope}[on background layer]
+    \node[group, fit=(build) (api) (local) (stop) (refresh) (notify)] (extension) {};
+    \node[group, fit=(env) (hub)] (session) {};
+    \node[group, fit=(bar) (tip) (toast)] (ui) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (extension.north west)
+    {\bi{EXTENSION SESSION-MANAGEMENT (TYPESCRIPT)}{SESSION-MANAGEMENT EXTENSION (TYPESCRIPT)}};
+  \node[group title, anchor=south west] at (session.north west) {\bi{SESSION JUPYTERHUB}{JUPYTERHUB SESSION}};
+  \node[group title, anchor=south west] at (ui.north west) {\bi{INTERFACE DE VS CODE}{VS CODE INTERFACE}};
+
+  % --- flows ---------------------------------------------------------------------
+  \draw[flow] (env.east) -- (env.east -| build.west);
+  \draw[flow, <->] (hub.east |- api.west) -- (api.west);
+  \draw[flow strong] (build.south -| api) -- node[edge label, left] {\bi{en priorité}{first}} (api.north);
+  \draw[flow dashed] (build.south -| local) -- node[edge label, right] {\bi{si l'API échoue}{if the API fails}} (local.north);
+  \draw[flow] (api.south) -- (api.south |- stop.north);
+  \draw[flow] (local.south) -- (local.south |- stop.north);
+  \draw[flow] (stop) -- (refresh);
+  \draw[flow] (refresh) -- (notify);
+  \coordinate (fork) at ($(extension.east)!.5!(ui.west)$);
+  \draw[flow] (refresh.east) -- (refresh.east -| fork) |- (bar.west);
+  \draw[flow] (refresh.east -| fork) |- (tip.west);
+  \draw[flow] (notify.east) -- (toast.west);
+\end{tikzpicture}

@@ -1,0 +1,113 @@
+\mission[Extension user-resource-monitoring]{Extension user-resource-monitoring : ressources système}{y3s2-resource-monitoring}
+
+\missioncard{
+  period       = {Février -- juin 2026},
+  context      = {Les workers de la plateforme sont partagés. Pour connaître leur charge, il fallait quitter l'éditeur et lancer des commandes système dans un terminal.},
+  objective    = {Afficher en temps réel dans la barre d'état de VS Code la consommation de ressources de l'utilisateur et celle du serveur, et alerter avant la saturation.},
+  role         = {Conception et réalisation de bout en bout : collecteur de mesures en Python côté serveur, extension en TypeScript, déploiement sur la plateforme.},
+  team         = {Les utilisateurs de la plateforme : plus de trente data scientists et data analysts.},
+  stack        = {TypeScript, VS Code API, Python, psutil, nvidia-smi, Linux, GitLab},
+  deliverables = {Extension \code{user-resource-monitoring} publiée sur la marketplace interne et déployée pour toute l'équipe : indicateurs de barre d'état, infobulle détaillée, alertes de saturation.},
+  skills       = {C5.1 Interactions entre le logiciel et le matériel},
+}
+
+\subsection{Contexte et objectifs}
+
+L'extension \code{session-management} (\cref{mis:y3s2-session-management}) répondait à la question du temps. Il en restait une seconde, celle des ressources. Les data scientists et les ingénieurs du Data Lab lancent régulièrement des traitements intensifs sur les \glslink{worker}{workers} de la plateforme : entraînement de modèles, préparation de données volumineuses, inférence. Ces serveurs sont partagés, et l'éditeur ne donnait aucune visibilité en temps réel sur leur processeur (\gls{cpu}), leur mémoire (\gls{ram}) ou leurs \glspl{gpu}. Cela avait deux conséquences :
+
+\begin{itemize}
+  \item pour connaître l'état du serveur, il fallait ouvrir un terminal à part et y lancer des commandes système telles que \code{htop} ou \code{nvidia-smi}, qui ne donnent qu'une information ponctuelle ;
+  \item faute de cette vérification, on risquait de saturer un serveur utilisé par d'autres en y lançant un traitement gourmand.
+\end{itemize}
+
+L'extension \code{user-resource-monitoring} est un outil entièrement nouveau, que j'ai conçu et réalisé de bout en bout. Elle affiche ces mesures dans la \glslink{status_bar}{barre d'état} de l'éditeur, en continu et sans aucune action de l'utilisateur. Elle a été pensée pour répondre à des questions que chacun se posait : \enquote{le serveur est lent, est-ce à cause de mon traitement ?}, \enquote{combien de mémoire et de disque est-ce que j'utilise ?}, \enquote{le serveur est-il très chargé ?} D'où son principe : donner pour chaque ressource \textbf{deux valeurs}, la consommation personnelle de l'utilisateur et celle du serveur entier. Le~\cref{tab:y3s2-monitoring-indicators} présente les indicateurs retenus.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Indicateurs de l'extension et commandes qu'ils évitent de lancer.}\label{tab:y3s2-monitoring-indicators}
+  \begin{tabularx}{\linewidth}{@{}P{33mm}LP{31mm}@{}}
+    \toprule
+    \hd{Ressource} & \hd{Ce que l'extension affiche} & \hd{Auparavant, en ligne de commande} \\
+    \midrule
+    Processeur & Part de l'utilisateur et charge de tout le serveur, en pourcentage & \code{htop}, \code{ps} \\
+    Mémoire & Mémoire utilisée et mémoire totale du serveur, puis part de l'utilisateur et part de tous les utilisateurs & \code{htop}, \code{ps} \\
+    Disque & Part de l'utilisateur et taux d'occupation global & \code{df}, \code{du} \\
+    GPU, sur les workers qui en sont équipés & Utilisation du GPU et mémoire \gls{vram} utilisée sur la mémoire totale ; température dans l'infobulle lorsqu'elle est disponible & \code{nvidia-smi} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Architecture}
+
+L'extension suit la même philosophie que \code{session-management} : du \gls{typescript}~\cite{typescript_docs}, les \gls{api} de VS Code~\cite{vscode_api} et un affichage dans la barre d'état~\cite{vscode_statusbar}. Elle ne peut cependant pas se contenter de lire des variables d'environnement : mesurer un processeur, une mémoire ou une carte graphique suppose d'interroger le système. L'outil comprend donc deux parties (\cref{fig:y3s2-monitoring-architecture}).
+
+\begin{itemize}
+  \item \textbf{Côté serveur, un collecteur de mesures} écrit en Python. Ce service léger démarre automatiquement à l'initialisation de la session \gls{jupyterhub}. Il relève l'utilisation du processeur et de la mémoire avec la bibliothèque \gls{psutil}~\cite{psutil_docs}, interroge \gls{nvidia_smi}~\cite{nvidia_smi_docs} sur les workers dotés de GPU, et expose le résultat sur un point d'accès \gls{http} local.
+  \item \textbf{Côté éditeur, l'extension} proprement dite. La fonction \code{fetchResourceMetrics()} interroge le collecteur à intervalle régulier, toutes les deux secondes par défaut ; la fonction \code{updateStatusBar()} met les mesures en forme et choisit leur couleur.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-monitoring-architecture}
+  \caption{Architecture de l'extension \code{user-resource-monitoring}.}\label{fig:y3s2-monitoring-architecture}
+\end{figure}
+
+Ce découpage sépare deux préoccupations, mesurer et afficher. Python dispose avec psutil d'une bibliothèque éprouvée pour lire l'état d'un système ; l'extension reste un client léger, qui interroge et présente. Les deux parties ne partagent qu'un contrat, le format des mesures renvoyées par le point d'accès, et l'échange ne quitte pas le worker.
+
+Le lien entre les deux parties peut manquer, parce que le collecteur n'a pas démarré ou que le worker n'a pas de GPU. L'extension n'affiche alors aucune erreur : elle se limite aux mesures disponibles et masque les indicateurs sans objet.
+
+\subsection{Ce que voit l'utilisateur}
+
+La version déployée affiche trois indicateurs, le disque, la mémoire et le processeur, auxquels s'ajoutent ceux du GPU sur les workers concernés. Chacun se lit de la même façon (\cref{fig:y3s2-monitoring-indicator}) : deux pourcentages séparés par une barre verticale, le premier pour l'utilisateur, le second pour l'ensemble du serveur. Ainsi, \code{CPU: 3.1\% | 37.5\%} signifie que l'utilisateur consomme 3,1\,\% du processeur, alors que l'ensemble des utilisateurs du serveur en consomme 37,5\,\%. Cette double lecture tranche d'un regard la question que les commandes habituelles laissent ouverte : quand le serveur ralentit, est-ce de mon fait ?
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-monitoring-indicator}
+  \caption{Lecture d'un indicateur de la barre d'état (valeurs d'exemple) et code couleur.}\label{fig:y3s2-monitoring-indicator}
+\end{figure}
+
+Autour de cet affichage, l'extension offre quatre fonctions.
+
+\begin{itemize}
+  \item \textbf{Un code couleur.} Chaque indicateur passe du vert (utilisation normale) à l'orange (utilisation élevée), puis au rouge (saturation imminente).
+  \item \textbf{Une \glslink{tooltip}{infobulle} détaillée.} Au survol apparaissent les pourcentages d'utilisation du processeur et de la mémoire, la mémoire GPU utilisée et totale en gigaoctets, la température du GPU lorsqu'elle est disponible, et l'heure de la dernière mise à jour.
+  \item \textbf{Des alertes de saturation.} Lorsqu'une ressource dépasse un seuil critique, VS Code affiche une notification : par défaut, dès 85\,\% d'occupation globale pour le disque, et au plus une fois par heure.
+  \item \textbf{Des réglages.} L'intervalle de rafraîchissement, les seuils d'alerte et les mesures affichées sont paramétrables, ce qui adapte l'outil aux serveurs avec ou sans GPU.
+\end{itemize}
+
+\begin{keyfigures}[4]
+  \keyfigure{2\,s}{entre deux rafraîchissements, par défaut}
+  \keyfigure{85\,\%}{d'occupation du disque : seuil d'alerte par défaut}
+  \keyfigure{1\,h}{au moins entre deux alertes, par défaut}
+  \keyfigure{30+}{data scientists et data analysts utilisateurs}
+\end{keyfigures}
+
+\subsection{Résultats}
+
+L'extension a été publiée sur la marketplace interne et déployée auprès de toute l'équipe du Data Lab, qui l'utilise quotidiennement. Comme pour l'extension précédente, les bénéfices constatés sont qualitatifs.
+
+\begin{itemize}
+  \item \textbf{Une visibilité immédiate} : il n'est plus nécessaire d'ouvrir un terminal pour consulter les ressources, l'essentiel se lit d'un coup d'œil dans l'éditeur.
+  \item \textbf{Un meilleur partage des GPU} : les utilisateurs vérifient la disponibilité des ressources avant de lancer une tâche intensive, ce qui réduit les conflits d'allocation sur les serveurs partagés.
+  \item \textbf{Des saturations évitées} : le code couleur et les alertes signalent rapidement une surcharge et laissent le temps d'ajuster les traitements.
+  \item \textbf{Une vue complète avec \code{session-management}} : le temps restant d'un côté, les ressources disponibles de l'autre, soit ce qu'il faut pour planifier un traitement long.
+\end{itemize}
+
+\subsection{Difficultés et enseignements}
+
+\textbf{Des serveurs qui ne se ressemblent pas.} Certains workers ont des GPU, d'autres non, et le collecteur peut ne pas répondre. J'ai donc traité chaque mesure comme facultative : l'extension affiche ce qui existe, sans bloquer ni signaler d'erreur pour ce qui manque, dans le même esprit que le repli de \code{session-management}.
+
+\textbf{Une barre d'état est un espace compté.} Elle se partage entre toutes les extensions de l'éditeur. Le format retenu tient en quelques caractères par ressource, le détail est renvoyé dans l'infobulle, et la couleur porte l'information la plus urgente, celle qui se perçoit sans lire.
+
+\textbf{Du logiciel au matériel.} Cette mission m'a fait travailler plus près du système que les précédentes : comprendre ce que Linux expose de l'activité d'un processeur, d'une mémoire, d'un disque ou d'une carte graphique, avec ses commandes de diagnostic (\code{df}, \code{du}, \code{ps}), puis le restituer dans une interface. J'y ai approfondi la supervision de systèmes, l'intégration d'outils Python et TypeScript et la conception d'interfaces adaptatives.
+
+\textbf{Évolutions identifiées.} En fin de mission, trois évolutions possibles ont été relevées, sans être réalisées : un tableau de bord centralisé de l'état de tous les workers, en temps réel, pour choisir son serveur avant d'ouvrir une session ; des mesures réseau (bande passante, latence) pour les traitements distribués ; un historique graphique de la consommation pendant la session, accessible depuis l'infobulle.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Chaque utilisateur voit en permanence, sans quitter l'éditeur, sa propre consommation de ressources et la charge du serveur qu'il partage, avec un code couleur et des alertes de saturation.
+    \item L'outil a été conçu de bout en bout : un collecteur Python (psutil, nvidia-smi) sur le worker, et une extension TypeScript qui l'interroge toutes les deux secondes.
+    \item J'y ai gagné en supervision de systèmes et en intégration de composants écrits dans deux langages, autour d'un contrat simple entre celui qui mesure et celui qui affiche.
+    \item Avec \code{session-management}, l'équipe dispose d'une vue complète de son environnement de travail : le temps restant et les ressources disponibles.
+  \end{itemize}
+\end{takeaways}

@@ -1,0 +1,67 @@
+% Architecture of the SAS-to-Python migration system: what guides GitHub Copilot, what it
+% produces, what the generated script relies on, and how the result is checked.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    every node/.append style={execute at begin node={\hyphenpenalty10000 \exhyphenpenalty10000 }},
+  }
+
+  % --- what guides the generation ----------------------------------------------------
+  \node[box accent, text width=37mm, minimum height=17mm] (context) at (-52, 0)
+    {\textbf{\bi{Contexte persistant}{Persistent context}}\\[1pt]
+     {\ttfamily\scriptsize copilot-instructions.md}\\[1pt]
+     {\scriptsize\bi{règles communes, chargées à chaque session}{shared rules, loaded in every session}}};
+  \node[box accent, text width=33mm, minimum height=17mm] (skills) at (-6.5, 0)
+    {\textbf{\bi{Six Skills}{Six Skills}}\\[1pt]
+     {\ttfamily\scriptsize .github/skills/}\\[1pt]
+     {\scriptsize\bi{une tâche précise par étape}{one precise task per step}}};
+
+  % --- what the generated script relies on -------------------------------------------
+  \node[box, text width=28mm, minimum height=17mm] (module) at (37, 0)
+    {\textbf{\bi{Module partagé}{Shared module}}\\[1pt]
+     {\ttfamily\scriptsize utils/sas\_common.py}\\[1pt]
+     {\scriptsize\bi{remplace les macros SAS}{replaces the SAS macros}}};
+  \node[store, text width=12mm] (s3) at (68, 0) {\textbf{AWS S3}\\ {\scriptsize Parquet}};
+
+  % --- generation --------------------------------------------------------------------
+  \node[box muted, text width=22mm, minimum height=13mm] (source) at (-63, -30)
+    {\textbf{\bi{Programme source}{Source program}}\\[1pt]
+     {\ttfamily\scriptsize <\bi{nom}{name}>.sas}};
+  \node[box strong, text width=22mm, minimum height=13mm] (copilot) at (-29, -30) {GitHub Copilot};
+  \node[box, text width=30mm, minimum height=13mm] (script) at (37, -30)
+    {\textbf{\bi{Script migré}{Migrated script}}\\[1pt]
+     {\ttfamily\scriptsize migrated/<\bi{nom}{name}>.py}\\[1pt]
+     {\scriptsize\bi{trois sections}{three sections}}};
+
+  % --- validation --------------------------------------------------------------------
+  \node[store, text width=20mm] (reference) at (-63, -58)
+    {\textbf{\bi{Références SAS}{SAS references}}\\ {\scriptsize\bi{sorties pré-exportées}{pre-exported outputs}}};
+  \node[box good, text width=33mm] (level1) at (-12, -58)
+    {\textbf{\bi{Niveau 1 : structure}{Level 1: structure}}\\[1pt]
+     {\ttfamily\scriptsize test\_structure.py}};
+  \node[box good, text width=33mm] (level2) at (27, -58)
+    {\textbf{\bi{Niveau 2 : logique}{Level 2: logic}}\\[1pt]
+     {\ttfamily\scriptsize test\_<\bi{nom}{name}>.py}};
+
+  \begin{scope}[on background layer]
+    \node[group, fit=(level1) (level2)] (tests) {};
+  \end{scope}
+  \node[group title, anchor=north west] at (tests.south west)
+    {\bi{TESTS À DEUX NIVEAUX (PYTEST)}{TWO-LEVEL TESTS (PYTEST)}};
+
+  % --- the developer stays in the loop -----------------------------------------------
+  \node[box muted, minimum width=152mm, minimum height=8mm] (developer) at (0, -80)
+    {\bi{Développeur : lance chaque étape, relit les propositions de Copilot et valide le résultat}
+        {Developer: starts each step, reviews what Copilot proposes and validates the result}};
+
+  % --- flows -------------------------------------------------------------------------
+  \draw[flow] (context.south) -- (copilot.115);
+  \draw[flow] (skills.south) -- (copilot.65);
+  \draw[flow] (source) -- node[edge label, above] {\bi{lit}{reads}} (copilot);
+  \draw[flow strong] (copilot) -- node[edge label, above] {\bi{génère}{generates}} (script);
+  \draw[flow] (module) -- node[edge label, right] {\bi{importé par}{imported by}} (script);
+  \draw[flow, <->] (module) -- (s3);
+  \draw[flow] (script.south) -- node[edge label, right] {\bi{vérifié par}{checked by}} (script.south |- tests.north);
+  \draw[flow dashed] (copilot.south |- tests.north)
+    -- node[edge label, right] {\bi{échec : correction proposée}{failure: proposed fix}} (copilot.south);
+  \draw[flow] (reference) -- (tests.west);
+\end{tikzpicture}

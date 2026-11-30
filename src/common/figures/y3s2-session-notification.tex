@@ -1,0 +1,31 @@
+% State machine of the notification: one warning when the time left falls below the
+% threshold, none afterwards, and a reset when the time left is above the threshold again.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}}]
+  \tikzset{phase/.style={text width=41mm, minimum height=15mm}}
+
+  \node[box, phase] (above) at (28, 0)
+    {\textbf{\bi{Au-dessus du seuil}{Above the threshold}}\\[1pt]
+     {\scriptsize\bi{drapeau à}{flag set to} {\ttfamily false}}};
+  \node[box accent, phase] (below) at (127, 0)
+    {\textbf{\bi{Sous le seuil, utilisateur prévenu}{Below the threshold, user warned}}\\[1pt]
+     {\scriptsize\bi{drapeau à}{flag set to} {\ttfamily true}}};
+
+  \draw[flow strong] ([yshift=3.2mm]above.east) -- ([yshift=3.2mm]below.west)
+    node[midway, above=1pt, note text, text=aprink]
+      {\bi{temps restant $\leq$ seuil :}{time left $\leq$ threshold:}\\
+       \textbf{\bi{notification d'avertissement}{warning notification}}};
+  \draw[flow] ([yshift=-3.2mm]below.west) -- ([yshift=-3.2mm]above.east)
+    node[midway, below=1pt, note text]
+      {\bi{temps restant $>$ seuil :}{time left $>$ threshold:}\\
+       \bi{drapeau remis à {\ttfamily false}}{flag reset to {\ttfamily false}}};
+
+  \draw[flow] ([xshift=7mm]above.north) to[out=70, in=110, min distance=9mm] ([xshift=-7mm]above.north);
+  \node[note text, anchor=south] at ([yshift=7.5mm]above.north) {\bi{contrôle toutes les 60~s}{check every 60~s}};
+  \draw[flow] ([xshift=7mm]below.north) to[out=70, in=110, min distance=9mm] ([xshift=-7mm]below.north);
+  \node[note text, anchor=south] at ([yshift=7.5mm]below.north)
+    {\bi{contrôles suivants : aucun envoi}{next checks: nothing sent}};
+
+  \fill[aprink!75] (0.9, 0) circle[radius=0.9mm];
+  \draw[flow] (0.9, 0) -- (above.west);
+\end{tikzpicture}

@@ -1,0 +1,55 @@
+% Architecture of the user-resource-monitoring extension: a Python collector on the worker,
+% polled over a local HTTP endpoint by the TypeScript extension that updates the status bar.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+    every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}}]
+  \def\fn{\ttfamily\bfseries\fontsize{7.2}{9}\selectfont}% name of a function
+
+  % --- server side ---------------------------------------------------------------
+  \node[box muted, text width=22mm] (psutil) at (16.4, 8.5)
+    {\textbf{psutil}\\[1pt] {\scriptsize CPU, RAM}};
+  \node[box muted, text width=22mm] (smi) at (16.4, -8.5)
+    {\textbf{nvidia-smi}\\[1pt] {\scriptsize GPU, VRAM\\ \bi{(workers équipés)}{(equipped workers)}}};
+  \node[box strong, text width=26mm, minimum height=19mm] (collector) at (50.1, 0)
+    {\bi{Collecteur Python}{Python collector}\\[2pt]
+     {\normalfont\aprheadfont\scriptsize\bi{lancé avec la session JupyterHub}{started with the JupyterHub session}}};
+
+  % --- extension -----------------------------------------------------------------
+  \node[box, text width=31mm] (fetch) at (96.1, 8.5)
+    {{\fn fetchResourceMetrics()}\\[1pt]
+     {\scriptsize\bi{toutes les 2~s par défaut}{every 2~s by default}}};
+  \node[box, text width=31mm] (update) at (96.1, -8.5)
+    {{\fn updateStatusBar()}\\[1pt]
+     {\scriptsize\bi{mise en forme, code couleur}{formatting, colour code}}};
+
+  % --- user interface ------------------------------------------------------------
+  \node[box muted, text width=20mm] (bar) at (138.4, 13)
+    {\textbf{\bi{Barre d'état}{Status bar}}\\[1pt] {\scriptsize\bi{indicateurs}{indicators}}};
+  \node[box muted, text width=20mm] (tip) at (138.4, 0)
+    {\textbf{\bi{Infobulle}{Tooltip}}\\[1pt] {\scriptsize\bi{détail}{details}}};
+  \node[box muted, text width=20mm] (toast) at (138.4, -13)
+    {\textbf{\bi{Alerte}{Alert}}\\[1pt] {\scriptsize\bi{seuil dépassé}{threshold exceeded}}};
+
+  % --- groups --------------------------------------------------------------------
+  \begin{scope}[on background layer]
+    \node[group, fit=(psutil) (smi) (collector)] (server) {};
+    \node[group, fit=(fetch) (update)] (extension) {};
+    \node[group, fit=(bar) (tip) (toast)] (ui) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (server.north west)
+    {\bi{WORKER JUPYTERHUB (PYTHON)}{JUPYTERHUB WORKER (PYTHON)}};
+  \node[group title, anchor=south west] at (extension.north west)
+    {\bi{EXTENSION (TYPESCRIPT)}{EXTENSION (TYPESCRIPT)}};
+  \node[group title, anchor=south west] at (ui.north west) {VS CODE};
+
+  % --- flows ---------------------------------------------------------------------
+  \draw[flow] (psutil.east) -- (psutil.east -| collector.west);
+  \draw[flow] (smi.east) -- (smi.east -| collector.west);
+  \draw[flow strong, <->] (collector.east |- fetch) -- (fetch.west);
+  \node[note text, anchor=north] at ($(server.east |- fetch)!.5!(extension.west |- fetch) + (0, -1.2)$)
+    {HTTP\\ \bi{local}{local}};
+  \draw[flow] (fetch) -- (update);
+  \coordinate (fork) at ($(extension.east)!.5!(ui.west)$);
+  \draw[flow] (update.east) -- (update.east -| fork) |- (bar.west);
+  \draw[flow] (update.east -| fork) |- (tip.west);
+  \draw[flow] (update.east -| fork) |- (toast.west);
+\end{tikzpicture}
