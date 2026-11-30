@@ -1,0 +1,25 @@
+% The Data Lab inside the Data Hub, by role. No names on purpose: the repository is public.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \node[box muted, minimum width=50mm] (hub) at (0, 0) {\bi{Direction du Data Hub}{Data Hub management}};
+  \node[box strong, minimum width=50mm] (lab) at (-30, -15) {Data Lab};
+  \node[box muted, minimum width=40mm] (lake) at (45, -15) {Data Lake};
+
+  \foreach \txtfr/\txten/\look [count=\i from 0] in {
+    {Data scientists}/{Data scientists}/box,
+    {Data engineers\\ et DataOps}/{Data engineers\\ and DataOps}/box,
+    {Tech lead\\ (maître d'apprentissage)}/{Tech lead\\ (company mentor)}/box,
+    {Chargés d'études}/{Business analysts}/box,
+    {Alternants\\ (dont mon poste)}/{Apprentices\\ (including my position)}/box accent%
+  } {
+    \node[\look, text width=24.5mm, minimum height=13mm, anchor=north] (role\i) at (-61.6 + 30.8*\i, -31)
+      {\bi{\txtfr}{\txten}};
+  }
+
+  \draw[link] (hub.south) -- (0, -7.5) -| (lab.north);
+  \draw[link] (0, -7.5) -| (lake.north);
+  \draw[link] (lab.south) -- (-30, -25.5);
+  \draw[link] (-61.6, -25.5) -- (61.6, -25.5);
+  \foreach \i in {0, ..., 4} {
+    \draw[link] (-61.6 + 30.8*\i, -25.5) -- (role\i.north);
+  }
+\end{tikzpicture}

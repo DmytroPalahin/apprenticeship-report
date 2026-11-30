@@ -1,0 +1,25 @@
+% From the group to the host team: Société Générale, its insurance arm, the four entities, the Data Lab.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \node[box muted, minimum width=56mm] (group) at (0, 0)
+    {\bi{Groupe Société Générale}{Société Générale Group}};
+  \node[box strong, minimum width=56mm] (sga) at (0, -15) {Société Générale Assurances};
+
+  \node[box, text width=29mm, anchor=north] (sogecap) at (-58.5, -29)
+    {\textbf{Sogécap}\\ \bi{assurance vie et épargne}{life insurance and savings}};
+  \node[box muted, text width=29mm, anchor=north] (antarius) at (-19.5, -29)
+    {\textbf{Antarius}\\ \bi{assurance de personnes}{personal insurance}};
+  \node[box muted, text width=29mm, anchor=north] (sogessur) at (19.5, -29)
+    {\textbf{Sogessur}\\ \bi{assurance dommages}{property and casualty}};
+  \node[box muted, text width=29mm, anchor=north] (oradea) at (58.5, -29)
+    {\textbf{Oradéa Vie}\\ \bi{assurance vie, partenariats}{life insurance, partnerships}};
+
+  \node[box accent, text width=29mm, anchor=north] (lab) at (-58.5, -50)
+    {\textbf{Data Lab}\\ \bi{équipe d'accueil}{host team}};
+
+  \draw[link] (group) -- (sga);
+  \draw[link] (sga.south) -- (0, -24);
+  \foreach \entity in {sogecap, antarius, sogessur, oradea} {
+    \draw[link] (0, -24) -| (\entity.north);
+  }
+  \draw[flow] (sogecap) -- (lab);
+\end{tikzpicture}

@@ -1,0 +1,47 @@
+% Technical environment of the Data Lab: who uses what, where the code runs, where the data lives.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % users
+  \node[box muted, text width=27mm, minimum height=30mm] (users) at (-61, -17)
+    {\textbf{\bi{Utilisateurs}{Users}}\\[2pt]
+     \bi{data scientists,\\ data analysts,\\ data engineers,\\ actuaires}{data scientists,\\ data analysts,\\ data engineers,\\ actuaries}\\[3pt]
+     {\scriptsize\color{aprmuted}\bi{depuis le navigateur}{from the browser}}};
+
+  % development platform
+  \node[box strong, minimum width=58mm] (hub) at (-6, 0)
+    {JupyterHub \textendash{} \bi{sessions et authentification}{sessions and authentication}};
+  \node[box, text width=25mm, minimum height=15mm] (code) at (-22.5, -17)
+    {\textbf{code-server}\\ \bi{VS Code dans le navigateur}{VS Code in the browser}};
+  \node[box, text width=25mm, minimum height=15mm] (notebooks) at (10.5, -17)
+    {\textbf{Jupyter}\\ notebooks};
+  \node[box accent, minimum width=58mm] (extensions) at (-6, -32)
+    {\bi{Extensions internes de VS Code}{In-house VS Code extensions}};
+  \node[box, minimum width=58mm] (workers) at (-6, -45)
+    {\bi{Serveurs de calcul (workers) : CPU, RAM, GPU}{Compute servers (workers): CPU, RAM, GPU}};
+
+  % data
+  \node[store, text width=22mm] (sas) at (56, -4)
+    {\textbf{SAS}\\ \bi{plateforme historique}{legacy platform}};
+  \node[store, text width=22mm] (lake) at (56, -24.5)
+    {\textbf{AWS S3}\\ DataLake};
+  \node[store, text width=22mm] (pg) at (56, -45)
+    {\textbf{PostgreSQL}\\ \bi{données applicatives}{application data}};
+
+  % tooling
+  \node[box muted, minimum width=150mm, minimum height=8mm] (tools) at (0, -61)
+    {\bi{Outillage}{Tooling} : GitLab \textbullet{} GitLab CI \textbullet{} Kedro \textbullet{} MLflow \textbullet{} Apache Superset};
+
+  \begin{scope}[on background layer]
+    \node[group, fit=(hub) (code) (notebooks) (extensions) (workers)] (platform) {};
+    \node[group, fit=(sas) (lake) (pg)] (data) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (platform.north west)
+    {\bi{PLATEFORME DE DÉVELOPPEMENT}{DEVELOPMENT PLATFORM}};
+  \node[group title, anchor=south west] at (data.north west) {\bi{DONNÉES}{DATA}};
+
+  \draw[flow] (users.east) -- (platform.west |- users.east);
+  \draw[link] (hub.south -| code) -- (code.north);
+  \draw[link] (hub.south -| notebooks) -- (notebooks.north);
+  \draw[link] (code.south) -- (code.south |- extensions.north);
+  \draw[link] (extensions) -- (workers);
+  \draw[flow, <->] (platform.east |- lake) -- (data.west |- lake);
+\end{tikzpicture}
