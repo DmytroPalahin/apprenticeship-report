@@ -37,7 +37,7 @@
   % \leavevmode: a colour change at the very top of a \parbox[t] would shift its first line
   \parbox[t]{\apr@cardlabelwidth}{\raggedright
     \aprheadfont\footnotesize\bfseries\leavevmode\color{aprtheme!85!black}%
-    \makebox[1.5em][l]{\faIcon{#1}}#2\strut}%
+    \makebox[1.9em][l]{\faIcon{#1}}#2\strut}%
   \parbox[t]{\dimexpr\linewidth-\apr@cardlabelwidth\relax}{\raggedright\small\leavevmode #3\strut}%
   \par\vspace{2.4pt}%
 }
@@ -157,7 +157,7 @@
     colback=aprsurface, colframe=aprsurface, boxrule=0pt,
     borderline south={2pt}{0pt}{aprtheme},
     left=2.5mm, right=2.5mm, top=3.5mm, bottom=3.5mm,
-    halign=center, valign=center,
+    halign=flush center, valign=center,
   ]
     {\aprdisplayfont\fontsize{19}{22}\selectfont\color{aprtheme}#1\par}%
     \vspace{1.2mm}%

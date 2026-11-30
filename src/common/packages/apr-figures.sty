@@ -27,7 +27,8 @@
 \arrayrulecolor{aprline}
 \renewcommand{\arraystretch}{1.25}
 
-\newcommand*{\hd}[1]{{\aprheadfont\footnotesize\bfseries\color{aprink}#1}}
+% \leavevmode: a colour change at the very top of a paragraph cell would shift its first line
+\newcommand*{\hd}[1]{\leavevmode{\aprheadfont\footnotesize\bfseries\color{aprink}#1}}
 
 % ragged-right paragraph columns: L (tabularx, takes the free width) and P{<width>}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
