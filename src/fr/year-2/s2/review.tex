@@ -1,0 +1,75 @@
+\section{Bilan du semestre}\label{sec:y2s2-review}
+
+Trois missions, trois livrables, et un même geste répété trois fois : partir d'un besoin de l'équipe, comparer les solutions possibles, livrer un outil utilisable par d'autres, puis l'expliquer. Ce bilan revient sur ce qui a été livré, sur les compétences que ces missions ont fait progresser et sur ce qu'elles laissaient ouvert à l'approche de la troisième année.
+
+\subsection{Ce qui a été livré}
+
+\begin{keyfigures}
+  \keyfigure{3}{missions menées de bout en bout, en deux à trois semaines chacune}
+  \keyfigure{500+ Go}{de jeux de données SAS transférés vers AWS S3}
+  \keyfigure{≈ ×10}{vitesse d'analyse du code Python avec Ruff}
+\end{keyfigures}
+
+Le~\cref{tab:y2s2-deliverables} rapproche, pour chaque mission, ce que l'équipe a reçu et ce qui restait à faire à la fin du semestre. Cette seconde colonne compte autant que la première : aucune des trois missions ne prétendait clore son sujet, et chacune a nommé ses limites.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Livrables du semestre et points restés ouverts.}\label{tab:y2s2-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}LL@{}}
+    \toprule
+    \hd{Mission} & \hd{Ce que l'équipe a reçu} & \hd{Ce qui restait ouvert} \\
+    \midrule
+    Transfert de SMB vers AWS S3 (\cref{mis:y2s2-smb-to-s3})
+      & Un comparatif chiffré de cinq méthodes de transfert ; un script en flux, documenté et testé.
+      & L'intégration à une chaîne CI/CD ou à une exécution planifiée. \\
+    Ruff et BasedPyright (\cref{mis:y2s2-ruff-basedpyright})
+      & Deux extensions déployées et configurées ; des règles centralisées dans \file{pyproject.toml} ; un guide illustré et une démonstration.
+      & L'harmonisation des règles et la généralisation à tous les projets Python. \\
+    Interface de gestion des identifiants (\cref{mis:y2s2-credentials-interface})
+      & Une interface web unique, une application Flask et un stockage chiffré.
+      & Une base relationnelle, des rôles, la journalisation des accès, une authentification renforcée. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Compétences développées}
+
+Chaque mission a fait progresser une compétence différente du référentiel de Sup Galilée, toutes trois passées du niveau \enquote{initiation} au niveau \enquote{savoir-faire} (\cref{tab:y2s2-skills}). Chacune a aussi trouvé un appui dans les enseignements de l'année.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Compétences du référentiel travaillées pendant le semestre, d'après les fiches de restitution-liaison.}\label{tab:y2s2-skills}
+  \begin{tabularx}{\linewidth}{@{}P{50mm}P{36mm}L@{}}
+    \toprule
+    \hd{Compétence} & \hd{Mission} & \hd{Enseignements liés} \\
+    \midrule
+    C3.3 Intégration et déploiement d'une solution informatique
+      & Transfert de SMB vers AWS S3
+      & Usage des bibliothèques Python ; architectures distribuées et \emph{cloud computing}. \\
+    C4.1 Administration des systèmes et des réseaux informatiques
+      & Ruff et BasedPyright
+      & Gestion de configuration (Python, VS Code) ; administration système. \\
+    C2.2 Conception et développement de solutions applicatives
+      & Interface de gestion des identifiants
+      & Développement web (HTML, JavaScript) ; projet tutoré \emph{full-stack} ; conception de bases de données. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Au-delà de ces trois lignes, le semestre a renforcé mon socle technique : le développement en Python, la configuration d'un environnement de travail, la gestion des \glslink{vscode_extension}{extensions de VS Code} et la sécurité de l'information. Il a aussi précisé le profil que je visais, celui d'un ingénieur \emph{data} et \gls{mlops} capable de répondre à des problèmes concrets par des solutions robustes, sûres et bien documentées. La période d'été, consacrée au callbot, a travaillé deux autres compétences, le traitement de l'information (C3.2) et la communication en équipe (C0.3) ; elles sont décrites avec la mission correspondante (\cref{mis:y3s1-callbot-evaluation}).
+
+\subsection{Difficultés et enseignements}
+
+La difficulté commune aux trois missions tenait à leur format. Chaque sujet relevait d'un domaine que je connaissais peu, les transferts de gros fichiers, la configuration des outils d'analyse du code, la sécurité d'une application web, et il fallait pourtant livrer en deux ou trois semaines. Trois habitudes de travail en sont sorties.
+
+\begin{itemize}
+  \item \textbf{Mesurer avant de choisir.} Le comparatif des méthodes de transfert a écarté la solution la plus séduisante sur le papier, et c'est un gain de vitesse constaté qui a justifié le changement de linter. Une mesure simple vaut mieux qu'une conviction.
+  \item \textbf{Livrer, c'est aussi expliquer.} Un script documenté, un guide illustré, une démonstration, des essais avec les utilisateurs : dans les trois cas, l'accompagnement a compté autant que le code.
+  \item \textbf{Viser juste, et dire ce qui manque.} Un prototype livré vite, avec des limites connues et nommées, permet de recueillir des retours et de décider de la suite. Les fichiers CSV de l'interface en sont l'exemple : suffisants pour démarrer, explicitement provisoires.
+\end{itemize}
+
+\subsection{Vers la troisième année}
+
+À la fin du semestre, trois pistes étaient ouvertes. La première concernait la qualité du code : généraliser Ruff et BasedPyright à l'ensemble des projets Python, avec des règles harmonisées et une configuration centralisée dans \file{pyproject.toml}. La deuxième portait sur l'interface de gestion des identifiants, à adosser à une base de données sécurisée, avec une gestion des rôles, la journalisation des accès et une authentification multi-facteurs. La troisième, encore à l'état de réflexion, imaginait un portail unifié qui réunirait les outils internes, transfert de fichiers, gestion des secrets, documentation et extensions, dans une interface adaptée à chaque utilisateur technique.
+
+La deuxième piste a été reprise dès le semestre suivant, avec l'évolution de l'interface (\cref{mis:y3s1-credentials-evolution}). La troisième année s'est ouverte, elle, sur l'évaluation du callbot engagée pendant l'été (\cref{mis:y3s1-callbot-evaluation}) et sur un retour au développement d'extensions pour la plateforme (\cref{mis:y3s1-remote-servers-extension}).

@@ -1,0 +1,48 @@
+% The three missions of the semester, each as a move from a starting point to a result.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    before/.style={box muted, text width=40mm, minimum height=12.5mm},
+    work/.style={box strong, text width=33mm, minimum height=12.5mm},
+    after/.style={box good, text width=40mm, minimum height=12.5mm},
+  }
+
+  % column titles
+  \node[group title] at (22, 10) {\bi{POINT DE DÉPART}{STARTING POINT}};
+  \node[group title] at (75, 10) {MISSION};
+  \node[group title] at (128, 10) {\bi{RÉSULTAT}{RESULT}};
+
+  % data
+  \node[before] (b1) at (22, 0)
+    {\bi{Fichiers volumineux sur\\ un partage réseau SMB,\\ sans transfert automatisé}
+        {Large files on an SMB\\ network share, with no\\ automated transfer}};
+  \node[work] (m1) at (75, 0)
+    {\bi{Transfert de SMB\\ vers AWS S3}{Transfer from SMB\\ to AWS S3}};
+  \node[after] (a1) at (128, 0)
+    {\bi{Script de transfert en flux,\\ documenté et testé}
+        {Streaming transfer script,\\ documented and tested}};
+
+  % code quality
+  \node[before] (b2) at (22, -16.5)
+    {\bi{Flake8 et Pyright,\\ réglés chacun de son côté}
+        {Flake8 and Pyright,\\ each configured on its own}};
+  \node[work] (m2) at (75, -16.5)
+    {\bi{Ruff et BasedPyright\\ sur la plateforme}{Ruff and BasedPyright\\ on the platform}};
+  \node[after] (a2) at (128, -16.5)
+    {\bi{Analyse environ dix fois\\ plus rapide, configuration\\ centralisée}
+        {Analysis about ten times\\ faster, one central\\ configuration}};
+
+  % secrets
+  \node[before] (b3) at (22, -33)
+    {\bi{Identifiants dispersés\\ dans plusieurs fichiers}
+        {Credentials scattered\\ across several files}};
+  \node[work] (m3) at (75, -33)
+    {\bi{Interface de gestion\\ des identifiants}{Credentials management\\ interface}};
+  \node[after] (a3) at (128, -33)
+    {\bi{Interface web unique,\\ stockage chiffré}
+        {A single web interface,\\ encrypted storage}};
+
+  \foreach \i in {1, 2, 3} {
+    \draw[flow] (b\i) -- (m\i);
+    \draw[flow strong] (m\i) -- (a\i);
+  }
+\end{tikzpicture}
