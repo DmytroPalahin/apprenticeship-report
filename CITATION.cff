@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: If you refer to this report, please cite it using the metadata below.
+title: "Apprenticeship report 2023-2026: three years of data engineering and MLOps at the Sogécap Data Lab, Société Générale Assurances"
+type: software
+authors:
+  - family-names: Palahin
+    given-names: Dmytro
+license: MIT
+repository-code: https://github.com/DmytroPalahin/apprenticeship-report
+abstract: >-
+  Consolidated report of a three-year work-study programme (Sup Galilée, Société
+  Générale Assurances): nineteen missions in data engineering, MLOps and developer
+  tooling, written in LaTeX and built in French and in English from one structure,
+  with automated checks of the sources and of the PDFs.
+keywords:
+  - apprenticeship report
+  - data engineering
+  - MLOps
+  - LaTeX
+  - LuaLaTeX
+preferred-citation:
+  type: report
+  title: "Rapport d'alternance 2023-2026 : trois années d'ingénierie des données et de MLOps au Data Lab de Sogécap, Société Générale Assurances"
+  authors:
+    - family-names: Palahin
+      given-names: Dmytro
+  institution:
+    name: "Sup Galilée, Université Sorbonne Paris Nord"
+  year: 2026
+  url: https://github.com/DmytroPalahin/apprenticeship-report
