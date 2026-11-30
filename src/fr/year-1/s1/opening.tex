@@ -1,0 +1,40 @@
+% Première année, premier semestre (octobre 2023 -- février 2024) : ouverture du chapitre.
+\chapter{Premier semestre : apprendre les outils de l'équipe}\label{chap:y1s1}
+
+\chapterlead{D'octobre 2023 à janvier 2024, mes deux premières périodes en entreprise ont été un temps d'apprentissage : comprendre comment le Data Lab structure ses projets, suit ses modèles et accède à ses données, puis mettre ces acquis à l'épreuve sur une première analyse.}
+
+Ma première période au Data Lab de Sogécap a commencé le 2~octobre 2023, au début de ma première année de cycle ingénieur. Le rythme de l'alternance a découpé le semestre en deux séjours en entreprise, du 2~octobre au 3~novembre 2023 puis du 11~décembre 2023 au 5~janvier 2024, soit environ deux mois de présence (\cref{fig:y1s1-timeline}). Les tout premiers jours ont été ceux de l'intégration : des modules sur la plateforme de formation interne, puis une réunion de présentation du groupe Société Générale, de Société Générale Assurances, de Sogécap et de l'assurance vie.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-timeline}
+  \caption{Le premier semestre : deux périodes en entreprise et ce à quoi chacune a servi. Le repère orange marque les deux jours de formation SAS.}\label{fig:y1s1-timeline}
+\end{figure}
+
+Le semestre a ensuite suivi une logique simple : apprendre les outils avant de s'en servir. Les projets de l'équipe sont organisés en pipelines \gls{kedro} et leurs modèles sont suivis avec \gls{mlflow} ; j'ai donc commencé par étudier ces deux frameworks, documentation à l'appui, en les pratiquant sur de petits projets de test. Une part importante des données de l'entreprise vivait encore dans \gls{sas} : j'ai suivi une formation de deux jours à son langage macro. Ces acquis ont trouvé leur emploi dans la première analyse qui m'a été confiée : vérifier qu'une table SAS et sa copie dans le DataLake contenaient bien les mêmes données.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions du premier semestre.}\label{tab:y1s1-missions}
+  \begin{tabularx}{\linewidth}{@{}P{50mm}P{23mm}P{31mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Nature} & \hd{Période} & \hd{Outils principaux} \\
+    \midrule
+    Kedro : pipelines de données reproductibles (\cref{mis:y1s1-kedro})
+      & Étude d'un framework & Octobre -- novembre 2023 & Python, Kedro, Kedro-Viz \\
+    \addlinespace[2pt]
+    MLflow : suivi du cycle de vie des modèles (\cref{mis:y1s1-mlflow})
+      & Étude d'un framework & Octobre -- novembre 2023 & MLflow, kedro-mlflow, scikit-learn, XGBoost \\
+    \addlinespace[2pt]
+    Formation SAS : le langage macro (\cref{mis:y1s1-sas-training})
+      & Formation & 18 -- 19 décembre 2023 & SAS, langage macro \\
+    \addlinespace[2pt]
+    Comparaison de deux tables, SAS et DataLake S3 (\cref{mis:y1s1-table-comparison})
+      & Analyse de données & Octobre 2023 -- janvier 2024 & SAS, AWS S3, Python, pandas, Jupyter \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Les quatre missions de ce chapitre (\cref{tab:y1s1-missions}) ne sont donc pas de même nature. Les deux premières sont des études d'outils et la troisième une formation : je les présente comme telles, avec ce que j'ai construit pour m'exercer et ce que j'en ai retenu, sans les faire passer pour des livraisons. Seule la quatrième a produit un résultat attendu par l'équipe, et c'est elle qui donne au semestre son premier chiffre : la part des lignes qui divergent entre une table SAS et sa copie dans le DataLake.
+
+Le bilan du semestre (\cref{sec:y1s1-review}) revient sur les compétences travaillées et sur la transition vers le second semestre, amorcée pendant la seconde période par un premier essai de développement d'extension pour VS Code.

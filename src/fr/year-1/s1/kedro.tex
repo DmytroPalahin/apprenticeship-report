@@ -1,0 +1,164 @@
+% Première année, premier semestre : étude du framework Kedro.
+\mission{Kedro : pipelines de données reproductibles}{y1s1-kedro}
+
+\missioncard{
+  period       = {Octobre -- novembre 2023, première période en entreprise},
+  context      = {Les projets du Data Lab sont écrits sous forme de pipelines Kedro : il fallait savoir les lire avant d'y contribuer.},
+  objective    = {Comprendre les concepts du framework et les mettre en pratique sur de petits projets de test.},
+  role         = {Étude de la documentation, puis écriture de mini-projets : un pipeline minimal, puis le projet d'exemple \emph{spaceflights}.},
+  stack        = {Python, Kedro, Kedro-Viz},
+  deliverables = {Des projets de test, sans mise en production : il s'agissait d'une étude d'outil, pas d'une livraison.},
+  skills       = {C4.3 Intégration de logiciels},
+}
+
+\subsection{Contexte et objectifs}
+
+À mon arrivée, de nombreux membres du Data Lab développaient et utilisaient des \glslink{pipeline}{pipelines} : des enchaînements d'étapes qui chargent des données, les transforment, entraînent un modèle et en mesurent la qualité. Dans l'équipe, ces pipelines étaient écrits avec \gls{kedro}. Comprendre ce \glslink{framework}{framework} était donc la condition pour lire le code existant, puis pour y contribuer : c'est la première tâche qui m'a été confiée.
+
+Kedro est un framework Python libre, créé par QuantumBlack, filiale de McKinsey \& Company, puis publié en open source~\cite{kedro_docs}. Il répond à une difficulté classique des projets de science des données, qui commencent souvent par des notebooks et des scripts que seul leur auteur sait relancer. Kedro leur applique les habitudes du génie logiciel : une arborescence de projet standard, une configuration séparée du code, des traitements découpés en fonctions et un ordre d'exécution calculé par l'outil plutôt que fixé à la main.
+
+Mon objectif tenait en deux temps : étudier les bases du framework dans sa documentation, puis consolider ces notions en réalisant moi-même plusieurs petits projets.
+
+\subsection{Les concepts à retenir}
+
+Quatre notions suffisent pour lire un projet Kedro ; la~\cref{fig:y1s1-kedro-project} montre comment elles s'articulent.
+
+\begin{description}
+  \item[Le nœud] est la plus petite unité de traitement : une fonction Python ordinaire, qui reçoit des données, effectue une opération et renvoie un résultat. On la déclare avec le nom de ses entrées et celui de ses sorties.
+  \item[Le pipeline] est un ensemble de nœuds. Kedro en déduit lui-même l'ordre d'exécution : si le nœud B consomme ce que produit le nœud A, alors A s'exécute avant B. On peut ainsi ajouter ou modifier un nœud sans réécrire l'ensemble.
+  \item[Le \glslink{data_catalog}{Data Catalog}] est le registre des jeux de données. À chaque nom, il associe un type, un emplacement et un format. Les nœuds ne contiennent donc aucun chemin de fichier : ils demandent une donnée par son nom, et le catalogue se charge de la lire ou de l'écrire.
+  \item[La configuration] regroupe, hors du code, le catalogue et les paramètres des traitements. Elle peut varier d'un environnement à l'autre (développement, test, production) sans que le code change.
+\end{description}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-kedro-project}
+  \caption{Les notions d'un projet Kedro : le catalogue donne un nom à chaque jeu de données, les nœuds sont reliés par ces noms et Kedro en déduit l'ordre d'exécution.}\label{fig:y1s1-kedro-project}
+\end{figure}
+
+Ces notions se retrouvent dans l'arborescence que Kedro impose à tout projet (\cref{lst:y1s1-kedro-tree}). Cette normalisation est un atout pour une équipe : deux projets différents se lisent de la même façon.
+
+\begin{codeblock}{text}{Arborescence type d'un projet Kedro (simplifiée).}{lst:y1s1-kedro-tree}
+spaceflights/
+    conf/
+        base/
+            catalog.yml          jeux de données du projet
+            parameters.yml       paramètres des traitements
+        local/                   réglages propres à un poste, hors dépôt Git
+    data/                        données, des fichiers bruts aux résultats
+    src/spaceflights/
+        pipeline_registry.py     liste des pipelines du projet
+        pipelines/
+            data_processing/     nodes.py (fonctions) et pipeline.py (câblage)
+            data_science/        nodes.py (fonctions) et pipeline.py (câblage)
+\end{codeblock}
+
+\subsection{Mise en pratique}
+
+\subsubsection{Un pipeline minimal}
+
+Mon premier exercice réduisait Kedro à l'essentiel (\cref{lst:y1s1-kedro-minimal}) : deux fonctions, deux nœuds et un catalogue en mémoire. Rien n'y indique dans quel ordre exécuter les nœuds. Kedro le déduit du fait que \code{process\_data} consomme \code{raw\_data}, que \code{load\_data} produit.
+
+\begin{codeblock}{python}{Un pipeline Kedro de deux nœuds, exécuté en mémoire.}{lst:y1s1-kedro-minimal}
+from kedro.io import DataCatalog, MemoryDataSet
+from kedro.pipeline import Pipeline, node
+from kedro.runner import SequentialRunner
+
+
+def load_data() -> str:
+    """Premier noeud : produit la donnée brute."""
+    return "hello"
+
+
+def process_data(data: str) -> str:
+    """Second noeud : transforme la donnée reçue."""
+    return data.upper()
+
+
+pipeline = Pipeline([
+    node(func=load_data, inputs=None, outputs="raw_data"),
+    node(func=process_data, inputs="raw_data", outputs="processed_data"),
+])
+catalog = DataCatalog({"raw_data": MemoryDataSet()})
+
+# Les sorties absentes du catalogue sont renvoyées par le runner.
+print(SequentialRunner().run(pipeline, catalog))  # {'processed_data': 'HELLO'}
+\end{codeblock}
+
+\subsubsection{Le projet \emph{spaceflights}}
+
+J'ai ensuite repris \emph{spaceflights}, le projet d'apprentissage de la documentation de Kedro~\cite{kedro_docs}. À partir de trois jeux de données (des compagnies, des navettes et des avis), il prépare une table d'entrée, puis entraîne et évalue un modèle de régression. Le projet compte deux pipelines :
+
+\begin{itemize}
+  \item \code{data\_processing} prépare les données en quatre nœuds : nettoyage des compagnies, nettoyage des navettes, construction de la table d'entrée du modèle et création d'une matrice de confusion ;
+  \item \code{data\_science} découpe la table en jeux d'entraînement et de test, entraîne le modèle et l'évalue.
+\end{itemize}
+
+Le~\cref{lst:y1s1-kedro-modular} montre ce second pipeline. Ses trois nœuds sont définis une seule fois, puis instanciés deux fois, dans deux espaces de noms distincts. Cette technique des pipelines modulaires permet de faire tourner côte à côte deux variantes d'un même modèle, sur la même table d'entrée, sans dupliquer une ligne de code : chaque variante lit ses propres paramètres et produit ses propres sorties, préfixées par son espace de noms.
+
+\begin{codeblock}{python}{Le pipeline \texttt{data\_science} du projet \emph{spaceflights}, instancié dans deux espaces de noms.}{lst:y1s1-kedro-modular}
+from kedro.pipeline import Pipeline, node
+from kedro.pipeline.modular_pipeline import pipeline
+
+from .nodes import evaluate_model, split_data, train_model
+
+
+def create_pipeline(**kwargs) -> Pipeline:
+    pipeline_instance = pipeline([
+        node(
+            func=split_data,
+            inputs=["model_input_table", "params:model_options"],
+            outputs=["X_train", "X_test", "y_train", "y_test"],
+            name="split_data_node",
+        ),
+        node(
+            func=train_model,
+            inputs=["X_train", "y_train"],
+            outputs="regressor",
+            name="train_model_node",
+        ),
+        node(
+            func=evaluate_model,
+            inputs=["regressor", "X_test", "y_test"],
+            outputs="metrics",
+            name="evaluate_model_node",
+        ),
+    ])
+    ds_pipeline_1 = pipeline(
+        pipe=pipeline_instance,
+        inputs="model_input_table",
+        namespace="active_modelling_pipeline",
+    )
+    ds_pipeline_2 = pipeline(
+        pipe=pipeline_instance,
+        inputs="model_input_table",
+        namespace="candidate_modelling_pipeline",
+    )
+    return ds_pipeline_1 + ds_pipeline_2
+\end{codeblock}
+
+Pour vérifier qu'un pipeline est câblé comme on le pense, Kedro fournit \gls{kedro_viz}~\cite{kedro_viz_docs}. Cet outil affiche dans le navigateur le graphe des nœuds et des jeux de données ; on peut y zoomer, filtrer une partie du graphe, inspecter les entrées et les sorties d'un nœud, et la vue se met à jour quand le code change. La~\cref{fig:y1s1-kedro-spaceflights} reprend cette représentation pour le projet : on y lit d'un coup d'œil ce que le code des deux pipelines décrit ligne après ligne.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-kedro-spaceflights}
+  \caption{Graphe du projet \emph{spaceflights} tel que le déclarent ses deux pipelines. Les rectangles sont des nœuds (fonctions Python), les formes arrondies des jeux de données ; les paramètres et une sortie annexe du nettoyage des compagnies ne sont pas représentés.}\label{fig:y1s1-kedro-spaceflights}
+\end{figure}
+
+\subsection{Enseignements}
+
+Cette étude n'a rien livré à l'équipe, et ce n'était pas son but : elle m'a donné les moyens de lire ses projets. J'en retiens trois idées.
+
+La première est la \textbf{séparation du code, de la configuration et des données}. Un nœud ne sait pas d'où viennent ses entrées. Faire lire à un pipeline un fichier local pendant le développement, puis un objet stocké sur S3 en production, revient à modifier une entrée du catalogue, pas le code.
+
+La deuxième est que le câblage se fait \textbf{par les noms}. C'est le point qui demande le plus d'attention quand on découvre l'outil : les fonctions ne s'appellent jamais entre elles, et une faute dans le nom d'un jeu de données suffit à couper le graphe. C'est aussi ce qui rend les nœuds indépendants, donc faciles à tester et à réutiliser.
+
+La troisième est une question de mesure. Kedro se justifie dès que plusieurs personnes partagent un projet ou qu'un traitement doit être rejoué ; pour un essai de quelques lignes, sa structure pèse plus qu'elle n'apporte.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Kedro structure les projets du Data Lab : savoir lire un nœud, un pipeline et un catalogue était le préalable à toute contribution.
+    \item J'ai pratiqué ces notions sur un pipeline minimal, puis sur le projet \emph{spaceflights}, jusqu'aux pipelines modulaires et à leurs espaces de noms.
+    \item L'idée centrale : le code, la configuration et les données sont séparés, et les nœuds sont reliés par des noms de jeux de données, jamais par des chemins de fichiers. Elle prépare l'étape suivante, le suivi des modèles avec MLflow (\cref{mis:y1s1-mlflow}).
+  \end{itemize}
+\end{takeaways}

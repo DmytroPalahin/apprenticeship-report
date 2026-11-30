@@ -1,0 +1,95 @@
+% Première année, premier semestre : formation au langage macro de SAS.
+\mission{Formation SAS : le langage macro}{y1s1-sas-training}
+
+\missioncard{
+  period       = {18 -- 19 décembre 2023, seconde période en entreprise},
+  context      = {Une grande partie des données utiles au Data Lab, dont celles qui servent à entraîner les modèles, était stockée dans SAS.},
+  objective    = {Me familiariser avec le langage SAS et avec son langage macro, pour lire, paramétrer et automatiser des traitements.},
+  role         = {Participant à la formation, puis mise en application sur une macro d'export de table.},
+  team         = {Formation dispensée par SAS Institute.},
+  stack        = {SAS, langage macro SAS},
+  deliverables = {Une attestation de présence et une macro d'export, utilisée pour la comparaison de tables.},
+  skills       = {C3.2 Traitement de l'information},
+}
+
+\subsection{Contexte et objectifs}
+
+Les deux études précédentes portaient sur l'outillage des projets en Python. Les données, elles, vivaient encore en grande partie ailleurs : dans \gls{sas}. Les tables qui y étaient stockées servaient à de nombreuses tâches critiques, dont l'entraînement des modèles d'apprentissage automatique. Impossible de travailler sur ces données sans savoir lire, et au besoin écrire, un programme SAS.
+
+Les 18 et 19~décembre 2023, j'ai donc suivi auprès de l'éditeur, SAS Institute, les deux journées de la formation \enquote{Le langage macro : automatisation et paramétrage des traitements SAS}. L'objectif était double : me familiariser avec un langage nouveau pour moi, et apprendre à rendre un traitement réutilisable au lieu de le recopier.
+
+\subsection{SAS en bref}
+
+SAS, pour \emph{Statistical Analysis System}, est un système d'analyse de données édité par SAS Institute~\cite{sas}. Né dans les années 1970 en Caroline du Nord pour analyser des données agricoles, il s'est enrichi au fil des décennies jusqu'à devenir une référence de l'analyse statistique et décisionnelle dans les grandes entreprises et les administrations. On l'emploie pour gérer les données (collecte, nettoyage, transformation), les analyser, produire des rapports et des visualisations, et éclairer les décisions de gestion.
+
+Un programme SAS alterne deux sortes de blocs~\cite{little_sas_book}. Les étapes \code{DATA} créent et transforment des tables, ligne par ligne. Les étapes \code{PROC} appellent des procédures prêtes à l'emploi : trier, résumer, exporter, tracer un graphique. C'est sur ce socle que s'appuie le langage macro.
+
+\subsection{Le langage macro}
+
+Le \glslink{macro_sas}{langage macro} n'est pas un second langage de calcul : c'est un générateur de texte. Avant qu'un programme ne s'exécute, le processeur macro le parcourt et le réécrit (\cref{fig:y1s1-sas-macro}). Il remplace les variables macro par leur valeur, répète les blocs placés dans une boucle, conserve ou écarte ceux qui dépendent d'une condition. Ce qui s'exécute ensuite est du code SAS ordinaire, sans aucune trace de macro.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-sas-macro}
+  \caption{Le processeur macro réécrit le programme en code SAS ordinaire ; en bas, une ligne avant et après.}\label{fig:y1s1-sas-macro}
+\end{figure}
+
+Trois éléments suffisent à l'essentiel des usages :
+
+\begin{itemize}
+  \item la \textbf{variable macro}, définie par \code{\%let} et rappelée par \code{\&nom}, qui porte un paramètre : une date d'arrêté, le nom d'une table, un répertoire ;
+  \item le \textbf{programme macro}, encadré par \code{\%macro} et \code{\%mend}, qui regroupe un traitement sous un nom et lui donne des paramètres, comme une fonction ;
+  \item les \textbf{instructions de contrôle} \code{\%if} et \code{\%do}, qui choisissent ou répètent des portions de code.
+\end{itemize}
+
+Le~\cref{lst:y1s1-sas-macro} les réunit dans un exemple écrit pour ce rapport : une macro qui exporte plusieurs tables vers des fichiers \gls{csv}. Sans elle, il faudrait recopier l'étape \code{PROC EXPORT} autant de fois qu'il y a de tables.
+
+\begin{codeblock}{sas}{Une macro paramétrée qui exporte plusieurs tables en CSV (exemple d'illustration).}{lst:y1s1-sas-macro}
+%macro export_csv(lib=, tables=, dir=);
+    %local i table;
+    %do i = 1 %to %sysfunc(countw(&tables));
+        %let table = %scan(&tables, &i);
+        proc export data=&lib..&table
+            outfile="&dir./&table..csv" dbms=csv replace;
+        run;
+    %end;
+%mend export_csv;
+%export_csv(lib=work, tables=contrats evenements, dir=/tmp/export);
+\end{codeblock}
+
+La formation a trouvé un emploi direct. La comparaison de tables de la mission suivante (\cref{mis:y1s1-table-comparison}) commençait par l'extraction d'une table SAS de plus de trois millions de lignes : j'ai écrit, puis complété, une macro qui lit cette table sur la plateforme SAS et l'enregistre dans un fichier CSV. Le~\cref{lst:y1s1-sas-macro} en reprend le principe.
+
+\begin{confidentiality}
+  La macro écrite en entreprise n'est pas reproduite, pas plus que l'attestation de présence du rapport d'origine, qui porte des noms et une signature.
+\end{confidentiality}
+
+\subsection{Enseignements}
+
+Travailler avec SAS puis avec \gls{pandas} sur les mêmes données m'a permis de situer les deux outils l'un par rapport à l'autre (\cref{tab:y1s1-sas-pandas}). SAS est une plateforme complète, conçue pour de grands volumes et adossée au support d'un éditeur ; pandas est une bibliothèque libre, limitée par la mémoire de la machine mais portée par tout l'écosystème Python.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{SAS et pandas : deux outils d'analyse de données, deux logiques.}\label{tab:y1s1-sas-pandas}
+  \begin{tabularx}{\linewidth}{@{}P{31mm}LL@{}}
+    \toprule
+    \hd{Critère} & \hd{SAS} & \hd{pandas} \\
+    \midrule
+    Disponibilité & Produit commercial, sous licence & Libre et gratuit \\
+    Langage & Langage propre à SAS & Python, langage généraliste très répandu \\
+    Volumétrie & Conçu pour les très grands ensembles de données & Borné par la mémoire de la machine ; adapté aux volumes modestes \\
+    Fonctions d'analyse & Gamme étendue, en particulier pour les statistiques avancées & Filtrage, regroupement, agrégation ; le reste vient d'autres bibliothèques \\
+    Visualisation & Outils intégrés, dont des rapports interactifs & Par Matplotlib et Seaborn \\
+    Communauté et support & Communauté plus restreinte, support professionnel de l'éditeur & Très large communauté \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le langage macro, lui, m'a paru familier : on y retrouve la logique apprise à l'école dans les cours de programmation, repérer ce qui se répète, l'isoler et le paramétrer. Seule la forme surprend : la macro manipule du texte et s'efface avant l'exécution, si bien qu'il faut raisonner sur le code qu'elle produit.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Deux jours de formation m'ont donné les bases de SAS et de son langage macro, qui génère du code SAS avant l'exécution.
+    \item L'application a été directe : une macro d'export en CSV, premier maillon de la comparaison de tables.
+    \item Ces deux jours ont été un investissement durable : SAS est resté présent pendant mes trois années d'alternance, de la connexion à SAS depuis VS Code (\cref{mis:y2s1-sas-connection}) à l'inventaire de ses programmes (\cref{mis:y3s2-sas-inventory}) et à leur migration vers Python (\cref{mis:y3s2-sas-migration}).
+  \end{itemize}
+\end{takeaways}

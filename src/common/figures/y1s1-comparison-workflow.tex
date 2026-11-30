@@ -1,0 +1,46 @@
+% Steps of the comparison between the SAS table and its DataLake counterpart.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % 1: extraction
+  \node[store, text width=17mm] (sas) at (-66, 12) {\bi{Table}{Table}\\ SAS};
+  \node[store, text width=17mm] (lake) at (-66, -12) {DataLake\\ AWS S3};
+  \node[box, text width=20mm] (export) at (-40, 12) {\bi{Macro SAS :}{SAS macro:}\\ \bi{export CSV}{CSV export}};
+  \node[box, text width=20mm] (read) at (-40, -12) {\bi{Lecture}{Read}\\ \bi{depuis S3}{from S3}};
+
+  % 2 to 4: analysis
+  \node[box, text width=20mm, minimum height=19mm] (align) at (-6, 0)
+    {\textbf{\bi{Aligner}{Align}}\\ \bi{les colonnes :\\ 9 critères}{the columns:\\ 9 criteria}};
+  \node[box, text width=20mm, minimum height=19mm] (filter) at (25, 0)
+    {\textbf{\bi{Filtrer}{Filter}}\\ \bi{critère\\ par critère}{criterion\\ by criterion}};
+  \node[box, text width=20mm, minimum height=19mm] (compare) at (56, 0)
+    {\textbf{\bi{Comparer}{Compare}}\\ \bi{ligne à ligne}{row by row}};
+  \begin{scope}[on background layer]
+    \node[group, fit=(align) (filter) (compare)] (notebook) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (notebook.north west)
+    {\bi{NOTEBOOK JUPYTER, PANDAS}{JUPYTER NOTEBOOK, PANDAS}};
+
+  % 5: hand-over
+  \node[box accent, text width=25mm, minimum height=15mm] (aside) at (23, -29)
+    {\bi{Lignes écartées,\\ un fichier\\ par critère}{Rows set aside,\\ one file\\ per criterion}};
+  \node[box accent, text width=25mm, minimum height=15mm] (diff) at (58, -29)
+    {\bi{Lignes divergentes\\ et synthèse\\ chiffrée}{Diverging rows\\ and summary\\ in figures}};
+  \node[box muted, text width=58mm] (team) at (40.5, -54)
+    {\textbf{\bi{Équipe DataLake}{DataLake team}}\\ \bi{analyse de l'origine des écarts}{analysis of where the gaps come from}};
+
+  \draw[flow] (sas) -- (export);
+  \draw[flow] (lake) -- (read);
+  \draw[flow] (export.east) -- ++(4.5, 0) |- ([yshift=3mm]align.west);
+  \draw[flow] (read.east) -- ++(4.5, 0) |- ([yshift=-3mm]align.west);
+  \draw[flow strong] (align) -- (filter);
+  \draw[flow strong] (filter) -- (compare);
+  \draw[flow] (filter.south) -- (filter.south |- aside.north);
+  \draw[flow] (compare.south) -- (compare.south |- diff.north);
+  \draw[flow] (aside.south) -- (aside.south |- team.north);
+  \draw[flow] (diff.south) -- (diff.south |- team.north);
+
+  \node[step number] at (-40, 0) {1};
+  \node[step number] at (align.north west) {2};
+  \node[step number] at (filter.north west) {3};
+  \node[step number] at (compare.north west) {4};
+  \node[step number] at (team.north west) {5};
+\end{tikzpicture}
