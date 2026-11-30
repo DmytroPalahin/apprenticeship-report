@@ -1,0 +1,22 @@
+% What an inner join and an outer join keep when two tables are matched.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    segment/.style={text width=38mm, minimum height=13mm},
+    sub text/.style={font=\aprheadfont\scriptsize\mdseries, text=aprmuted},
+    join brace/.style={decorate, decoration={brace, mirror, amplitude=4pt}, draw=aprink!75, line width=0.6pt},
+  }
+
+  \node[box accent, segment] (left) at (0, 0)
+    {\bi{Présents dans la table 1 seulement}{Found in table 1 only}};
+  \node[box good, segment] (both) at (45, 0)
+    {\bi{Présents dans les deux tables}{Found in both tables}};
+  \node[box accent, segment] (right) at (90, 0)
+    {\bi{Présents dans la table 2 seulement}{Found in table 2 only}};
+
+  \node[sub text, anchor=south] at ([yshift=1mm]left.north) {\bi{sans correspondance}{unmatched}};
+  \node[sub text, anchor=south] at ([yshift=1mm]both.north) {\bi{comparaison possible}{can be compared}};
+  \node[sub text, anchor=south] at ([yshift=1mm]right.north) {\bi{sans correspondance}{unmatched}};
+
+  \draw[join brace] ([yshift=-2mm]both.south west) -- node[below=5pt, font=\aprheadfont\scriptsize] {\bi{jointure interne}{inner join}} ([yshift=-2mm]both.south east);
+  \draw[join brace] ([yshift=-11mm]left.south west) -- node[below=5pt, font=\aprheadfont\scriptsize] {\bi{jointure externe}{outer join}} ([yshift=-11mm]right.south east);
+\end{tikzpicture}

@@ -1,0 +1,47 @@
+% Why an editor upgrade is a project: three layers that depend on one another,
+% before and after the upgrade.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \def\subtext{\aprheadfont\scriptsize\mdseries}% second line of a box
+  \tikzset{
+    layer box/.style={box, text width=34mm, minimum height=11mm},
+    new layer box/.style={box strong, text width=34mm, minimum height=11mm},
+    dep label/.style={edge label, fill=none, anchor=west, align=left, inner sep=0pt},
+  }
+
+  % before
+  \node[layer box] (cs1) at (0, 0)
+    {\textbf{code-server}\\ {\subtext\bi{version en place}{current release}}};
+  \node[layer box] (vs1) at (0, -20)
+    {\textbf{VS Code}\\ {\subtext\bi{version embarquée}{bundled version}}};
+  \node[layer box] (ex1) at (0, -40)
+    {\textbf{Extensions}\\ {\subtext\bi{versions installées}{installed versions}}};
+  \draw[flow] (cs1) -- (vs1);
+  \draw[flow] (ex1) -- (vs1);
+  \node[dep label] at (2, -10) {\bi{embarque}{bundles}};
+  \node[dep label] at (2, -30) {\bi{exigent une\\ version minimale}{require a\\ minimum version}};
+
+  % after
+  \node[new layer box] (cs2) at (89, 0)
+    {code-server\\ {\subtext\bi{version cible}{target release}}};
+  \node[new layer box] (vs2) at (89, -20)
+    {VS Code\\ {\subtext\bi{version plus récente}{newer version}}};
+  \node[box good, text width=31mm, minimum height=11mm] (ex2a) at (70.4, -40)
+    {\textbf{\bi{Extensions existantes}{Existing extensions}}\\ {\subtext\bi{versions revalidées}{versions revalidated}}};
+  \node[box accent, text width=31mm, minimum height=11mm] (ex2b) at (107.6, -40)
+    {\textbf{\bi{Nouvelles extensions}{New extensions}}\\ {\subtext\bi{testées avant ajout}{tested before adding}}};
+  \coordinate (xa) at (80, 0);
+  \coordinate (xb) at (98, 0);
+  \draw[flow] (cs2) -- (vs2);
+  \draw[flow] (ex2a.north -| xa) -- (vs2.south -| xa);
+  \draw[flow] (ex2b.north -| xb) -- (vs2.south -| xb);
+
+  \coordinate (padright) at (26, 0);
+  \begin{scope}[on background layer]
+    \node[group, fit=(padright) (cs1) (ex1)] (before) {};
+    \node[group, fit=(cs2) (vs2) (ex2a) (ex2b)] (after) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (before.north west) {\bi{AVANT}{BEFORE}};
+  \node[group title, anchor=south west] at (after.north west) {\bi{APRÈS}{AFTER}};
+
+  \draw[flow strong] (before.east |- vs1) -- node[edge label, above] {\bi{mise à jour}{upgrade}} (after.west |- vs1);
+\end{tikzpicture}

@@ -1,0 +1,86 @@
+\section{Bilan du semestre}\label{sec:y2s1-review}
+
+Ce semestre a déplacé mon travail de l'apprentissage des outils vers l'entretien de ceux que l'équipe utilise. Deux missions ont porté sur l'éditeur partagé de la plateforme, la troisième sur un système déjà en service, le callbot. Dans les trois cas, il fallait comprendre un existant, puis l'améliorer sans le casser.
+
+\subsection{Ce qui a été livré}
+
+Le~\cref{tab:y2s1-deliverables} rappelle ce que chaque mission a produit et où elle en était à la fin du semestre.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Livrables du semestre et état de chaque mission en janvier 2025.}\label{tab:y2s1-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{37mm}LP{44mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{Livrables} & \hd{État en fin de semestre} \\
+    \midrule
+    Mise à jour de la plateforme (\cref{mis:y2s1-platform-upgrade})
+      & Version cible de VS Code installée avec code-server, extensions testées, versions retenues, scripts d'installation, documentation
+      & Prête et documentée ; pas encore déployée en production \\
+    Connexion SAS dans VS Code (\cref{mis:y2s1-sas-connection})
+      & Version interne de l'extension SAS avec un profil SASPy, documentation de configuration et de contribution, démonstration
+      & Bien accueillie en démonstration ; décision d'intégration en attente \\
+    Performances du callbot (\cref{mis:y2s1-callbot-performance})
+      & Table consolidée, analyse des échecs par segment de clients, recommandations
+      & Première analyse remise ; approfondissement prévu \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ce tableau dit aussi la limite du semestre. Les deux livrables destinés à la plateforme étaient prêts, mais pas encore entre les mains des utilisateurs : la mise à jour attendait son déploiement, la connexion SAS une décision. J'ai donc terminé ces missions sans retour d'usage, ce qui m'a conduit à soigner ce qui permet à d'autres de reprendre le travail : les résultats de tests, les scripts et la documentation.
+
+\subsection{Compétences développées}
+
+Les fiches de liaison remplies à chaque période rattachent ces activités au référentiel de compétences de Sup Galilée (\cref{tab:y2s1-skills}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Compétences du référentiel de Sup Galilée mobilisées pendant le semestre.}\label{tab:y2s1-skills}
+  \begin{tabularx}{\linewidth}{@{}P{50mm}LP{30mm}@{}}
+    \toprule
+    \hd{Compétence} & \hd{Activité} & \hd{Durée} \\
+    \midrule
+    C4.2 Tests et déploiement de logiciel
+      & Tests des extensions existantes et nouvelles sur la plateforme mise à jour
+      & 2 à 3 semaines, été 2024 \\
+    C5.2 Installer, configurer, sécuriser et administrer des systèmes
+      & Installation de la nouvelle version de VS Code, mise à jour des extensions
+      & 7 à 10 jours, octobre 2024 \\
+    C4.3 Intégration de logiciels
+      & Connexion SAS dans VS Code : TypeScript, API de VS Code, paramètres en JSON
+      & 2 à 3 semaines, été 2024 \\
+    C3.2 Traitement de l'information
+      & Fusion et analyse de deux tables de données du callbot
+      & 1,5 à 2 semaines, décembre 2024 \\
+    C3.3 Sécurité de l'information et web
+      & Évolution de la page web interne de gestion des identifiants
+      & 7 jours, octobre 2024 \\
+    C0.3 Savoir communiquer et travailler en équipe
+      & Points d'avancement, documentation et démonstration de l'extension SAS
+      & Été et octobre 2024 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ces missions ont prolongé directement les enseignements de l'école. Les extensions de VS Code s'écrivent en TypeScript, un langage très proche du JavaScript étudié à Sup Galilée : ces cours m'ont donné les bases pour entrer dans le code de l'extension SAS. L'analyse du callbot a mobilisé le cours de programmation pour l'intelligence artificielle, où nous avions pratiqué Python, pandas, NumPy, Matplotlib et Seaborn, ainsi que le cours de probabilités et statistiques. Les présentations faites à mon maître d'apprentissage et à mon responsable ont trouvé leur équivalent dans le cours de techniques d'expression et de communication, où nous présentions les résultats de nos recherches à un enseignant qui nous en faisait le retour.
+
+En retour, l'entreprise m'a donné ce que les projets d'école ne donnent pas : des utilisateurs réels, dont il faut anticiper les besoins, et l'exigence de solutions fiables et durables, que d'autres devront faire vivre après moi.
+
+\subsection{Difficultés et enseignements}
+
+Tout n'a pas fonctionné du premier coup. La création et le test de l'extension SAS ont pris beaucoup de temps, parce que les erreurs d'accès et de compilation étaient difficiles à comprendre et que certaines commandes n'étaient pas disponibles sur la plateforme interne. Ce sont les échanges avec mes collègues qui ont permis de lever ces blocages.
+
+Trois enseignements dépassent chaque mission prise à part :
+
+\begin{itemize}
+  \item \textbf{Comprendre avant de modifier.} Un catalogue d'extensions, le code d'une extension publique, deux tables de données : dans les trois cas, le temps passé à étudier l'existant a décidé de la qualité du résultat.
+  \item \textbf{Automatiser et documenter ce qui devra être refait.} Une mise à jour revient, une extension se réinstalle : un script et une documentation valent mieux qu'un savoir-faire resté dans une seule tête.
+  \item \textbf{Une solution prête n'est pas encore une solution adoptée.} Le déploiement et la décision d'intégration ne dépendaient pas que de la technique, et j'ai appris à livrer en conséquence.
+\end{itemize}
+
+\subsection{Vers le semestre suivant}
+
+Les perspectives que j'avais rédigées à la fin du semestre annonçaient d'abord la suite du travail sur le callbot : une analyse plus approfondie, menée avec mon maître d'apprentissage, pour identifier précisément l'origine des problèmes et proposer des solutions. Elle est présentée avec la troisième année (\cref{mis:y3s1-callbot-evaluation}).
+
+Deux autres fils partent de ce semestre. Le travail sur l'éditeur partagé s'est poursuivi avec l'intégration de Ruff et de BasedPyright (\cref{mis:y2s2-ruff-basedpyright}). Et, en marge des trois missions, j'avais consacré sept jours d'octobre 2024 à la page web interne de gestion des identifiants : des boutons pour insérer les valeurs sans copier-coller, et le chiffrement des identifiants côté serveur, avec HTML pour l'interface et Python pour le traitement. Ce premier contact avec la sécurité des identifiants a préparé la mission qui lui est consacrée au second semestre (\cref{mis:y2s2-credentials-interface}).
+
+Ces perspectives exprimaient enfin un souhait : m'orienter davantage vers le développement et l'ingénierie des données. Le second semestre y a répondu, à commencer par l'automatisation d'un transfert de fichiers vers AWS S3 (\cref{mis:y2s2-smb-to-s3}). J'ai abordé cette suite avec une motivation renforcée pour le métier de data engineer.
