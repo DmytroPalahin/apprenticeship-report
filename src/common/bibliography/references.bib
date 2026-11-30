@@ -45,11 +45,12 @@
 % books and papers
 % =============================================================================
 
-@book{cicd_practices,
-  author    = {Humble, Jez and Farley, David},
-  title     = {Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation},
-  publisher = {Addison-Wesley Professional},
-  year      = {2010},
+@book{cart_book,
+  author    = {Breiman, Leo and Friedman, Jerome H. and Olshen, Richard A. and Stone, Charles J.},
+  title     = {Classification and Regression Trees},
+  publisher = {Wadsworth},
+  address   = {Belmont, CA},
+  year      = {1984},
 }
 
 @book{data_matching,
@@ -60,38 +61,43 @@
   year      = {2012},
 }
 
-@book{data_science_book,
-  author    = {VanderPlas, Jake},
-  title     = {Python Data Science Handbook},
-  publisher = {O'Reilly Media},
-  year      = {2016},
+@article{goldberg_floating_point,
+  author  = {Goldberg, David},
+  title   = {What Every Computer Scientist Should Know About Floating-Point Arithmetic},
+  journal = {ACM Computing Surveys},
+  volume  = {23},
+  number  = {1},
+  pages   = {5--48},
+  year    = {1991},
+  doi     = {10.1145/103162.103163},
 }
 
-@book{flask_book,
-  author    = {Grinberg, Miguel},
-  title     = {Flask Web Development: Developing Web Applications with Python},
-  edition   = {2},
-  publisher = {O'Reilly Media},
-  year      = {2018},
+@book{little_sas_book,
+  author    = {Delwiche, Lora D. and Slaughter, Susan J.},
+  title     = {The Little {SAS} Book: A Primer},
+  edition   = {6},
+  publisher = {SAS Institute},
+  year      = {2019},
 }
 
-@article{gpu_computing,
-  author  = {Owens, John D. and Houston, Mike and Luebke, David and Green, Simon and Stone, John E. and Phillips, James C.},
-  title   = {{GPU} Computing},
-  journal = {Proceedings of the IEEE},
-  volume  = {96},
-  number  = {5},
-  pages   = {879--899},
-  year    = {2008},
+@article{llm_code_generation,
+  author       = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and others},
+  title        = {Evaluating Large Language Models Trained on Code},
+  journaltitle = {arXiv preprint},
+  year         = {2021},
+  eprint       = {2107.03374},
+  eprinttype   = {arxiv},
 }
 
-@online{llm_code_generation,
-  author     = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and others},
-  title      = {Evaluating Large Language Models Trained on Code},
-  year       = {2021},
-  eprint     = {2107.03374},
-  eprinttype = {arxiv},
-  url        = {https://arxiv.org/abs/2107.03374},
+@article{matplotlib_paper,
+  author  = {Hunter, John D.},
+  title   = {Matplotlib: A {2D} Graphics Environment},
+  journal = {Computing in Science \& Engineering},
+  volume  = {9},
+  number  = {3},
+  pages   = {90--95},
+  year    = {2007},
+  doi     = {10.1109/MCSE.2007.55},
 }
 
 @inproceedings{mfa_security,
@@ -102,30 +108,22 @@
   year      = {2012},
 }
 
-@book{ml_book,
-  author    = {Bishop, Christopher M.},
-  title     = {Pattern Recognition and Machine Learning},
-  publisher = {Springer},
-  address   = {New York},
-  year      = {2006},
+@article{mlflow_paper,
+  author  = {Zaharia, Matei and Chen, Andrew and Davidson, Aaron and Ghodsi, Ali and Hong, Sue Ann and Konwinski, Andy and Murching, Siddharth and Nykodym, Tomas and Ogilvie, Paul and Parkhe, Mani and Xie, Fen and Zumar, Corey},
+  title   = {Accelerating the Machine Learning Lifecycle with {MLflow}},
+  journal = {IEEE Data Engineering Bulletin},
+  volume  = {41},
+  number  = {4},
+  pages   = {39--45},
+  year    = {2018},
 }
 
-@inproceedings{mlops_practices,
-  author    = {Sculley, D. and Holt, Gary and Golovin, Daniel and others},
-  title     = {Hidden Technical Debt in Machine Learning Systems},
-  booktitle = {Advances in Neural Information Processing Systems 28},
-  pages     = {2503--2511},
-  year      = {2015},
-}
-
-@article{nlp_survey,
-  author  = {Hirschberg, Julia and Manning, Christopher D.},
-  title   = {Advances in Natural Language Processing},
-  journal = {Science},
-  volume  = {349},
-  number  = {6245},
-  pages   = {261--266},
-  year    = {2015},
+@book{python_for_data_analysis,
+  author    = {McKinney, Wes},
+  title     = {Python for Data Analysis: Data Wrangling with Pandas, {NumPy}, and {IPython}},
+  edition   = {2},
+  publisher = {O'Reilly Media},
+  year      = {2017},
 }
 
 @book{refactoring_book,
@@ -136,12 +134,15 @@
   year      = {2018},
 }
 
-@book{ux_design,
-  author    = {Norman, Don},
-  title     = {The Design of Everyday Things},
-  edition   = {Revised and expanded},
-  publisher = {Basic Books},
-  year      = {2013},
+@article{seaborn_paper,
+  author  = {Waskom, Michael L.},
+  title   = {seaborn: Statistical Data Visualization},
+  journal = {Journal of Open Source Software},
+  volume  = {6},
+  number  = {60},
+  pages   = {3021},
+  year    = {2021},
+  doi     = {10.21105/joss.03021},
 }
 
 % =============================================================================
@@ -152,6 +153,13 @@
   author = {{Amazon Web Services}},
   title  = {Boto3 Documentation},
   url    = {https://boto3.amazonaws.com/v1/documentation/api/latest/index.html},
+}
+
+@online{boto3_uploads,
+  author  = {{Amazon Web Services}},
+  title   = {Boto3 Documentation: Uploading Files},
+  url     = {https://boto3.amazonaws.com/v1/documentation/api/latest/guide/s3-uploading-files.html},
+  urldate = {2026-11-30},
 }
 
 @online{confusion_matrix,
@@ -170,13 +178,31 @@
   author  = {{fsspec developers}},
   title   = {fsspec: Filesystem Interfaces for Python},
   url     = {https://filesystem-spec.readthedocs.io/en/latest/},
-  urldate = {2025-05},
 }
 
 @online{kedro_docs,
   author = {{Kedro contributors}},
   title  = {Kedro Documentation},
   url    = {https://docs.kedro.org/},
+}
+
+@online{kedro_mlflow_docs,
+  author  = {{kedro-mlflow contributors}},
+  title   = {kedro-mlflow Documentation},
+  url     = {https://kedro-mlflow.readthedocs.io/},
+  urldate = {2023-12-20},
+}
+
+@online{kedro_viz_docs,
+  author = {{Kedro contributors}},
+  title  = {Kedro-Viz Documentation},
+  url    = {https://docs.kedro.org/projects/kedro-viz/},
+}
+
+@online{matplotlib_docs,
+  author = {{The Matplotlib development team}},
+  title  = {Matplotlib Documentation},
+  url    = {https://matplotlib.org/stable/},
 }
 
 @online{mlflow_docs,
@@ -197,10 +223,11 @@
   url    = {https://pandas.pydata.org/docs/},
 }
 
-@online{parquet_docs,
-  author = {{Apache Software Foundation}},
-  title  = {Apache Parquet Documentation},
-  url    = {https://parquet.apache.org/docs/},
+@online{plotly_docs,
+  author  = {{Plotly Technologies Inc.}},
+  title   = {Plotly Open Source Graphing Library for Python},
+  url     = {https://plotly.com/python/},
+  urldate = {2026-11-30},
 }
 
 @online{polars_docs,
@@ -211,15 +238,35 @@
 
 @online{s3,
   author = {{Amazon Web Services}},
-  title  = {Amazon S3 Intelligent-Tiering Storage Class},
-  url    = {https://aws.amazon.com/s3/storage-classes/intelligent-tiering/},
+  title  = {Amazon Simple Storage Service (Amazon S3)},
+  url    = {https://aws.amazon.com/s3/},
+}
+
+@online{s3_multipart,
+  author  = {{Amazon Web Services}},
+  title   = {Uploading and Copying Objects Using Multipart Upload in Amazon S3},
+  url     = {https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html},
+  urldate = {2026-11-30},
+}
+
+@online{s3_uploads,
+  author  = {{Amazon Web Services}},
+  title   = {Amazon S3 User Guide: Uploading Objects},
+  url     = {https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html},
+  urldate = {2026-11-30},
+}
+
+@online{s3fs_docs,
+  author  = {{fsspec developers}},
+  title   = {S3Fs Documentation},
+  url     = {https://s3fs.readthedocs.io/en/latest/},
+  urldate = {2026-11-30},
 }
 
 @online{smbprotocol,
   author  = {{smbprotocol contributors}},
   title   = {smbprotocol: Python SMBv2 and v3 Client},
   url     = {https://github.com/jborean93/smbprotocol},
-  urldate = {2025-05},
 }
 
 @online{superset_docs,
@@ -258,6 +305,19 @@
   url    = {https://github.com/sassoftware/vscode-sas-extension},
 }
 
+@online{vscode_sas_extension_docs,
+  author = {{SAS Institute}},
+  title  = {SAS Extension for Visual Studio Code Documentation: Profile Definitions and Connection Types},
+  url    = {https://sassoftware.github.io/vscode-sas-extension/Configurations/Profiles/},
+}
+
+@online{vscode_sas_extension_pr942,
+  author = {{vscode-sas-extension contributors}},
+  title  = {Add Profile SAS 9.4 (SASPy), pull request no. 942},
+  date   = {2024-04-13},
+  url    = {https://github.com/sassoftware/vscode-sas-extension/pull/942},
+}
+
 % =============================================================================
 % documentation: development platform and tooling
 % =============================================================================
@@ -275,6 +335,20 @@
   url    = {https://github.com/coder/code-server},
 }
 
+@online{copilot_agent_skills,
+  author  = {{GitHub}},
+  title   = {About Agent Skills},
+  url     = {https://docs.github.com/en/copilot/concepts/agents/about-agent-skills},
+  urldate = {2026-11-30},
+}
+
+@online{copilot_custom_instructions,
+  author  = {{GitHub}},
+  title   = {Adding Repository Custom Instructions for GitHub Copilot},
+  url     = {https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions},
+  urldate = {2026-11-30},
+}
+
 @online{copilot_docs,
   author = {{GitHub}},
   title  = {GitHub Copilot Documentation},
@@ -285,6 +359,13 @@
   author = {{Microsoft}},
   title  = {Microsoft Excel Help and Learning},
   url    = {https://support.microsoft.com/en-us/excel},
+}
+
+@online{flake8_docs,
+  author  = {{Python Code Quality Authority}},
+  title   = {Flake8: Your Tool for Style Guide Enforcement},
+  url     = {https://flake8.pycqa.org/en/latest/},
+  urldate = {2026-11-30},
 }
 
 @online{gitlab_docs,
@@ -305,6 +386,13 @@
   url    = {https://jupyterhub.readthedocs.io/en/stable/},
 }
 
+@online{jupyterhub_rest_api,
+  author  = {{Project Jupyter}},
+  title   = {JupyterHub REST API},
+  url     = {https://jupyterhub.readthedocs.io/en/stable/reference/rest-api.html},
+  urldate = {2026-11-30},
+}
+
 @online{nvidia_smi_docs,
   author = {{NVIDIA Corporation}},
   title  = {NVIDIA System Management Interface (nvidia-smi)},
@@ -317,11 +405,24 @@
   url    = {https://psutil.readthedocs.io/en/latest/},
 }
 
-@online{python_docs,
-  ids    = {python_migration},
-  author = {{Python Software Foundation}},
-  title  = {Python 3 Documentation},
-  url    = {https://docs.python.org/3/},
+@online{pyproject_spec,
+  author  = {{Python Packaging Authority}},
+  title   = {pyproject.toml Specification},
+  url     = {https://packaging.python.org/en/latest/specifications/pyproject-toml/},
+  urldate = {2026-11-30},
+}
+
+@online{pyright_docs,
+  author  = {{Microsoft}},
+  title   = {Pyright: Static Type Checker for Python},
+  url     = {https://microsoft.github.io/pyright/},
+  urldate = {2026-11-30},
+}
+
+@online{pytest_docs,
+  author = {{pytest-dev team}},
+  title  = {pytest Documentation},
+  url    = {https://docs.pytest.org/en/stable/},
 }
 
 @online{ruff_docs,
@@ -348,10 +449,52 @@
   url    = {https://code.visualstudio.com/api},
 }
 
-@online{vscode_extension,
+@online{vscode_contribution_points,
+  author  = {{Microsoft}},
+  title   = {Visual Studio Code Extension API: Contribution Points},
+  url     = {https://code.visualstudio.com/api/references/contribution-points},
+  urldate = {2026-11-30},
+}
+
+@online{vscode_extension_anatomy,
+  author  = {{Microsoft}},
+  title   = {Visual Studio Code Extension API: Extension Anatomy},
+  url     = {https://code.visualstudio.com/api/get-started/extension-anatomy},
+  urldate = {2026-11-30},
+}
+
+@online{vscode_extension_host,
+  author  = {{Microsoft}},
+  title   = {Visual Studio Code Extension API: Extension Host},
+  url     = {https://code.visualstudio.com/api/advanced-topics/extension-host},
+  urldate = {2026-11-30},
+}
+
+@online{vscode_extension_manifest,
   author = {{Microsoft}},
-  title  = {Extension Marketplace},
-  url    = {https://code.visualstudio.com/docs/editor/extension-marketplace},
+  title  = {Visual Studio Code Extension API: Extension Manifest},
+  url    = {https://code.visualstudio.com/api/references/extension-manifest},
+}
+
+@online{vscode_generator_code,
+  author  = {{Microsoft}},
+  title   = {generator-code: Visual Studio Code Extension Generator},
+  url     = {https://github.com/microsoft/vscode-generator-code},
+  urldate = {2026-11-30},
+}
+
+@online{vscode_notifications,
+  author  = {{Microsoft}},
+  title   = {Visual Studio Code UX Guidelines: Notifications},
+  url     = {https://code.visualstudio.com/api/ux-guidelines/notifications},
+  urldate = {2026-11-30},
+}
+
+@online{vscode_publishing,
+  author  = {{Microsoft}},
+  title   = {Visual Studio Code Extension API: Publishing Extensions},
+  url     = {https://code.visualstudio.com/api/working-with-extensions/publishing-extension},
+  urldate = {2026-11-30},
 }
 
 @online{vscode_statusbar,
@@ -388,16 +531,25 @@
   url    = {https://flask.palletsprojects.com/},
 }
 
-@online{html_css_docs,
-  author = {{MDN contributors}},
-  title  = {Web Technology for Developers},
-  url    = {https://developer.mozilla.org/en-US/docs/Web},
+@online{owasp_logging,
+  author  = {{OWASP Foundation}},
+  title   = {Logging Cheat Sheet},
+  url     = {https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html},
+  urldate = {2026-11-30},
 }
 
-@online{javascript_docs,
-  author = {{MDN contributors}},
-  title  = {JavaScript},
-  url    = {https://developer.mozilla.org/en-US/docs/Web/JavaScript},
+@online{owasp_secrets,
+  author  = {{OWASP Foundation}},
+  title   = {Secrets Management Cheat Sheet},
+  url     = {https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html},
+  urldate = {2026-11-30},
+}
+
+@online{owasp_session_management,
+  author  = {{OWASP Foundation}},
+  title   = {Session Management Cheat Sheet},
+  url     = {https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html},
+  urldate = {2026-11-30},
 }
 
 @online{postgresql_docs,
@@ -406,14 +558,29 @@
   url    = {https://www.postgresql.org/docs/},
 }
 
+@online{postgresql_json_functions,
+  author  = {{The PostgreSQL Global Development Group}},
+  title   = {PostgreSQL Documentation: JSON Functions and Operators},
+  url     = {https://www.postgresql.org/docs/current/functions-json.html},
+  urldate = {2026-11-30},
+}
+
+@online{postgresql_json_types,
+  author  = {{The PostgreSQL Global Development Group}},
+  title   = {PostgreSQL Documentation: JSON Types},
+  url     = {https://www.postgresql.org/docs/current/datatype-json.html},
+  urldate = {2026-11-30},
+}
+
 @online{rest_api_design,
   author = {{REST API Tutorial}},
   title  = {What Is REST?},
   url    = {https://restfulapi.net/},
 }
 
-@online{ssh_protocol,
-  author = {{OpenBSD Project}},
-  title  = {OpenSSH: Specifications},
-  url    = {https://www.openssh.com/specs.html},
+@online{wcag21,
+  author  = {{World Wide Web Consortium (W3C)}},
+  title   = {Web Content Accessibility Guidelines (WCAG) 2.1},
+  url     = {https://www.w3.org/TR/WCAG21/},
+  urldate = {2026-11-30},
 }
