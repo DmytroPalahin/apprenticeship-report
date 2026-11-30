@@ -116,7 +116,8 @@
   \apr@newentry{main}{#2}{#3}{#4}{#1}%
 }
 \NewDocumentCommand{\acronym}{ O{} m m m +m }{%
-  \apr@newentry{acronym}{#2}{#3}{\emph{#4}\IfBlankF{#5}{. #5}}{#1}%
+  % an acronym takes no plural mark: \glspl gives the same text as \gls
+  \apr@newentry{acronym}{#2}{#3}{\emph{#4}\IfBlankF{#5}{. #5}}{plural={#3}, #1}%
 }
 
 % --- style of the list of terms: name, then description under it ---------------
