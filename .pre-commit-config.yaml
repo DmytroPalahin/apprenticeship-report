@@ -1,0 +1,73 @@
+# git runs these hooks before every commit, on the staged files only;
+# `make install` sets that up, `make hooks` runs them on every file, like CI does
+minimum_pre_commit_version: "4.0.0"
+default_install_hook_types: [pre-commit]
+
+repos:
+  # ---------------------------------------------------------------------------
+  # file hygiene
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        # two trailing spaces are a line break in markdown
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: check-added-large-files
+        # screenshots and charts of the report stay under 1 MB each
+        args: [--maxkb=1000]
+      - id: debug-statements
+      - id: detect-private-key
+
+  # ---------------------------------------------------------------------------
+  # github configuration, validated against the official schemas
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-github-workflows
+      - id: check-dependabot
+
+  # ---------------------------------------------------------------------------
+  # project tools
+  # ---------------------------------------------------------------------------
+  # ruff, uv and the checks of the report run from the project environment, so a
+  # commit, `make` and CI all use the one version pinned in uv.lock
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: uv-lock
+        name: uv lock
+        entry: uv lock
+        language: system
+        files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
+        pass_filenames: false
+
+      # the sources of the report: same files in both editions, every label,
+      # citation and glossary key resolved, no manual layout, nothing confidential
+      - id: report-sources
+        name: report sources (structure, references, style)
+        entry: make lint
+        language: system
+        files: ^src/.*\.(tex|bib|sty|cls)$
+        pass_filenames: false
