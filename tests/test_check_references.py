@@ -89,7 +89,7 @@ def test_an_entry_is_cited_by_one_edition_at_least(tree):
 
 def test_every_bibliography_file_is_read(tree):
     tree.write(
-        "common/bibliography/new-y1s1.bib",
+        "common/bibliography/extra.bib",
         "@online{mlflow_docs,\n  title = {MLflow},\n}\n",
     )
     tree.replace(
@@ -100,13 +100,13 @@ def test_every_bibliography_file_is_read(tree):
 
 def test_a_bibliography_key_is_defined_once(tree):
     entry = "@online{kedro_old,\n  title = {Former page},\n}\n\n@book{pipelines,\n  title = {Again},\n}\n"
-    tree.write("common/bibliography/new-y1s1.bib", entry)
+    tree.write("common/bibliography/extra.bib", entry)
     tree.replace(MISSION, r"\cite{kedro, pipelines}", r"\cite{kedro_old, pipelines}")
     assert tree.lines(check(tree.root, ["fr"])) == [
         "src/common/bibliography/references.bib:2: bibliography key 'kedro_old' "
-        "is already defined in src/common/bibliography/new-y1s1.bib:1",
+        "is already defined in src/common/bibliography/extra.bib:1",
         "src/common/bibliography/references.bib:9: bibliography key 'pipelines' "
-        "is already defined in src/common/bibliography/new-y1s1.bib:5",
+        "is already defined in src/common/bibliography/extra.bib:5",
     ]
 
 
@@ -155,9 +155,10 @@ def test_an_entry_does_not_use_itself(tree):
 
 
 def test_a_glossary_key_is_defined_once(tree):
-    tree.write("fr/glossary/new-y1s1.tex", "\\acronym{kedro}{KEDRO}{Kedro}{}\n")
+    tree.append("fr/glossary/acronyms.tex", "\\acronym{kedro}{KEDRO}{Kedro}{}\n")
+    line = len(tree.read("fr/glossary/acronyms.tex").splitlines())
     assert tree.lines(check(tree.root, ["fr"])) == [
-        "src/fr/glossary/new-y1s1.tex:1: glossary key 'kedro' is already defined "
+        f"src/fr/glossary/acronyms.tex:{line}: glossary key 'kedro' is already defined "
         "in src/fr/glossary/terms.tex:2"
     ]
 

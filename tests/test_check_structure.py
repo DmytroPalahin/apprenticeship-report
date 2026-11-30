@@ -65,11 +65,6 @@ def test_a_file_that_main_does_not_list(tree):
     ]
 
 
-def test_pending_glossary_files_are_accepted(tree):
-    tree.write("fr/glossary/new-y1s1.tex", "")
-    assert check(tree.root, ["fr"]) == []
-
-
 def test_the_files_that_main_reads_itself_must_exist(tree):
     tree.remove("fr/glossary/acronyms.tex")
     tree.remove("fr/metadata.tex")
@@ -195,12 +190,6 @@ def test_both_glossaries_define_the_same_keys(tree):
         "src/fr/glossary/acronyms.tex:1: acronym 'api' is not defined in the en glossary",
         "src/fr/glossary/terms.tex:4: term 'mlflow' is not defined in the en glossary",
     ]
-
-
-def test_a_pending_glossary_file_counts_for_the_parity(tree):
-    tree.append("fr/glossary/terms.tex", "\\term{mlflow}{MLflow}{Suivi des modèles.}\n")
-    tree.write("en/glossary/new-y1s1.tex", "\\term{mlflow}{MLflow}{Model tracking.}\n")
-    assert check(tree.root, BOTH) == []
 
 
 def test_a_missing_glossary_is_reported_once(tree):

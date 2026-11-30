@@ -9,8 +9,7 @@ Files of each edition:
     - every \\reportfile{<path>} of src/main.tex exists as src/<lang>/<path>.tex, once
     - the files that main.tex reads itself exist: metadata.tex, glossary/terms.tex and
       glossary/acronyms.tex
-    - no other .tex file lies under src/<lang>/ (glossary/new-*.tex is accepted: entries
-      that wait to be merged while the chapters are written)
+    - no other .tex file lies under src/<lang>/
 
 Parity, when two editions are checked: a file and its translation have
     - the same sequence of headings (\\reportpart, \\chapter, \\addchap, \\mission,
@@ -32,7 +31,6 @@ from pathlib import Path
 
 from texsource import (
     EDITION_FILES,
-    PENDING_GLOSSARY,
     Finding,
     Occurrence,
     SourceError,
@@ -78,7 +76,7 @@ def check_files(root: Path, language: str) -> list[Finding]:
         for path in sorted(expected)
         if not path.is_file()
     ]
-    known = listed | expected | set((folder / "glossary").glob(PENDING_GLOSSARY))
+    known = listed | expected
     findings += [
         Finding(
             path, 0, "not listed in main.tex: add a \\reportfile or delete the file"

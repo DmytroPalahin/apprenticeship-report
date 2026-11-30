@@ -285,7 +285,8 @@ def test_references_and_citations_split_their_lists():
 
 def test_glossary_uses():
     text = r"\gls{a} \glspl{b} \Gls{c} \Glspl{d} \glslink{e}{texte} \glsentryname{f}"
-    assert values(glossary_uses(text)) == ["a", "b", "c", "d", "e"]
+    text += r" \Glslink{g}{Texte} \GLS{h} \glsdisp{i}{texte}"
+    assert values(glossary_uses(text)) == ["a", "b", "c", "d", "e", "g", "h", "i"]
 
 
 def test_graphics_are_diagrams_and_images():
@@ -397,11 +398,10 @@ def test_content_files_are_those_that_exist(tree):
     ]
 
 
-def test_glossary_files_include_the_pending_ones(tree):
-    tree.write("fr/glossary/new-y1s1.tex", "")
+def test_glossary_files_are_the_terms_and_the_acronyms(tree):
     tree.write("fr/glossary/notes.tex", "")
     names = [path.name for path in glossary_files(tree.root, "fr")]
-    assert names == ["terms.tex", "acronyms.tex", "new-y1s1.tex"]
+    assert names == ["terms.tex", "acronyms.tex"]
 
 
 def test_editions_are_the_folders_that_exist(tree):

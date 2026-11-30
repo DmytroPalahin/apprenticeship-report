@@ -31,8 +31,6 @@ LANGUAGES = ("fr", "en")
 
 # Files of an edition that main.tex reads itself, without \reportfile.
 EDITION_FILES = ("metadata.tex", "glossary/terms.tex", "glossary/acronyms.tex")
-# Glossary entries that wait to be merged while the chapters are written (authoring guide).
-PENDING_GLOSSARY = "new-*.tex"
 
 # \includegraphics may name an image without its extension.
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".pdf")
@@ -56,7 +54,20 @@ STRUCTURE_COMMANDS: dict[str, int] = {
 }
 REFERENCE_COMMANDS = ("cref", "Cref", "ref", "pageref")
 CITATION_COMMANDS = ("cite", "parencite", "textcite", "autocite", "footcite")
-GLOSSARY_COMMANDS = ("gls", "glspl", "Gls", "Glspl", "glslink")
+# every form of the glossaries package that the text may use: lower case, capitalised,
+# upper case, plural, and with a custom link text
+GLOSSARY_COMMANDS = (
+    "gls",
+    "glspl",
+    "Gls",
+    "Glspl",
+    "GLS",
+    "GLSpl",
+    "glslink",
+    "Glslink",
+    "glsdisp",
+    "Glsdisp",
+)
 # \mission{<title>}{<slug>} defines the label mis:<slug>.
 MISSION_PREFIX = "mis:"
 
@@ -345,7 +356,7 @@ def citations(text: str) -> list[Occurrence]:
 
 
 def glossary_uses(text: str) -> list[Occurrence]:
-    """Glossary keys that ``text`` uses with \\gls, \\glspl, \\Gls, \\Glspl or \\glslink."""
+    """Glossary keys that ``text`` uses with \\gls, \\glslink or one of their variants."""
     return _keys(text, GLOSSARY_COMMANDS)
 
 
@@ -558,13 +569,9 @@ def content_files(root: Path, language: str) -> list[Path]:
 
 
 def glossary_files(root: Path, language: str) -> list[Path]:
-    """Glossary files of an edition that exist: terms, acronyms, then the pending ones."""
+    """Glossary files of an edition that exist: terms, then acronyms."""
     folder = source_directory(root) / language / "glossary"
-    files = [
-        folder / "terms.tex",
-        folder / "acronyms.tex",
-        *sorted(folder.glob(PENDING_GLOSSARY)),
-    ]
+    files = [folder / "terms.tex", folder / "acronyms.tex"]
     return [path for path in files if path.is_file()]
 
 
