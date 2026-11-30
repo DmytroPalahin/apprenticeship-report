@@ -1,0 +1,61 @@
+% Upgrade procedure in three phases: inventory, compatibility tests with a choice of
+% version for each extension, then automation and documentation.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \def\subtext{\aprheadfont\scriptsize\mdseries\color{aprmuted}}% second line of a box
+  \tikzset{
+    task box/.style={box, text width=42mm, minimum height=12mm},
+    phase title/.style={group title, anchor=south west, text=aprink},
+  }
+
+  % phase 1: initial analysis
+  \node[task box] (a1) at (36, 0)
+    {\bi{Inventaire des extensions}{Inventory of the extensions}\\
+     {\subtext\bi{dépendances, versions\\ de VS Code acceptées}{dependencies, accepted\\ VS Code versions}}};
+  \node[task box] (a2) at (108, 0)
+    {\bi{Revue des nouvelles extensions}{Review of new extensions}\\
+     {\subtext\bi{besoins des utilisateurs}{needs of the users}}};
+  \node[note text] at (72, 0) {\bi{en parallèle}{in parallel}};
+
+  % phase 2: tests and selection
+  \node[task box, text width=36mm] (b1) at (30, -33)
+    {\bi{Test de l'extension\\ sur la version cible}{Test of the extension\\ on the target version}};
+  \node[decision] (b2) at (79, -33) {\bi{compatible\\ et stable ?}{compatible\\ and stable?}};
+  \node[box good, text width=28mm, minimum height=12mm] (b3) at (124, -33)
+    {\bi{Version retenue}{Version selected}};
+  \draw[flow] (b1) -- (b2);
+  \draw[flow] (b2) -- node[edge label, above] {\bi{oui}{yes}} (b3);
+  \draw[flow] (b2.north) -- ++(0, 4.5) -| node[edge label, pos=0.25]
+    {\bi{non : essai d'une autre version}{no: try another version}} (b1.north);
+
+  % phase 3: automation and documentation
+  \node[task box, text width=36mm] (c1) at (30, -63)
+    {\bi{Scripts d'installation\\ et de mise à jour}{Installation\\ and update scripts}};
+  \node[task box, text width=30mm] (c2) at (79, -63)
+    {\bi{Documentation\\ de la procédure}{Documentation\\ of the procedure}};
+  \node[box muted, text width=28mm, minimum height=12mm] (c3) at (124, -63)
+    {\bi{Déploiement\\ en production}{Production\\ rollout}};
+  \draw[flow] (c1) -- (c2);
+  \draw[flow dashed] (c2) -- (c3);
+
+  % phases as groups
+  \coordinate (left) at (5, 0);
+  \coordinate (right) at (140, 0);
+  \coordinate (looptop) at ([yshift=6mm]b2.north);
+  \begin{scope}[on background layer]
+    \node[group, fit=(left) (right) (a1) (a2), inner ysep=5pt] (g1) {};
+    \node[group, fit=(left |- b1) (right |- b1) (b1) (b3) (looptop), inner ysep=5pt] (g2) {};
+    \node[group, fit=(left |- c1) (right |- c1) (c1) (c3), inner ysep=5pt] (g3) {};
+  \end{scope}
+  % one phase after the other: frame to frame, outside the groups
+  \draw[flow strong] (g1.east) -- ++(4.5, 0) |- (g2.east);
+  \draw[flow strong] (g2.east) ++(0, -3) -- ++(4.5, 0) |- (g3.east);
+
+  \foreach \i/\g/\fr/\en in {
+    1/g1/ANALYSE INITIALE/INITIAL ANALYSIS,
+    2/g2/TESTS ET SÉLECTION/TESTS AND SELECTION,
+    3/g3/AUTOMATISATION ET DOCUMENTATION/AUTOMATION AND DOCUMENTATION%
+  } {
+    \node[step number, anchor=south west] (n\i) at ([yshift=1mm]\g.north west) {\i};
+    \node[phase title, anchor=west] at ([xshift=1mm]n\i.east) {\bi{\fr}{\en}};
+  }
+\end{tikzpicture}

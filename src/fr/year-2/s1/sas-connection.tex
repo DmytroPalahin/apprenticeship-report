@@ -1,0 +1,144 @@
+\mission{Connexion SAS dans VS Code}{y2s1-sas-connection}
+
+\missioncard{
+  period       = {Été 2024 (deux à trois semaines) ; documentation et démonstration en octobre 2024},
+  context      = {Le code SAS s'écrivait et s'exécutait hors de l'éditeur de la plateforme, ce qui obligeait les analystes à passer d'un outil à l'autre.},
+  objective    = {Parcourir les bibliothèques et les tables SAS et exécuter du code SAS directement dans VS Code.},
+  role         = {Étude de l'extension officielle, intégration d'une connexion par SASPy, profils de connexion, tests, documentation et démonstration.},
+  team         = {Mon maître d'apprentissage et mon responsable pour les points d'avancement ; des data engineers pour la démonstration.},
+  stack        = {TypeScript, VS Code API, SAS Extension for VS Code, SASPy, JSON, Git},
+  deliverables = {Version interne de l'extension SAS dotée d'un profil SASPy, documentation de configuration et de contribution, démonstration.},
+  skills       = {C4.3 Intégration de logiciels ; C0.3 Savoir communiquer et travailler en équipe},
+  status       = {Démontrée et bien accueillie ; ajout à la plateforme en attente de décision à la fin du semestre.},
+}
+
+\subsection{Contexte et objectifs}
+
+\Gls{sas} est l'outil historique des études de l'entreprise (\cref{sec:data-lab-platform}). Les analystes de données y parcourent des bibliothèques, ouvrent des tables, écrivent et exécutent des programmes, le plus souvent depuis \gls{sas_eguide}. Le reste du travail se fait dans le \glslink{vscode}{VS Code} de la plateforme, où vivent le code Python et les dépôts \gls{git}. Un même projet obligeait donc à passer d'un outil à l'autre.
+
+La mission visait à supprimer cet aller-retour. Il s'agissait de donner accès aux bibliothèques et aux tables SAS et d'exécuter du code SAS directement dans VS Code, pour que toutes les opérations d'un projet se fassent dans un seul éditeur.
+
+Le point de départ existait. SAS Institute publie une extension officielle pour VS Code, libre et développée publiquement~\cite{vscode_sas_extension}. Elle apporte la coloration et la complétion du langage, l'exécution des programmes, l'affichage du journal et des résultats, et un explorateur de bibliothèques. Restait à la faire dialoguer avec nos serveurs SAS depuis la plateforme, ce que ses modes de connexion ne permettaient pas tels quels.
+
+\subsection{Choix de conception : passer par SASPy}
+
+\subsubsection{Les limites des connexions prévues}
+
+L'extension officielle joint SAS au moyen de \glslink{profil_connexion}{profils de connexion}, de quatre types~\cite{vscode_sas_extension_docs}. Le~\cref{tab:y2s1-sas-connection-types} les compare, avec un cinquième type proposé par la communauté.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Types de connexion de l'extension SAS pour VS Code et ce que chacun exige. Le dernier est celui que la mission a intégré.}\label{tab:y2s1-sas-connection-types}
+  \begin{tabularx}{\linewidth}{@{}P{43mm}P{22mm}L@{}}
+    \toprule
+    \hd{Type de connexion} & \hd{Origine} & \hd{Ce qu'il exige} \\
+    \midrule
+    \gls{sas_viya} & Officielle & Une plateforme SAS Viya \\
+    SAS 9.4, local & Officielle & SAS et son client \gls{itc} sur le poste Windows où tourne VS Code \\
+    SAS 9.4, distant par \gls{iom} & Officielle & Le client ITC sur le poste Windows où tourne VS Code \\
+    SAS 9.4, distant par \gls{ssh} & Officielle & Un serveur SAS sous Unix ou Linux, joignable en SSH \\
+    \midrule
+    \textbf{SAS 9.4 par SASPy} & Proposition publique & Un interpréteur Python dans lequel SASPy est installé \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Deux traits de notre environnement se heurtent à ce tableau. D'abord, l'éditeur ne s'exécute pas sur un poste Windows : code-server tourne sur les serveurs de la plateforme, sous Linux, où le client ITC n'existe pas. Ensuite, il fallait joindre deux serveurs SAS, l'un sous Linux et l'autre sous Windows, alors que la connexion par SSH ne vise que le premier cas.
+
+\subsubsection{Un relais en Python}
+
+\Gls{saspy} est la bibliothèque que SAS Institute publie pour piloter SAS depuis Python~\cite{saspy}. Elle ouvre une session sur un serveur, y soumet du code, puis en rapporte le journal et les résultats. Elle sait joindre un serveur de plusieurs manières, sous Linux comme sous Windows, et décrit chaque serveur dans une configuration qui porte un nom.
+
+Une contribution publique à l'extension officielle proposait justement d'y ajouter un profil \enquote{SAS 9.4 (SASPy)}, destiné aux utilisateurs qui disposent de Python et de SASPy mais pas du client ITC~\cite{vscode_sas_extension_pr942}. C'est de cette proposition, étudiée en même temps que l'extension elle-même, que je suis parti.
+
+Le principe est celui de la~\cref{fig:y2s1-sas-architecture}. L'extension ne s'adresse plus directement au serveur SAS. Elle lance l'interpréteur Python indiqué par le profil ; SASPy ouvre la session sur le serveur désigné ; le code, le journal et les résultats transitent par ce relais. Pour l'utilisateur, rien ne change : l'éditeur, l'explorateur de bibliothèques et l'onglet de résultats restent ceux de l'extension officielle.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-sas-architecture}
+  \caption{Connexion de VS Code à SAS par SASPy : l'extension lit le profil actif, lance Python, et SASPy ouvre la session sur le serveur SAS choisi.}\label{fig:y2s1-sas-architecture}
+\end{figure}
+
+\subsubsection{Des profils décrits en JSON}
+
+Un profil de ce type tient en trois lignes de \gls{json} dans le fichier de réglages de l'utilisateur (\cref{lst:y2s1-connection-settings}) : le type de connexion, le nom de la configuration SASPy à utiliser et le chemin de l'interpréteur Python dans lequel SASPy est installé. Deux profils étaient proposés, un par serveur SAS. Tant qu'aucun profil actif n'est fixé, l'extension demande lequel utiliser à la première connexion.
+
+\begin{codeblock}{json}{Profils de connexion SASPy dans les réglages de VS Code (noms et chemins fictifs).}{lst:y2s1-connection-settings}
+{
+  "SAS.connectionProfiles": {
+    "activeProfile": "",
+    "profiles": {
+      "sas-linux": {
+        "connectionType": "saspy",
+        "cfgname": "sas-linux",
+        "pythonpath": "/chemin/vers/un/python/avec/saspy"
+      },
+      "sas-windows": {
+        "connectionType": "saspy",
+        "cfgname": "sas-windows",
+        "pythonpath": "/chemin/vers/un/python/avec/saspy"
+      }
+    }
+  }
+}
+\end{codeblock}
+
+Les paramètres de connexion comprenaient aussi les informations d'identification des utilisateurs de la plateforme, elles aussi décrites dans des fichiers JSON. Ce point a demandé une attention particulière, car ces informations devaient rester protégées. La question plus générale du stockage des identifiants est devenue un sujet à part entière au semestre suivant (\cref{mis:y2s2-credentials-interface}).
+
+\subsection{Mise en œuvre}
+
+Le travail s'est fait en quatre étapes, réparties sur deux périodes en entreprise.
+
+\begin{enumerate}
+  \item \textbf{Comprendre l'existant} (été 2024). J'ai étudié l'extension officielle, ses fonctions et la proposition de profil SASPy, puis repéré ce qu'il fallait adapter à notre environnement de travail.
+  \item \textbf{Intégrer la connexion} (été 2024). Le développement s'est fait en \gls{typescript}, avec l'\gls{api} de VS Code~\cite{vscode_api} : mise en place de la couche SASPy entre l'éditeur et le serveur SAS, et gestion des paramètres de connexion en JSON.
+  \item \textbf{Tester}. J'ai mis en place des tests pour valider la connexion et le bon fonctionnement, dans VS Code, des fonctions liées à SAS.
+  \item \textbf{Documenter et montrer} (octobre 2024). J'ai rédigé la documentation de configuration et de contribution de l'extension, fait des points d'avancement avec mon maître d'apprentissage et mon responsable, puis présenté le résultat en démonstration à la fin de la période.
+\end{enumerate}
+
+\subsection{Résultats}
+
+La version interne de l'extension, étiquetée \code{1.11.0-saspy}, donne à l'analyste les gestes du~\cref{tab:y2s1-sas-usage} sans quitter l'éditeur. Le dernier dépasse la connexion elle-même : une fois dans VS Code, le code SAS profite de Git comme le reste du projet, ce qui centralise les projets et facilite la gestion des versions.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Ce que l'analyste fait dans VS Code avec la connexion SAS.}\label{tab:y2s1-sas-usage}
+  \begin{tabularx}{\linewidth}{@{}P{38mm}L@{}}
+    \toprule
+    \hd{Geste} & \hd{Dans VS Code} \\
+    \midrule
+    Se connecter & Panneau SAS de la barre d'activité, bouton de connexion \\
+    Choisir le serveur & Liste des profils à la première connexion ; le profil actif s'affiche dans la barre d'état, d'où l'on peut en changer \\
+    Parcourir les données & Bibliothèques SAS dans le panneau latéral, ouverture des tables \\
+    Exécuter un programme & Bouton d'exécution dans l'éditeur d'un fichier \file{.sas}, comme dans SAS Enterprise Guide ; résultats dans un onglet voisin \\
+    Versionner son travail & Git, intégré à l'éditeur : les programmes SAS rejoignent les autres fichiers du projet \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Une limite était connue et documentée. Après un rechargement de la page, il fallait cliquer deux fois sur le bouton de connexion : le premier clic rétablissait la connexion, le second ouvrait les bibliothèques ou lançait l'exécution.
+
+J'ai présenté le module en démonstration à la fin de la période d'octobre. Les data engineers qui y ont assisté l'ont accueilli favorablement, et la démonstration a montré que cette connexion pouvait nettement faciliter le travail des data analysts. À la fin du semestre, aucune décision officielle n'avait pourtant été prise sur son ajout à la plateforme : des points techniques et d'organisation restaient à clarifier avant qu'elle puisse être approuvée.
+
+\begin{confidentiality}
+  Les captures d'écran qui illustrent la documentation de cette extension ne sont pas reproduites ici : on y lit des noms de serveurs, des chemins internes et des noms de bibliothèques et de tables SAS. Le schéma, le listing et le tableau de cette section en reprennent le contenu sous une forme anonymisée.
+\end{confidentiality}
+
+\subsection{Difficultés et enseignements}
+
+Le plus difficile a été l'intégration de SASPy elle-même, c'est-à-dire le dépassement des limites de l'extension officielle. Créer et tester l'extension a pris beaucoup de temps : les erreurs d'accès et de compilation étaient difficiles à interpréter, et certaines commandes ou actions n'étaient pas disponibles sur la plateforme interne. Dans ces moments, les échanges avec mes collègues ont été décisifs.
+
+Le second point délicat a été la gestion des informations d'identification dans des fichiers JSON, qui demandait une attention particulière pour garantir la sécurité des données.
+
+Cette mission m'a appris à travailler dans le code des autres. En première année, j'avais créé une extension à partir d'un squelette généré (\cref{mis:y1s2-vscode-extension}) ; ici, il fallait lire une extension complète, comprendre où brancher une nouvelle connexion et s'appuyer sur une contribution existante plutôt que tout réécrire. Les cours de JavaScript suivis en première année m'ont donné les bases nécessaires, TypeScript en étant très proche.
+
+Elle m'a aussi montré qu'une fonction qui marche n'est pas encore une fonction adoptée. La démonstration a convaincu, mais l'intégration à un outil commun dépend de questions techniques et d'organisation qui ne se règlent pas dans le code. SAS, lui, est resté au cœur de mon alternance : en troisième année, j'ai inventorié le parc de programmes SAS, puis travaillé à leur migration vers Python (\cref{mis:y3s2-sas-inventory,mis:y3s2-sas-migration}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{Pour les analystes} : les bibliothèques, les tables et l'exécution du code SAS dans le même éditeur que le reste du projet, avec Git, au lieu d'allers-retours entre deux outils.
+    \item \textbf{Le choix technique} : un relais Python avec SASPy, bâti sur l'extension officielle de SAS et sur une proposition publique de sa communauté, là où les connexions prévues ne convenaient pas à notre environnement.
+    \item \textbf{Ce que j'ai appris} : étendre une extension existante en TypeScript, intégrer un outil externe à l'éditeur, documenter et défendre une solution en démonstration.
+    \item \textbf{Ce qui restait ouvert} : la décision d'ajouter cette connexion à la plateforme n'était pas prise à la fin du semestre.
+  \end{itemize}
+\end{takeaways}

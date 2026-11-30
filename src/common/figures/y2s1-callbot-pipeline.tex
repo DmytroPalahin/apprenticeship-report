@@ -1,0 +1,41 @@
+% The four steps of the callbot analysis, from the two source tables to the recommendations.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    stage box/.style={box, text width=28mm, minimum height=13mm},
+    detail text/.style={note text, text width=31mm, anchor=north},
+  }
+
+  % sources
+  \node[store, text width=15mm] (t1) at (-8.5, 25) {\bi{Table 1}{Table 1}};
+  \node[store, text width=15mm] (t2) at (12.5, 25) {\bi{Table 2}{Table 2}};
+
+  % steps
+  \node[stage box] (s1) at (2, 0) {\bi{Exploration et préparation}{Exploration and preparation}};
+  \node[stage box] (s2) at (40, 0) {\bi{Fusion des deux tables}{Merge of the two tables}};
+  \node[stage box] (s3) at (78, 0) {\bi{Analyse des performances}{Performance analysis}};
+  \node[box strong, text width=28mm, minimum height=13mm] (s4) at (116, 0) {\bi{Recommandations}{Recommendations}};
+
+  \draw[flow] (t1.south) -- (t1.south |- s1.north);
+  \draw[flow] (t2.south) -- (t2.south |- s1.north);
+  \draw[flow] (s1) -- (s2);
+  \draw[flow] (s2) -- (s3);
+  \draw[flow strong] (s3) -- (s4);
+
+  \foreach \i/\s in {1/s1, 2/s2, 3/s3, 4/s4} {
+    \node[step number] at ([xshift=1mm, yshift=-1mm]\s.north west) {\i};
+  }
+
+  % what each step does
+  \node[detail text] at ([yshift=-2mm]s1.south)
+    {\bi{structure, attributs clés,\\ nettoyage, formats,\\ valeurs manquantes}
+        {structure, key attributes,\\ cleaning, formats,\\ missing values}};
+  \node[detail text] at ([yshift=-2mm]s2.south)
+    {\bi{jointures internes\\ et externes, filtres\\ sur les cas critiques}
+        {inner and outer joins,\\ filters on the\\ critical cases}};
+  \node[detail text] at ([yshift=-2mm]s3.south)
+    {\bi{segments de clients,\\ cas d'échec,\\ causes possibles}
+        {customer segments,\\ failure cases,\\ possible causes}};
+  \node[detail text] at ([yshift=-2mm]s4.south)
+    {\bi{détection des clients,\\ réponse à leurs besoins}
+        {customer detection,\\ answer to their needs}};
+\end{tikzpicture}
