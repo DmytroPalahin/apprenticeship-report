@@ -1,0 +1,54 @@
+\chapter{Bilan de la première année}\label{chap:y1-review}
+
+\chapterlead{Une année pour passer du statut de nouvel arrivant à celui de contributeur : apprendre les outils de l'équipe, puis construire, pour d'autres que moi, deux premiers outils.}
+
+\section{Ce que l'année a produit}\label{sec:y1-review-results}
+
+La première année s'est déroulée sur cinq périodes en entreprise, d'octobre 2023 à l'été 2024, la dernière ouvrant déjà les sujets de l'année suivante. Elle compte six missions, que l'on peut ranger en deux temps.
+
+\textbf{Le premier semestre a été un semestre d'apprentissage} (chapitre~\ref{chap:y1s1}). J'ai étudié sur des projets de test les deux outils qui structurent les projets de science des données de l'équipe, Kedro et MLflow, et suivi une formation de deux jours au langage macro de SAS. J'ai ensuite appliqué ces acquis à une première analyse réelle : vérifier qu'une table de plus de trois millions de lignes avait été fidèlement copiée de SAS vers le DataLake. Les écarts mis en évidence, limités mais réels, ont été transmis à l'équipe chargée du DataLake.
+
+\textbf{Le second semestre a été un semestre de construction} (chapitre~\ref{chap:y1s2}). L'extension VS Code \enquote{Python Analytics Project} a remplacé une suite de commandes par un clic droit et a été installée pour tous les utilisateurs de la plateforme. Le tableau de bord Apache Superset a donné une première vue chiffrée du fonctionnement du callbot, à partir de données qu'il a fallu d'abord extraire et aplatir en SQL.
+
+\begin{keyfigures}[4]
+  \keyfigure{6}{missions}
+  \keyfigure{3,2 M}{de lignes comparées entre SAS et le DataLake}
+  \keyfigure{0,18 \%}{de lignes divergentes côté DataLake}
+  \keyfigure{10+}{indicateurs dans le tableau de bord du callbot}
+\end{keyfigures}
+
+En marge de ces missions, une période a aussi été consacrée à une exploration de journaux applicatifs, pour y repérer des identifiants anormaux par regroupement et arbre de décision. Restée exploratoire, elle n'a pas donné lieu à une mission à part entière, mais elle a été mon premier contact avec ces méthodes, que j'ai retrouvées deux ans plus tard dans l'évaluation du callbot.
+
+\section{Ce que j'ai appris}\label{sec:y1-review-lessons}
+
+\subsection{Sur le plan technique}
+
+L'année m'a donné les bases sur lesquelles tout le reste s'appuie :
+
+\begin{itemize}
+  \item \textbf{l'écosystème de l'équipe} : la structure d'un projet Kedro, le suivi d'expériences et le registre de modèles de MLflow, et ce que l'on gagne à séparer le code, la configuration et les données ;
+  \item \textbf{le traitement de données en volume} avec Python et pandas, et ses limites lorsque tout doit tenir en mémoire ;
+  \item \textbf{SAS}, assez pour lire un programme, écrire une macro et exporter une table ;
+  \item \textbf{SQL sur des données semi-structurées}, avec les champs JSONB de PostgreSQL ;
+  \item \textbf{le développement d'une extension VS Code} en TypeScript : manifeste, API de l'éditeur, empaquetage et distribution.
+\end{itemize}
+
+\subsection{Sur la façon de travailler}
+
+Trois leçons de méthode datent de cette année et ne m'ont plus quitté.
+
+\textbf{Se mettre d'accord sur ce que l'on mesure avant de mesurer.} Comparer deux tables suppose d'abord de décider quelles colonnes se correspondent et ce qu'est une ligne identique ; l'essentiel du travail est là, pas dans le calcul.
+
+\textbf{La préparation des données pèse autant que leur exploitation.} Pour le tableau de bord, mettre les données en forme a pris autant de temps que construire les graphiques. Je l'ai ensuite prévu dans chaque mission d'analyse.
+
+\textbf{Demander tôt.} Les erreurs d'accès et de compilation rencontrées en développant l'extension ne venaient pas de mon code mais de l'environnement interne ; un échange avec un collègue les résolvait en quelques minutes là où je perdais des heures.
+
+\section{Les limites de l'année}\label{sec:y1-review-limits}
+
+Ce bilan a aussi son revers. Les deux premières missions sont des études et non des livraisons, et je les présente comme telles. L'origine des lignes divergentes entre SAS et le DataLake n'a pas été établie pendant la mission : elle relevait de l'équipe du DataLake. Enfin, le tableau de bord du callbot montrait qu'il existait des échecs sans dire pourquoi ils se produisaient ; cette question a demandé une analyse en Python, engagée l'année suivante.
+
+Sur le référentiel de compétences de l'école (annexe~\ref{chap:skills}), l'année a surtout fait progresser le traitement de l'information (C3.2) et l'intégration de logiciels (C4.3), avec une première approche des tests et du déploiement (C4.2).
+
+\section{Vers la deuxième année}\label{sec:y1-review-next}
+
+À la fin de l'été 2024, les sujets ont changé de nature. Il ne s'agissait plus d'écrire une extension pour la plateforme mais de prendre en charge la plateforme elle-même : sa montée de version et la connexion à SAS depuis l'éditeur (\cref{mis:y2s1-platform-upgrade,mis:y2s1-sas-connection}). Le callbot, lui, attendait une analyse plus poussée que ce qu'un tableau de bord permet (\cref{mis:y2s1-callbot-performance}). La deuxième année commence là.
