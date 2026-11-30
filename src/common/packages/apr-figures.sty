@@ -97,7 +97,9 @@
     draw=aprline, line width=0.6pt, dashed, rounded corners=4pt, inner sep=8pt,
   },
   group title/.style={font=\aprheadfont\scriptsize\bfseries, text=aprmuted},
-  note text/.style={font=\aprheadfont\scriptsize, text=aprmuted, align=center},
+  note text/.style={
+    font={\aprheadfont\scriptsize\hyphenpenalty=10000\relax}, text=aprmuted, align=center,
+  },
   % --- edges ---------------------------------------------------------------
   flow/.style={->, draw=aprink!75, line width=0.7pt},
   flow strong/.style={->, draw=aprtheme, line width=1pt},
