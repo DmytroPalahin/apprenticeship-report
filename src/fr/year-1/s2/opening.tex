@@ -1,0 +1,30 @@
+\chapter{Second semestre : premiers outils livrés}\label{chap:y1s2}
+
+\chapterlead{De février à mai 2024, j'ai construit mes deux premiers outils destinés à d'autres : une extension VS~Code qui crée en un clic un projet d'analyse Python standard, puis un tableau de bord Apache Superset qui suit les performances du callbot Zaion.}
+
+Le premier semestre m'avait fait découvrir l'environnement du Data Lab, ses outils et ses sources de données (\cref{mis:y1s1-kedro,mis:y1s1-mlflow,mis:y1s1-sas-training,mis:y1s1-table-comparison}). Le second m'a confié deux sujets de nature différente (\cref{tab:y1s2-missions}), dont le résultat devait servir à d'autres utilisateurs que moi.
+
+La première mission était un sujet d'\textbf{outillage} : rendre accessible par un simple clic droit, depuis l'éditeur, la création des projets d'analyse Python que les data analysts et les actuaires lançaient jusque-là dans un terminal. Elle m'a fait entrer dans le développement d'extensions VS~Code, en TypeScript.
+
+La seconde était un sujet d'\textbf{analyse} : comprendre les données du callbot Zaion, qui identifiait les clients au téléphone avant leur prise en charge par un conseiller, et en tirer un tableau de bord de suivi. Elle m'a fait écrire du SQL sur des données JSONB dans PostgreSQL, puis construire des graphiques et des filtres dans Apache Superset.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions du second semestre de la première année.}\label{tab:y1s2-missions}
+  \begin{tabularx}{\linewidth}{@{}P{66mm}P{30mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Période} & \hd{Outils principaux} \\
+    \midrule
+    Création d'une extension VS~Code (\cref{mis:y1s2-vscode-extension})
+      & Février -- avril 2024
+      & TypeScript, API de VS~Code, Yeoman \\
+    Analyse des données du callbot Zaion et tableau de bord Apache Superset (\cref{mis:y1s2-callbot-dashboard})
+      & Avril -- mai 2024
+      & Apache Superset, PostgreSQL, JSONB, SQL \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le semestre a compté trois périodes en entreprise : du 12~février au 8~mars 2024, du 8~avril au 7~mai 2024, puis du 21~juin au 30~août 2024. Les deux missions de ce chapitre appartiennent aux deux premières, soit deux mois de présence. La période d'été a été consacrée à la mise à jour de VS~Code sur la plateforme et à la connexion SAS dans l'éditeur : ces travaux sont présentés avec ceux de la deuxième année (\cref{mis:y2s1-platform-upgrade,mis:y2s1-sas-connection}).
+
+En marge de ces deux missions, j'ai aussi mené pendant la première période une exploration de journaux (\emph{logs}), qui n'a pas donné lieu à une mission à part entière : le bilan du semestre l'évoque avec les compétences qu'elle a exercées (\cref{sec:y1s2-review}).

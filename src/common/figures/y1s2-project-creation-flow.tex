@@ -1,0 +1,54 @@
+% Creating a Python analytics project: the four guided steps of the extension, the
+% terminal-only way it replaces, and what the generated project contains.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+  stage/.style={box, text width=27mm, minimum height=19mm},
+  part/.style={box, text width=27mm, minimum height=13mm},
+]
+  % --- with the extension -------------------------------------------------------
+  \node[stage] (s1) at (15.6, 0)
+    {\textbf{\bi{Clic droit}{Right-click}}\\
+     {\scriptsize\color{aprmuted}\bi{dans l'explorateur :}{in the Explorer:}\\ Create Python Analytics Project}};
+  \node[stage] (s2) at (52.8, 0)
+    {\textbf{\bi{Nom du projet}{Project name}}\\
+     {\scriptsize\color{aprmuted}\bi{par défaut\\ ou personnalisé}{default or custom}}};
+  \node[stage] (s3) at (90, 0)
+    {\textbf{\bi{Dossier parent}{Parent folder}}\\
+     {\scriptsize\color{aprmuted}\bi{boîte de dialogue\\ standard}{standard\\ folder dialog}}};
+  \node[stage] (s4) at (127.2, 0)
+    {\textbf{\bi{Terminal intégré}{Integrated terminal}}\\
+     {\scriptsize\color{aprmuted}\bi{commandes lancées\\ automatiquement}
+                                    {commands run\\ automatically}}};
+  \foreach \n in {1, 2, 3, 4} {
+    \node[step number] at (s\n.north west) {\n};
+  }
+  \draw[flow] (s1) -- (s2);
+  \draw[flow] (s2) -- (s3);
+  \draw[flow] (s3) -- (s4);
+
+  % --- the generated project ----------------------------------------------------
+  \node[part] (p1) at (56.8, -41)
+    {\textbf{Notebooks}\\ {\scriptsize\color{aprmuted}Jupyter}};
+  \node[part] (p2) at (92, -41)
+    {\textbf{\bi{Accès aux données}{Data access}}\\ {\scriptsize\color{aprmuted}SAS, S3, SQL}};
+  \node[part] (p3) at (127.2, -41)
+    {\textbf{\bi{Environnement}{Environment}}\\ {\scriptsize\color{aprmuted}Conda}};
+  \begin{scope}[on background layer]
+    \node[group, fit=(p1) (p2) (p3)] (project) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (project.north west)
+    {\bi{PROJET D'ANALYSE PYTHON}{PYTHON ANALYTICS PROJECT}};
+  \node[note text, anchor=north east] at ([yshift=-1mm]project.south east)
+    {\bi{ouvert ensuite dans une nouvelle fenêtre}{then opened in a new window}};
+
+  \draw[flow strong] (s4.south) -- (s4.south |- project.north)
+    node[edge label, midway] {\bi{crée}{creates}};
+
+  % --- before ---------------------------------------------------------------------
+  \node[box muted, text width=27mm, minimum height=13mm] (before) at (15.6, -41)
+    {\textbf{Terminal}\\ {\scriptsize\color{aprmuted}\bi{commandes saisies\\ à la main}{commands typed\\ by hand}}};
+  \draw[flow dashed] (before.east) -- (project.west |- before.east);
+
+  % --- row titles -----------------------------------------------------------------
+  \node[group title, anchor=south west] at (0, 13) {\bi{AVEC L'EXTENSION}{WITH THE EXTENSION}};
+  \node[group title, anchor=south west] at (0, -31.5) {\bi{AVANT}{BEFORE}};
+\end{tikzpicture}

@@ -1,0 +1,55 @@
+\section{Bilan du semestre}\label{sec:y1s2-review}
+
+En deux périodes en entreprise, soit deux mois, ce semestre m'a fait découvrir deux domaines que je ne connaissais pas : le développement d'extensions VS~Code et la construction de tableaux de bord avec Apache Superset. Il en est sorti deux outils, l'un pour créer des projets, l'autre pour observer un service.
+
+\subsection{Ce qui a été livré}
+
+La première mission a abouti à l'extension \enquote{Python Analytics Project}, déployée sur la plateforme interne avec sa notice : un clic droit dans l'explorateur de VS~Code y remplaçait les commandes de terminal qui créaient jusque-là un projet d'analyse Python standard (\cref{mis:y1s2-vscode-extension}). Je l'ai complétée par une documentation interne sur le développement d'extensions.
+
+La seconde a produit un tableau de bord dynamique de plus de dix indicateurs sur le callbot Zaion, alimenté par des requêtes SQL sur des données JSONB (\cref{mis:y1s2-callbot-dashboard}).
+
+\subsection{Compétences mobilisées}
+
+Le~\cref{tab:y1s2-skills} rapproche les activités du semestre des compétences du référentiel de la spécialité Informatique de Sup Galilée, telles que je les avais déclarées dans les fiches de liaison des deux périodes.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Activités du semestre et compétences du référentiel de Sup Galilée.}\label{tab:y1s2-skills}
+  \begin{tabularx}{\linewidth}{@{}LP{47mm}P{27mm}@{}}
+    \toprule
+    \hd{Activité} & \hd{Compétence} & \hd{Durée} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\hd{Période du 12 février au 8 mars 2024}} \\
+    Extension VS~Code : commande de création d'un projet d'analyse Python
+      & C4.3 Intégration de logiciels & 1 à 1,5 semaine \\
+    Structure et enregistrement de journaux, découverte d'Elasticsearch
+      & C3.2 Traitement de l'information & 1 semaine \\
+    Recherche d'identifiants anormaux dans les journaux (\emph{clustering}, arbre de décision)
+      & C7.3 Traitement des données textuelles & 1,5 à 2 semaines \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Période du 8 avril au 7 mai 2024}} \\
+    Exploration de l'API de VS~Code : menus et interface de l'extension
+      & C4.3 Intégration de logiciels & 3 à 4 jours \\
+    Apache Superset et PostgreSQL : jeux de données du callbot
+      & C4.3 Intégration de logiciels & 1,5 à 2 semaines \\
+    Graphiques, filtres et tableau de bord du callbot
+      & C3.2 Traitement de l'information & 1,5 à 2 semaines \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ce tableau fait apparaître une activité qui n'appartient à aucune des deux missions. Pendant la première période, j'ai étudié comment des journaux (\emph{logs}) étaient enregistrés et structurés, à l'aide d'\gls{elasticsearch}, puis j'y ai recherché des identifiants anormaux par \emph{clustering} et par arbre de décision, dans un notebook Jupyter avec pandas, NumPy et scikit-learn. Le rapport de ce semestre n'en détaillait pas les résultats : je la mentionne ici pour les compétences qu'elle a exercées.
+
+Les deux missions, elles, s'accordaient bien avec le programme de la première année. Le cours de programmation web m'avait donné les bases de JavaScript, dont TypeScript est très proche. Le cours de bases de données m'avait appris SQL, et les cours de statistique, de probabilités et d'analyse de données m'avaient préparé à lire des indicateurs. L'entreprise m'a fait appliquer ces acquis à un vrai éditeur de code et à de vraies données.
+
+\subsection{Difficultés et enseignements}
+
+Tout n'a pas fonctionné du premier coup. La création et les tests de l'extension ont pris beaucoup de temps, à cause d'erreurs d'accès et de compilation difficiles à comprendre, et parce que certaines commandes n'étaient pas disponibles sur la plateforme interne. J'en ai tiré deux habitudes : demander de l'aide à mes collègues dès qu'un blocage tient à l'environnement et non au code, et documenter ce que j'ai appris pour ceux qui viendront après.
+
+Le tableau de bord m'a appris autre chose : avant de visualiser des données, il faut les préparer et les comprendre. La moitié du travail s'est jouée dans les requêtes SQL et dans les échanges avec les équipes, avant le premier graphique.
+
+\subsection{Vers la deuxième année}
+
+À la fin du semestre, deux suites se dessinaient. La première concernait le callbot : le tableau de bord permettait de détecter les problèmes et de formuler des hypothèses, mais pas d'en identifier les causes exactes. Mon maître d'apprentissage et moi souhaitions donc mener une analyse plus approfondie, probablement en Python. Elle a eu lieu en deuxième année (\cref{mis:y2s1-callbot-performance}) et s'est poursuivie en troisième (\cref{mis:y3s1-callbot-evaluation}).
+
+La seconde concernait l'éditeur lui-même. Dès la période d'été, du 21~juin au 30~août 2024, j'ai travaillé à la mise à jour de VS~Code et de ses extensions sur la plateforme, puis à la connexion SAS dans l'éditeur (\cref{mis:y2s1-platform-upgrade,mis:y2s1-sas-connection}). Ce semestre avait aussi confirmé mon envie de poursuivre dans l'ingénierie des données.

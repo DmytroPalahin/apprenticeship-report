@@ -1,0 +1,56 @@
+% Structure of the callbot dashboard: filters at the top, then three families of
+% indicators. A stand-in for the screenshot, which is confidential: no real value.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+  tile/.style={box, minimum height=13mm},
+  chip/.style={box muted, rounded corners=3.5mm, minimum height=7mm, inner ysep=2pt,
+               font=\aprheadfont\scriptsize},
+]
+  % --- filters ------------------------------------------------------------------
+  \node[group title, anchor=west] (flt) at (4, -7) {\bi{FILTRES}{FILTERS}};
+  \node[chip, anchor=west] (f1) at (20, -7) {\bi{Période}{Period}};
+  \node[chip, anchor=west] (f2) at ([xshift=3mm]f1.east)
+    {\bi{Granularité : jour, heure, minute}{Granularity: day, hour, minute}};
+  \node[chip, anchor=west] (f3) at ([xshift=3mm]f2.east)
+    {\bi{Attributs de l'appel}{Call attributes}};
+
+  % --- identification -----------------------------------------------------------
+  \node[group title, anchor=west] at (4, -17)
+    {\bi{IDENTIFICATION DU CLIENT}{CUSTOMER IDENTIFICATION}};
+  \node[tile, minimum width=67.5mm, text width=62mm] (a1) at (37.75, -27)
+    {\textbf{\bi{Décision du callbot}{Callbot decision}}\\
+     {\scriptsize\color{aprmuted}\bi{client identifié ou non}{customer identified or not}}};
+  \node[tile, minimum width=67.5mm, text width=62mm] (a2) at (108.25, -27)
+    {\textbf{\bi{Taux d'identification}{Identification rate}}\\
+     {\scriptsize\color{aprmuted}\bi{part des clients correctement identifiés}
+                                    {share of customers correctly identified}}};
+
+  % --- recognition of the two answers -------------------------------------------
+  \node[group title, anchor=west] at (4, -38.5)
+    {\bi{RECONNAISSANCE DES RÉPONSES : LES QUATRE INDICATEURS PRINCIPAUX}
+        {RECOGNITION OF THE ANSWERS: THE FOUR MAIN INDICATORS}};
+  \foreach \x/\name/\fr/\en/\subfr/\suben in {
+    20.125/b1/Date de naissance/Date of birth/reconnue ou non/recognised or not,
+    55.375/b2/Date de naissance/Date of birth/probabilité associée/associated probability,
+    90.625/b3/Code postal/Postal code/reconnu ou non/recognised or not,
+    125.875/b4/Code postal/Postal code/probabilité associée/associated probability} {
+    \node[tile, minimum width=32.25mm, text width=28mm] (\name) at (\x, -48.5)
+      {\textbf{\bi{\fr}{\en}}\\ {\scriptsize\color{aprmuted}\bi{\subfr}{\suben}}};
+  }
+
+  % --- context of the call ------------------------------------------------------
+  \node[group title, anchor=west] at (4, -60)
+    {\bi{CONTEXTE DE L'APPEL}{CONTEXT OF THE CALL}};
+  \node[tile, minimum width=44mm, text width=39mm] (c1) at (26, -70)
+    {\textbf{\bi{Durée de l'appel}{Call duration}}};
+  \node[tile, minimum width=44mm, text width=39mm] (c2) at (73, -70)
+    {\textbf{\bi{Rappels}{Repeat calls}}\\
+     {\scriptsize\color{aprmuted}\bi{client ayant déjà appelé}{customer who has called before}}};
+  \node[tile, minimum width=44mm, text width=39mm] (c3) at (120, -70)
+    {\textbf{\bi{Périmètre de l'appel}{Scope of the call}}};
+
+  % --- frame ----------------------------------------------------------------------
+  \begin{scope}[on background layer]
+    \draw[draw=aprline, line width=0.6pt, rounded corners=4pt] (0, 0) rectangle (146, -80.5);
+    \draw[draw=aprline, line width=0.6pt] (0, -13) -- (146, -13);
+  \end{scope}
+\end{tikzpicture}

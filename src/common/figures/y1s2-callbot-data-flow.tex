@@ -1,0 +1,38 @@
+% From the phone call to the dashboard: the path of a call through the callbot, and
+% the path of the call data from PostgreSQL to the Apache Superset dashboard.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % --- the call -------------------------------------------------------------------
+  \node[box muted, text width=22mm, minimum height=14mm] (client) at (22, 0)
+    {\textbf{\bi{Client}{Customer}}\\ {\scriptsize\color{aprmuted}\bi{appel entrant}{inbound call}}};
+  \node[box strong, text width=46mm, minimum height=14mm] (bot) at (75, 0)
+    {Callbot Zaion\\
+     {\scriptsize\mdseries\bi{demande la date de naissance\\ et le code postal}
+                             {asks for the date of birth\\ and the postal code}}};
+  \node[box muted, text width=26mm, minimum height=14mm] (advisor) at (128, 0)
+    {\textbf{\bi{Conseiller}{Advisor}}\\
+     {\scriptsize\color{aprmuted}\bi{prise en charge\\ de l'appel}{handles the call}}};
+  \draw[flow] (client) -- (bot);
+  \draw[flow] (bot) -- (advisor);
+
+  % --- the data -------------------------------------------------------------------
+  \node[store, text width=20mm] (pg) at (13, -39)
+    {\textbf{PostgreSQL}\\ {\scriptsize\color{aprmuted}\bi{documents}{documents} JSONB}};
+  \node[box, text width=28mm, minimum height=14mm] (dataset) at (54, -39)
+    {\textbf{\bi{Dataset virtuel}{Virtual dataset}}\\
+     {\scriptsize\color{aprmuted}\bi{requête SQL :\\ JSONB vers colonnes}{SQL query:\\ JSONB to columns}}};
+  \node[box, text width=24mm, minimum height=14mm] (charts) at (92, -39)
+    {\textbf{\bi{Graphiques}{Charts}}\\ {\scriptsize\color{aprmuted}\bi{indicateurs}{indicators}}};
+  \node[box accent, text width=28mm, minimum height=14mm] (dashboard) at (130, -39)
+    {\textbf{\bi{Tableau de bord}{Dashboard}}\\
+     {\scriptsize\color{aprmuted}\bi{filtres dynamiques}{dynamic filters}}};
+  \begin{scope}[on background layer]
+    \node[group, fit=(dataset) (charts) (dashboard)] (superset) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (superset.north west) {APACHE SUPERSET};
+
+  \draw[flow strong] (bot.south) -- ++(0, -9) -| (pg.north)
+    node[edge label, pos=.27] {\bi{données d'appels}{call data}};
+  \draw[flow] (pg.east) -- (dataset.west);
+  \draw[flow] (dataset) -- (charts);
+  \draw[flow] (charts) -- (dashboard);
+\end{tikzpicture}
