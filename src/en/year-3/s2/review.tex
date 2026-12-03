@@ -1,0 +1,63 @@
+\section{Semester review}\label{sec:y3s2-review}
+
+This last semester concentrated the most ambitious contributions of the work-study programme: four missions, carried out largely in parallel, on two strands that everything seemed to separate. On one side, two editor extensions; on the other, the move away from an entire estate of SAS programs. Yet they have one thing in common. Each consisted in \textbf{making visible a piece of information that was missing in order to decide}: where is my session running and for how long, does this server still have resources, which SAS programs are still alive, does this Python script really do what the SAS program did?
+
+\subsection{What was delivered}
+
+Each of the four missions resulted in a deliverable used by people other than me (\cref{tab:y3s2-review-deliverables}). The two extensions became part of the team's daily work; the inventory fed the managers' decisions; the migration system was handed over to the team, which continued the work with it.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The deliverables of the semester and their status at the end of the work-study programme.}\label{tab:y3s2-review-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{35mm}LP{43mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{What was delivered} & \hd{Status in August 2026} \\
+    \midrule
+    \code{session-management} extension (\cref{mis:y3s2-session-management}) & Active server, worker and time left before the automatic cleanup in the status bar; notification as the deadline approaches & Deployed to the whole team, used every day \\
+    \addlinespace
+    \code{user-resource-monitoring} extension (\cref{mis:y3s2-resource-monitoring}) & Tool designed from end to end: consumption of processor, memory and GPU in the status bar, colour code and saturation alerts & Deployed to the whole team, used every day \\
+    \addlinespace
+    Inventory of the SAS programs (\cref{mis:y3s2-sas-inventory}) & Base of more than 500~programs, activity indicators, priority score, Excel workbooks per business project & Presented to the managers; basis of the migration plan \\
+    \addlinespace
+    Migration from SAS to Python (\cref{mis:y3s2-sas-migration}) & Migration system assisted by GitHub Copilot: persistent context, six Skills, shared module, two levels of tests & First two programs migrated and validated; system handed over to the team \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Skills acquired}
+
+\textbf{Developing tools that fit into a platform.} The two extensions led me to deepen my knowledge of \glslink{typescript}{TypeScript} and of the VS Code \glslink{api}{APIs}, and to pair the editor with a metrics collector written in Python. Above all, I worked on robustness: planning the fallback when a source does not respond, handling network errors, never sending the same alert twice. What I take from it is that a critical piece of information, displayed discreetly but permanently, can weigh on the productivity of a whole team.
+
+\textbf{Putting data at the service of a decision.} The inventory was not the development of a tool. Data had to be collected from heterogeneous sources, structured, then reported to managers and business leads, in formats that suit them.
+
+\textbf{Designing a system rather than a script.} The migration was the most complex and most innovative contribution of the semester. It taught me to think at the scale of an infrastructure, with conventions, tests that verify them and documented decisions, and to frame a generative AI assistant rather than rely on it.
+
+The liaison sheets of the semester attach three of these missions to the skills framework of the computer science specialisation of Sup Galilée (\cref{tab:y3s2-review-skills}). They built on several courses of the school: advanced web programming, computer architecture and operating systems for the extensions; Python programming, probability and statistics and data mining for the inventory.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Skills of the framework called on during the semester.}\label{tab:y3s2-review-skills}
+  \begin{tabularx}{\linewidth}{@{}LP{48mm}P{38mm}@{}}
+    \toprule
+    \hd{Skill} & \hd{Mission} & \hd{Level, before then after} \\
+    \midrule
+    C4.3 Software integration & \code{session-management} extension & Introduction, then working knowledge \\
+    C5.1 Interactions between software and hardware & \code{user-resource-monitoring} extension & Introduction, then working knowledge \\
+    C3.2 Information processing & Inventory of the SAS programs & Introduction, then working knowledge \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Difficulties and lessons learned}
+
+\textbf{Carrying out subjects of different kinds in parallel.} Moving from a TypeScript extension to an analysis of metadata, then to the design of a migration system, means changing tools, but also contacts and success criteria. This semester consolidated my ability to work autonomously on several projects with high operational stakes.
+
+\textbf{Reliability matters as much as functionality.} An indicator that people consult without thinking about it must never mislead, and a migrated script must never deviate from the original without it showing. In both cases, the answer was the same: handle the degraded cases explicitly and verify by code whatever can be verified, whether that is a fallback flagged to the user or two levels of tests.
+
+\textbf{Generative AI needs a framework.} GitHub Copilot really does speed up some migration tasks. It removes neither the need for human validation nor the need for specific work on complex macros and on particular business logic. The instructions, the steps and the tests that I built around it make the difference between a series of isolated translations and a method that the team can take over.
+
+\subsection{What remains open}
+
+This semester closes the work-study programme, and what remains of it is in the hands of the team. The two extensions are in service; possible developments were identified from the users' feedback, without having been carried out. The migration system was designed to be used without its author: extending the migrated scope from the priorities of the inventory, enriching the shared module and handling multi-file projects with Kedro are the natural continuations of this work.
+
+Tooling of the platform, inventory, automation of the migration: these four missions form a coherent whole, serving the technical transformation of Sogécap. The year review, which follows, places them in the progression of the three years.
