@@ -1,0 +1,54 @@
+\chapter{First-year review}\label{chap:y1-review}
+
+\chapterlead{A year to go from newcomer to contributor: learning the team's tools, then building two first tools for people other than myself.}
+
+\section{What the year produced}\label{sec:y1-review-results}
+
+The first year ran over five company periods, from October 2023 to the summer of 2024, the last of which already opened the subjects of the following year. It comprises six missions, which fall into two phases.
+
+\textbf{The first semester was a semester of learning} (chapter~\ref{chap:y1s1}). On test projects, I studied the two tools that structure the team's data science projects, Kedro and MLflow, and attended a two-day training course on the SAS macro language. I then applied what I had learned to a first real analysis: checking that a table of more than three million rows had been faithfully copied from SAS to the DataLake. The discrepancies brought to light, limited but real, were passed on to the team in charge of the DataLake.
+
+\textbf{The second semester was a semester of building} (chapter~\ref{chap:y1s2}). The VS Code extension \enquote{Python Analytics Project} replaced a series of commands with a right-click and was installed for all the users of the platform. The Apache Superset dashboard gave a first quantified view of how the callbot worked, from data that first had to be extracted and flattened in SQL.
+
+\begin{keyfigures}[4]
+  \keyfigure{6}{missions}
+  \keyfigure{3.2M}{rows compared between SAS and the DataLake}
+  \keyfigure{0.18\%}{of rows diverging on the DataLake side}
+  \keyfigure{10+}{indicators in the callbot dashboard}
+\end{keyfigures}
+
+Alongside these missions, one period was also devoted to an exploration of application logs, to spot abnormal identifiers in them by clustering and with a decision tree. It remained exploratory and did not give rise to a mission in its own right, but it was my first contact with these methods, which I met again two years later in the evaluation of the callbot.
+
+\section{What I learned}\label{sec:y1-review-lessons}
+
+\subsection{On the technical side}
+
+The year gave me the foundations on which everything else rests:
+
+\begin{itemize}
+  \item \textbf{the team's ecosystem}: the structure of a Kedro project, the experiment tracking and the model registry of MLflow, and what is gained by separating code, configuration and data;
+  \item \textbf{processing data at volume} with Python and pandas, and its limits when everything has to fit in memory;
+  \item \textbf{SAS}, enough to read a program, write a macro and export a table;
+  \item \textbf{SQL on semi-structured data}, with the JSONB fields of PostgreSQL;
+  \item \textbf{the development of a VS Code extension} in TypeScript: manifest, editor API, packaging and distribution.
+\end{itemize}
+
+\subsection{On the way of working}
+
+Three lessons of method date from this year and have stayed with me ever since.
+
+\textbf{Agree on what is being measured before measuring.} Comparing two tables first requires deciding which columns correspond and what an identical row is; most of the work lies there, not in the computation.
+
+\textbf{Preparing the data weighs as much as using it.} For the dashboard, shaping the data took as much time as building the charts. I then planned for it in every analysis mission.
+
+\textbf{Ask early.} The access and compilation errors I ran into while developing the extension did not come from my code but from the internal environment; a conversation with a colleague solved them in a few minutes where I had been losing hours.
+
+\section{The limits of the year}\label{sec:y1-review-limits}
+
+This review also has its other side. The first two missions are studies and not deliveries, and I present them as such. The origin of the diverging rows between SAS and the DataLake was not established during the mission: it was a matter for the DataLake team. Finally, the callbot dashboard showed that failures existed without saying why they occurred; this question required an analysis in Python, undertaken the following year.
+
+On the school's skills framework (appendix~\ref{chap:skills}), the year mainly advanced information processing (C3.2) and software integration (C4.3), with a first approach to testing and deployment (C4.2).
+
+\section{Towards the second year}\label{sec:y1-review-next}
+
+At the end of the summer of 2024, the subjects changed in nature. The task was no longer to write an extension for the platform but to take charge of the platform itself: its version upgrade and the connection to SAS from the editor (\cref{mis:y2s1-platform-upgrade,mis:y2s1-sas-connection}). The callbot, for its part, was waiting for a deeper analysis than a dashboard allows (\cref{mis:y2s1-callbot-performance}). The second year begins there.
