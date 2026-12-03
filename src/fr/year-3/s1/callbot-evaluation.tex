@@ -34,7 +34,7 @@ Répondre suppose de comparer les deux sources appel par appel. Or rien ne les r
 
 \subsection{Deux sources, deux périmètres}
 
-L'analyse a été menée en Python, dans des notebooks Jupyter, et ses figures tracées avec matplotlib~\cite{matplotlib_paper}, seaborn~\cite{seaborn_paper} et plotly~\cite{plotly_docs}. Elle reposait sur deux jeux de données, décrits dans le~\cref{tab:y3s1-callbot-sources}. Ils couvrent la même période, environ huit mois d'activité continue : assez pour lisser les effets de calendrier (jours ouvrés et fériés, variations saisonnières) et pour observer le comportement du callbot dans la durée.
+L'analyse a été menée en Python, dans des notebooks Jupyter, et ses figures tracées avec matplotlib~\cite{matplotlib_paper}, seaborn~\cite{seaborn_paper} et plotly~\cite{plotly_docs}. Elle reposait sur deux jeux de données, décrits dans le~\cref{tab:y3s1-callbot-sources}. Ils couvrent la même période, un an d'activité : assez pour lisser les effets de calendrier (jours ouvrés et fériés, variations saisonnières) et pour observer le comportement du callbot dans la durée.
 
 \begin{table}[htbp]
   \centering\small
@@ -50,8 +50,8 @@ L'analyse a été menée en Python, dans des notebooks Jupyter, et ses figures t
       & Prédiction à évaluer.
       & Référence, tenue pour exacte. \\
     Période couverte
-      & Du 2~janvier au 25~août 2025, soit 235~jours.
-      & Du 2~janvier au 23~août 2025, soit 233~jours. \\
+      & Un an d'appels.
+      & La même période. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -111,7 +111,7 @@ Le taux d'appariement rapporte le nombre d'appels du callbot rattachés à une s
 \begin{figure}[htbp]
   \centering
   \input{common/figures/y3s1-callbot-matching-rate}
-  \caption{Taux d'appariement mensuel des deux paires, de janvier à août 2025.}\label{fig:y3s1-callbot-matching-rate}
+  \caption{Taux d'appariement mensuel des deux paires.}\label{fig:y3s1-callbot-matching-rate}
 \end{figure}
 
 \begin{itemize}
@@ -170,7 +170,7 @@ Un taux global dit combien de fois le callbot se trompe, pas dans quelles circon
 \subsection{Résultats et restitution}
 
 \begin{keyfigures}
-  \keyfigure{8 mois}{de données analysées, du 2~janvier au 25~août 2025}
+  \keyfigure{1 an}{de données d'appels analysées}
   \keyfigure{$\approx$ 80\,\%}{des motifs d'appel reconnus, sur les appels appariés}
   \keyfigure{3}{recommandations remises aux équipes}
 \end{keyfigures}
@@ -196,7 +196,7 @@ Enfin, la restitution s'adressait à des publics différents. Une matrice de con
 
 \begin{takeaways}
   \begin{itemize}
-    \item Huit mois de données du callbot ont été confrontés aux saisies des conseillers ; faute d'identifiant commun, les appels ont été appariés par l'identifiant du client et la proximité temporelle.
+    \item Un an de données du callbot a été confronté aux saisies des conseillers ; faute d'identifiant commun, les appels ont été appariés par l'identifiant du client et la proximité temporelle.
     \item L'appariement retrouve 71,8\,\% des appels pour la paire RCC -- base complémentaire, mais 13,1\,\% pour RCV -- base principale : la limite vient de la méthode et des données, et elle a été présentée comme telle.
     \item Sur les appels appariés, le callbot reconnaît environ 80\,\% des motifs d'appel ; la matrice de confusion localise les motifs à améliorer, et un arbre de décision a servi à caractériser les erreurs.
     \item La restitution aux équipes métier et techniques s'est conclue par trois recommandations d'amélioration ; elle clôt l'étude du callbot commencée en première année (\cref{mis:y1s2-callbot-dashboard}, \cref{mis:y2s1-callbot-performance}).
