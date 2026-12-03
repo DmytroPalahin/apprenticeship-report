@@ -1,0 +1,40 @@
+% First year, first semester (October 2023 -- February 2024): opening of the chapter.
+\chapter{First semester: learning the team's tools}\label{chap:y1s1}
+
+\chapterlead{From October 2023 to January 2024, my first two company periods were a time of learning: understanding how the Data Lab structures its projects, tracks its models and accesses its data, then putting that knowledge to the test on a first analysis.}
+
+My first period at the Sogécap Data Lab began on 2~October 2023, at the start of the first year of my engineering degree. The rhythm of the work-study programme split the semester into two company periods, from 2~October to 3~November 2023 and from 11~December 2023 to 5~January 2024, about two months on site in all (\cref{fig:y1s1-timeline}). The very first days were spent on induction: modules on the internal training platform, then a meeting that presented the Société Générale group, Société Générale Assurances, Sogécap and life insurance.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-timeline}
+  \caption{The first semester: two company periods and what each of them was used for. The orange marker shows the two days of SAS training.}\label{fig:y1s1-timeline}
+\end{figure}
+
+The semester then followed a simple logic: learn the tools before using them. The team's projects are organised as \glslink{kedro}{Kedro} pipelines and their models are tracked with \glslink{mlflow}{MLflow}, so I started by studying these two frameworks from their documentation and by practising them on small test projects. A large share of the company's data still lived in \glslink{sas}{SAS}: I attended a two-day training course on its macro language. This knowledge was put to use in the first analysis entrusted to me: checking that a SAS table and its copy in the DataLake did contain the same data.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions of the first semester.}\label{tab:y1s1-missions}
+  \begin{tabularx}{\linewidth}{@{}P{50mm}P{23mm}P{31mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Nature} & \hd{Period} & \hd{Main tools} \\
+    \midrule
+    Kedro: reproducible data pipelines (\cref{mis:y1s1-kedro})
+      & Study of a framework & October--November 2023 & Python, Kedro, Kedro-Viz \\
+    \addlinespace[2pt]
+    MLflow: tracking the model lifecycle (\cref{mis:y1s1-mlflow})
+      & Study of a framework & October--November 2023 & MLflow, kedro-mlflow, scikit-learn, XGBoost \\
+    \addlinespace[2pt]
+    SAS training: the macro language (\cref{mis:y1s1-sas-training})
+      & Training & 18--19 December 2023 & SAS, macro language \\
+    \addlinespace[2pt]
+    Comparison of two tables, SAS and DataLake S3 (\cref{mis:y1s1-table-comparison})
+      & Data analysis & October 2023 to January 2024 & SAS, AWS S3, Python, pandas, Jupyter \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The four missions of this chapter (\cref{tab:y1s1-missions}) are therefore not of the same nature. The first two are studies of tools and the third is a training course: I present them as such, with what I built to practise and what I took away from them, without passing them off as deliveries. Only the fourth produced a result that the team was waiting for, and it gives the semester its first figure: the share of rows that differ between a SAS table and its copy in the DataLake.
+
+The semester review (\cref{sec:y1s1-review}) looks back at the skills I worked on and at the transition to the second semester, which began during the second period with a first attempt at developing an extension for VS Code.

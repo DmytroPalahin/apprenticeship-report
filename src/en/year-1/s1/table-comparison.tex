@@ -1,0 +1,140 @@
+% First year, first semester: comparison of a SAS table and its copy in the DataLake.
+\mission[Comparison of two tables, SAS and DataLake S3]{Comparison of two tables (SAS and DataLake S3) and search for inconsistencies}{y1s1-table-comparison}
+
+\missioncard{
+  period       = {October 2023 to January 2024, over both company periods},
+  context      = {The Data Lab was transferring to the DataLake data that had so far been stored in SAS; before relying on it, it had to be proved that the two versions said the same thing.},
+  objective    = {Measure the agreement between a SAS table and its equivalent in the DataLake, isolate the divergent rows and hand them over for analysis.},
+  role         = {Analysis carried out end to end: extraction, column mapping, comparison, reporting.},
+  team         = {The DataLake team, recipient of the divergent rows.},
+  stack        = {SAS, AWS S3, Python, pandas, NumPy, SQL, Jupyter},
+  deliverables = {A file of discarded rows per criterion, a summary table of the differences and the divergent rows handed over to the DataLake team.},
+  skills       = {C3.2 Information processing},
+}
+
+\subsection{Context and objectives}
+
+The Data Lab had decided to transfer to more recent technologies a large amount of data that had so far been stored in \glslink{sas}{SAS}. Its destination was the company's \glslink{datalake}{DataLake}, hosted on \glslink{aws_s3}{AWS S3}. A data migration, however, is only worth something if the copy can be shown to be faithful to the original. The stakes here were concrete: the tables concerned were used, among other things, to train machine learning models, and a difference between the two versions, even a small one, would have ended up in the models.
+
+I was given this verification for a table of events that occurred on contracts, available both in SAS and in the DataLake. The two versions were \enquote{almost identical}. The whole job consisted in measuring this \enquote{almost}: counting the common rows, isolating those that existed on one side only, and handing them to the DataLake team so that it could understand where they came from.
+
+\begin{keyfigures}
+  \keyfigure{3{,}203{,}625}{rows and 144 columns in the SAS table}
+  \keyfigure{3{,}209{,}101}{rows and 37 columns in the DataLake table}
+  \keyfigure{9}{common columns selected as comparison criteria}
+\end{keyfigures}
+
+\subsection{Approach}
+
+The comparison took place in five steps (\cref{fig:y1s1-comparison-workflow}), started during the first company period and completed during the second.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-comparison-workflow}
+  \caption{The five steps of the comparison, from the extraction of the two tables to the handover of the differences to the DataLake team.}\label{fig:y1s1-comparison-workflow}
+\end{figure}
+
+\subsubsection{Getting the two tables}
+
+On the SAS side, the macro described in the previous mission (\cref{mis:y1s1-sas-training}) read the table and saved it to a \glslink{csv}{CSV} file. On the DataLake side, the table was loaded from the S3 storage. The two datasets were then analysed in a \glslink{jupyter}{Jupyter} notebook, with \glslink{pandas}{pandas}~\cite{pandas_docs}. This Python library, created by Wes McKinney from 2008 onwards for the analysis of financial data~\cite{python_for_data_analysis}, represents a table as a \glslink{dataframe}{DataFrame} held in memory and provides the operations I needed: reading files, selecting by condition, distinct values, detecting duplicates.
+
+\subsubsection{Aligning the columns}
+
+First observation: the two tables did not look alike. They had neither the same number of columns (144 on the SAS side, 37 on the DataLake side) nor the same column names. Before any comparison, I therefore had to establish which columns corresponded to each other, then check it on the data. Nine columns carrying the same information on both sides were selected as comparison criteria (\cref{tab:y1s1-comparison-criteria}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The nine comparison criteria common to the two tables.}\label{tab:y1s1-comparison-criteria}
+  \begin{tabularx}{\linewidth}{@{}P{42mm}L@{}}
+    \toprule
+    \hd{What the criterion describes} & \hd{Columns compared} \\
+    \midrule
+    The contract & Entity code, product code, contract number, effective date of the contract (optional criterion) \\
+    \addlinespace[2pt]
+    The event & Code or type of the event, effective date, amount \\
+    \addlinespace[2pt]
+    The investment vehicle & Type of vehicle, ISIN code \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Filtering criterion by criterion}
+
+Comparing more than three million rows straight away would have taught nothing about the nature of the differences. I chose to proceed by successive eliminations (\cref{fig:y1s1-comparison-filter}). For a given criterion, for example the product code, I built the set of distinct values present in each table, \code{lst\_sas} and \code{lst\_datalake}. The two set differences give the values that exist on one side only: any row that carries one of them cannot have an equivalent in the other table. These rows were saved to a separate file, then removed, before moving on to the next criterion.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-comparison-filter}
+  \caption{One filtering step: for a criterion, the values present on one side only point to rows with no equivalent, which are set aside before moving on to the next criterion.}\label{fig:y1s1-comparison-filter}
+\end{figure}
+
+\Cref{lst:y1s1-comparison-filter} gives the principle. This method lightens the tables at each pass, and above all it classifies the differences: each file answers the question \enquote{which rows diverge because of this criterion?}, which revealed patterns depending on the columns.
+
+\begin{codeblock}{python}{Principle of a filtering step in pandas (reconstruction, generic names).}{lst:y1s1-comparison-filter}
+import pandas as pd
+
+def filter_on(sas: pd.DataFrame, lake: pd.DataFrame, column: str):
+    """Set aside the rows whose `column` value exists on one side only."""
+    lst_sas = set(sas[column].unique())
+    lst_datalake = set(lake[column].unique())
+
+    only_sas = sas[sas[column].isin(lst_sas - lst_datalake)]
+    only_lake = lake[lake[column].isin(lst_datalake - lst_sas)]
+    only_sas.to_csv(f"only_sas_{column}.csv", index=False)
+    only_lake.to_csv(f"only_datalake_{column}.csv", index=False)
+
+    return sas.drop(only_sas.index), lake.drop(only_lake.index)
+
+for column in CRITERIA:  # the nine criteria, once the columns are aligned
+    sas, lake = filter_on(sas, lake, column)
+\end{codeblock}
+
+\subsubsection{Comparing row by row}
+
+Once the criteria had been reviewed, two \enquote{cleaned} tables remained, free of the rows in which a value existed on one side only. The comparison could then be made row by row, on all the criteria at once. One precaution was necessary: when only a few columns are kept from a table that has 144 or 37 of them, rows that were originally different become identical. These duplicates had to be handled so that the count remained correct.
+
+\subsection{Results}
+
+The two tables share 3{,}203{,}227 identical rows (\cref{tab:y1s1-comparison-results}). On the SAS side, 398 rows have no equivalent in the DataLake, that is 0.01\% of the table; on the DataLake side, 5{,}874 rows are in this situation, that is 0.18\%. The two versions therefore agree almost entirely, and the difference is asymmetric: it lies mostly in the DataLake table, which has 5{,}476 more rows than the SAS one.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Results of the comparison, before and after the filtering by criterion. The values are those of the original report; for the filtered SAS table, the difference it states (128) is two units away from the difference between the two neighbouring columns (126).}\label{tab:y1s1-comparison-results}
+  \begin{tabularx}{\linewidth}{@{}LP{20mm}rrrr@{}}
+    \toprule
+    \leavevmode\hd{State of the data} & \leavevmode\hd{Table} & \hd{Rows} & \hd{Identical rows} & \hd{Difference} & \hd{Share} \\
+    \midrule
+    Original tables & SAS & 3{,}203{,}625 & 3{,}203{,}227 & 398 & 0.01\% \\
+    & DataLake & 3{,}209{,}101 & 3{,}203{,}227 & 5{,}874 & 0.18\% \\
+    \addlinespace
+    After filtering by criterion & SAS & 3{,}203{,}353 & 3{,}203{,}227 & 128 & 0.00\% \\
+    & DataLake & 3{,}203{,}236 & 3{,}203{,}227 & 9 & 0.00\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The filtering by criterion explains most cases. On the DataLake side, it brings the table down from 3{,}209{,}101 to 3{,}203{,}236 rows: almost all the rows with no equivalent carried, for at least one criterion, a value absent from SAS. After this filtering, only 9 DataLake rows and a little over a hundred SAS rows still matched no row of the other table.
+
+During the second period, I finished the comparison, then analysed the incompatible rows and the origin of the problem. These rows were handed over to the DataLake team, so that it could understand the nature of the differences and correct them for later analyses. The report of the time does not record the detail of these causes; I do not try to reconstruct it here.
+
+\begin{confidentiality}
+  The internal names of the tables and columns are not reproduced: the criteria are referred to by what they describe, and no data row is shown. The screenshots of the original report have been replaced by tables.
+\end{confidentiality}
+
+\subsection{Difficulties and lessons learned}
+
+The main difficulty was not the computation, but its preparation. Two tables supposed to contain the same thing had neither the same schema nor the same vocabulary: the time spent establishing and checking the column mapping determined everything else. I kept a reflex from it: before comparing two datasets, agree on what is being compared.
+
+The question of duplicates taught me to be wary of a count. Restricting a table to a few columns changes the number of distinct rows; an agreement rate only makes sense if one knows how the duplicates were counted.
+
+Finally, this analysis showed me the limits of the tool. pandas works in memory: it was suited to these tables, but significantly larger volumes would call for distributed computing tools such as Apache Spark or Dask, which I then set myself to study.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item The team obtained a quantified measure of the fidelity of the copy: 3{,}203{,}227 identical rows, 0.01\% of rows with no equivalent on the SAS side and 0.18\% on the DataLake side.
+    \item The divergent rows were isolated, classified by criterion and handed over to the DataLake team so that it could deal with their origin.
+    \item The method of successive eliminations explains the differences instead of merely counting them.
+    \item It was my first analysis on real company data, with the complete chain: SAS macro, S3 storage, pandas.
+    \item This consistency check between SAS and the DataLake foreshadowed a much larger undertaking, the migration of the SAS programs to Python (\cref{mis:y3s2-sas-migration}).
+  \end{itemize}
+\end{takeaways}

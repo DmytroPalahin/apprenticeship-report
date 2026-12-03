@@ -1,0 +1,108 @@
+\mission{Analysis of the Zaion callbot data and Apache Superset dashboard}{y1s2-callbot-dashboard}
+
+\missioncard{
+  period       = {April--May 2024},
+  context      = {Société Générale Assurances used the Zaion callbot, on a given scope of calls, to identify customers automatically on the phone.},
+  objective    = {Understand the data produced by the callbot and build a dynamic dashboard that tracks its activity and its performance.},
+  role         = {Data exploration, SQL queries of the datasets, choice of the indicators, construction of the charts, the filters and the dashboard.},
+  team         = {My company mentor; several teams of Société Générale Assurances for the meaning of the data.},
+  stack        = {Apache Superset, PostgreSQL, JSONB, SQL},
+  deliverables = {Virtual datasets in SQL and a Superset dashboard of more than ten indicators, with its filters.},
+  skills       = {C3.2 Information processing; C4.3 Software integration},
+}
+
+\subsection{Context and objectives}
+
+When a customer calls their insurer, the advisor starts by identifying them, which generally takes a minute, sometimes more. To save this time, Société Générale Assurances had entrusted this step, on a given scope of calls, to a \glslink{callbot}{callbot} from the company \glslink{zaion}{Zaion}~\cite{zaion}: before an advisor took the call, the bot asked the customer for their date of birth and postal code, and used them to recognise the customer.
+
+It still had to be established whether the bot succeeded. My mission was to analyse its data and to build an informative \glslink{dashboard}{dashboard}, with many filters, in order to understand and track its results. Two questions summed it up: what data were we handling, and how should it be analysed?
+
+The reporting tool was \glslink{apache_superset}{Apache Superset}, which I did not know. The mission therefore began with learning how to use it.
+
+\subsection{Apache Superset in four notions}
+
+Apache Superset~\cite{superset_docs} is an open-source platform for data exploration and visualisation. It connects to many databases, including PostgreSQL, MySQL, Oracle and SQL Server. It makes it possible to query the data in SQL and to represent it with line charts, histograms, pie charts or heat maps. Finally, it manages users and their roles, and therefore each person's access to the dashboards and to the data.
+
+Building a dashboard amounts to chaining four objects in it, which appear in the lower part of~\cref{fig:y1s2-callbot-data-flow}:
+
+\begin{itemize}
+  \item a \textbf{connection} to a database;
+  \item a \textbf{dataset}, which is either a table of this database or the result of an SQL query: it is then called a \glslink{dataset_virtuel}{virtual dataset};
+  \item \textbf{charts}, each built on a dataset whose columns it aggregates;
+  \item the \textbf{dashboard}, which lays out the charts and applies common filters to them, set by the users themselves.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-callbot-data-flow}
+  \caption{From the call to the dashboard: at the top, the path of a call; at the bottom, that of the data, from PostgreSQL to the charts of Apache Superset.}\label{fig:y1s2-callbot-data-flow}
+\end{figure}
+
+\subsection{Approach}
+
+\subsubsection{Understanding the data}
+
+I first tried to find out what the data contained and what it meant, relying on the documentation provided by Zaion and on discussions with several teams of Société Générale Assurances.
+
+The call data was stored in a \glslink{postgresql}{PostgreSQL} database~\cite{postgresql_docs}, in the \glslink{jsonb}{JSONB} format~\cite{postgresql_json_types}: not columns, but a document with a free structure, comparable to a dictionary. This format suits a system that records information of variable shape. It suits a visualisation tool poorly, since such a tool expects typed columns on which to filter, group and aggregate.
+
+\subsubsection{Preparing a usable dataset}
+
+Rather than working on the raw documents, I defined a virtual table in Superset: an SQL query that extracts the useful attributes from the document and presents them as the columns of an ordinary table. PostgreSQL provides dedicated operators for this~\cite{postgresql_json_functions}: \code{->} goes down into the document, \code{->>} extracts a value from it as text, which then has to be converted to the right type. The query was not executed once and for all: Superset replayed it on demand, like a view, so that the charts followed the data without any further processing.
+
+This dataset was not right the first time. I reworked it several times, as I came to understand the attributes better, so that it reflected the data more faithfully.
+
+\subsubsection{Choosing the indicators}
+
+The indicators followed directly from what the callbot did. Since it asked two questions, four main indicators were obvious: was the date of birth correctly recognised, was the postal code, and with what probability in each of the two cases. To these was added the bot's overall decision, customer identified or not, which gave the identification rate. Other attributes described the context of the call: its duration, whether the customer had already called before, the scope of the call, and other parameters present in the data.
+
+In total, the dashboard brought together more than ten operational indicators, the callbot's \glslink{kpi}{KPIs}.
+
+\subsubsection{Building a dynamic dashboard}
+
+The dashboard had to be dynamic. Its filters went from the most general to the most detailed: the period observed, the granularity of the results, by day, by hour or by minute, then internal filters, designed to look for ways of increasing the overall share of correctly identified customers. \Cref{fig:y1s2-dashboard-structure} shows its organisation, without its values.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-dashboard-structure}
+  \caption{Structure of the callbot dashboard: the filters, then three families of indicators (schematic view, with no real value).}\label{fig:y1s2-dashboard-structure}
+\end{figure}
+
+\begin{confidentiality}
+  The dashboard itself cannot be reproduced: it contains information that is confidential for the company and for its customers. \Cref{fig:y1s2-dashboard-structure} shows only its structure, and no real value appears in this chapter.
+\end{confidentiality}
+
+\subsection{Results}
+
+\begin{keyfigures}
+  \keyfigure{> 10}{operational indicators tracked}
+  \keyfigure{4}{main recognition indicators}
+  \keyfigure{3}{time granularities: day, hour, minute}
+\end{keyfigures}
+
+The dashboard made it possible to track the activity and the performance of the callbot, to spot the \enquote{symptoms} of underlying problems and to form hypotheses about the errors.
+
+It also had a limit, noted as early as the end of the semester: it flagged the problems without giving their exact causes. Finding them required a deeper analysis, which we planned to carry out in Python. It was the subject of~\cref{mis:y2s1-callbot-performance}, then of~\cref{mis:y3s1-callbot-evaluation}.
+
+\subsection{Difficulties and lessons learned}
+
+The main difficulty was not drawing charts, but understanding the data: its form, JSONB documents that first had to be flattened, and its meaning, which only the Zaion documentation and the discussions with the teams could give.
+
+I retain three lessons from it:
+
+\begin{itemize}
+  \item \textbf{data preparation decides the rest}: here it was done in PostgreSQL, and it took as much time as building the charts and the dashboard, that is one and a half to two weeks for each;
+  \item \textbf{an indicator is derived from the process it measures}: I had to understand what the callbot was for and how it proceeded before knowing which attributes to keep;
+  \item \textbf{a dashboard detects, it does not explain}: it says where to look, but finding the cause of an error requires an analysis of another kind.
+\end{itemize}
+
+The mission extended two courses of the first year at Sup Galilée: the database course, where I had learned SQL, and the data analysis course.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{For the team}: a dynamic dashboard of more than ten indicators (customer identification, call duration, repeat calls) to track the Zaion callbot.
+    \item \textbf{What I did}: JSONB data from PostgreSQL flattened by SQL queries into virtual datasets, then charts and filters in Apache Superset.
+    \item \textbf{What I learned}: Apache Superset, SQL on semi-structured data, and how to derive indicators from a business process.
+    \item \textbf{What remained open}: the dashboard showed the symptoms, not the causes. The in-depth analysis in Python followed in the second, then in the third year.
+  \end{itemize}
+\end{takeaways}
