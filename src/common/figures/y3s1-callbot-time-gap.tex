@@ -1,0 +1,37 @@
+% Time gap between the callbot detection and the advisor's record, for the pairs that share a
+% customer identifier. Shares in percent, as published in the original report; no volumes.
+\begin{tikzpicture}[apr]
+  \bi{\pgfkeys{/pgf/number format/use comma}}{}
+  \begin{axis}[
+    apr axis,
+    /pgf/number format/assume math mode=true,
+    yticklabel={\pgfmathprintnumber{\tick}},
+    ybar=0.6pt,
+    bar width=5.2mm,
+    width=150mm, height=58mm,
+    ymin=0, ymax=62,
+    ytick={0, 20, 40, 60},
+    ylabel={\bi{part des paires (\%)}{share of pairs (\%)}},
+    xlabel={\bi{écart entre la détection du callbot et la saisie du conseiller}
+               {gap between the callbot detection and the advisor's record}},
+    symbolic x coords={a, b, c, d, e, f, g, h, i, j},
+    xtick=data,
+    xticklabels={
+      {< 1 min}, {1--5 min}, {5--15 min}, {15--30 min}, {30--60 min},
+      {1--3 h}, {3--6 h}, {6--12 h}, {12--24 h}, {> 24 h}},
+    x tick label style={font=\aprheadfont\scriptsize, text=aprmuted, text height=1.6ex, text depth=.5ex},
+    xtick style={draw=none},
+    enlarge x limits=0.06,
+    nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=1]{\pgfplotspointmeta}},
+    nodes near coords style={font=\aprheadfont\fontsize{5.6}{6}\selectfont, text=aprmuted, inner sep=1.2pt},
+    legend style={at={(0.98, 0.95)}, anchor=north east, legend columns=1},
+    legend cell align=left,
+    legend image code/.code={\fill[#1, draw=none] (0mm, -1.2mm) rectangle (3.2mm, 1.2mm);},
+  ]
+    \addplot[fill=aprtheme, draw=none] coordinates
+      {(a, 13.3) (b, 45.0) (c, 24.2) (d, 5.4) (e, 1.0) (f, 0.9) (g, 0.6) (h, 0.2) (i, 1.2) (j, 8.1)};
+    \addplot[fill=apraccent, draw=none] coordinates
+      {(a, 0.1) (b, 18.4) (c, 52.6) (d, 23.3) (e, 2.8) (f, 0.4) (g, 0.2) (h, 0.0) (i, 0.3) (j, 1.8)};
+    \legend{RCV \textendash{} \bi{base principale}{main database}, RCC \textendash{} \bi{base complémentaire}{complementary database}}
+  \end{axis}
+\end{tikzpicture}

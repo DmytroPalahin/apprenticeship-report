@@ -1,0 +1,44 @@
+% Transfer chain from the SMB share to AWS S3: the streamed multipart path that was kept,
+% and the single-request path that was ruled out.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % --- retained path -----------------------------------------------------------
+  \node[store, text width=20mm] (smb) at (11, 0)
+    {\textbf{\bi{Partage SMB}{SMB share}}\\ \bi{fichiers volumineux}{large files}};
+  \node[box, text width=27mm, minimum height=16mm] (reader) at (48, 0)
+    {\textbf{\bi{Lecture en flux}{Streamed read}}\\
+     \bi{fichier ouvert en mode binaire, lu bloc par bloc}
+        {file opened in binary mode, read block by block}};
+  \node[box strong, text width=27mm, minimum height=16mm] (upload) at (89, 0)
+    {\bi{Envoi multipart}{Multipart upload}\\ {\ttfamily\mdseries upload\_fileobj}};
+  \node[store, text width=17mm] (s3) at (137, 0)
+    {\textbf{AWS S3}\\ bucket};
+
+  \draw[flow] (smb) -- (reader);
+  \draw[flow] (reader) -- (upload);
+  \foreach \dy/\n in {5.5/1, 0/2, -5.5/n} {
+    \draw[flow strong] ([yshift=\dy mm]upload.east) -- ([yshift=\dy mm]s3.west)
+      node[edge label, pos=.46] {\bi{partie}{part} \n};
+  }
+
+  % the three steps of a multipart upload
+  \node[step number] (n1) at (37, -15) {1};
+  \node[note text, anchor=west] at (n1.east) {\bi{ouverture de l'envoi}{the upload is initiated}};
+  \node[step number] (n2) at (73, -15) {2};
+  \node[note text, anchor=west] at (n2.east) {\bi{parties envoyées en parallèle}{parts sent in parallel}};
+  \node[step number] (n3) at (120, -15) {3};
+  \node[note text, anchor=west] at (n3.east) {\bi{assemblage par S3}{S3 assembles the object}};
+
+  % --- path that was ruled out -------------------------------------------------
+  \node[box bad, text width=27mm, minimum height=16mm] (put) at (48, -37)
+    {{\ttfamily put\_object}\\ \bi{fichier lu en entier, une seule requête}
+                                 {whole file read, one single request}};
+  \node[box bad, text width=27mm, minimum height=16mm] (fail) at (89, -37)
+    {\textbf{MemoryError}\\ \bi{et 5 Go au plus par requête}{and 5 GB at most per request}};
+
+  \draw[flow dashed] (smb.south) |- (put.west);
+  \draw[flow dashed] (put) -- (fail);
+
+  % row titles
+  \node[group title, anchor=south west] at (0, 11) {\bi{MÉTHODE RETENUE}{METHOD KEPT}};
+  \node[group title, anchor=south west] at (33, -27) {\bi{MÉTHODE ÉCARTÉE}{METHOD RULED OUT}};
+\end{tikzpicture}

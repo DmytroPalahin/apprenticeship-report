@@ -1,0 +1,53 @@
+% Transfer times measured for each method, source file on the local disk and on the SMB share.
+% Values of the comparison table, converted to minutes.
+\begin{tikzpicture}[apr]
+  \begin{axis}[
+    apr axis,
+    xbar,
+    width=112mm, height=66mm,
+    bar width=3.4mm,
+    xmin=0, xmax=9,
+    xtick={0, 2, 4, 6, 8},
+    xlabel={\bi{Durée du transfert (minutes)}{Transfer time (minutes)}},
+    ymajorgrids=false, xmajorgrids,
+    symbolic y coords={smbclient, s3fs, uploadfile, fileobj},
+    ytick={smbclient, s3fs, uploadfile, fileobj},
+    yticklabels={
+      {{\ttfamily upload\_fileobj}\\ + {\ttfamily smbclient.open\_file}},
+      {{\ttfamily put\_file}\\ (fsspec, s3fs)},
+      {{\ttfamily upload\_file}\\ \bi{(chemin du fichier)}{(file path)}},
+      {{\ttfamily upload\_fileobj}\\ + {\ttfamily open}},
+    },
+    yticklabel style={align=right, text=aprink, font=\aprheadfont\scriptsize},
+    ytick style={draw=none},
+    enlarge y limits=0.17,
+    nodes near coords,
+    point meta=explicit symbolic,
+    every node near coord/.append style={font=\aprheadfont\scriptsize, text=aprink, anchor=west},
+    legend style={at={(0.5, 1.03)}, anchor=south, legend columns=2, /tikz/every even column/.append style={column sep=5mm}},
+    legend image code/.code={\fill[#1, draw=none] (0mm, -1.2mm) rectangle (3.4mm, 1.2mm);},
+    clip=false,
+  ]
+    \addplot[fill=aprmuted!45, draw=none, bar shift=2mm] coordinates {
+      (3.821,s3fs) [3 min 49 s]
+      (3.648,uploadfile) [3 min 39 s]
+      (3.601,fileobj) [3 min 36 s]
+    };
+    \addplot[fill=aprtheme, draw=none, bar shift=-2mm] coordinates {
+      (9,smbclient) []
+      (7.244,s3fs) [7 min 15 s]
+      (6.200,uploadfile) [6 min 12 s]
+      (5.593,fileobj) [5 min 36 s]
+    };
+    \legend{\bi{fichier sur le disque local}{file on the local disk},
+            \bi{fichier sur le partage SMB}{file on the SMB share}}
+
+    % the slowest bar runs off the scale
+    \draw[white, line width=1.4pt]
+      ([yshift=-4.1mm]axis cs:8.25,smbclient) -- ([yshift=0.1mm]axis cs:8.45,smbclient);
+    \draw[white, line width=1.4pt]
+      ([yshift=-4.1mm]axis cs:8.5,smbclient) -- ([yshift=0.1mm]axis cs:8.7,smbclient);
+    \node[font=\aprheadfont\scriptsize\bfseries, text=aprbad, anchor=west]
+      at ([yshift=-2mm]axis cs:9,smbclient) {> 20 min};
+  \end{axis}
+\end{tikzpicture}

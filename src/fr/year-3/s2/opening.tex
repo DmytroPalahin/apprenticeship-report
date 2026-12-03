@@ -1,0 +1,47 @@
+\chapter{Second semestre : outiller la plateforme, migrer SAS vers Python}\label{chap:y3s2}
+
+\chapterlead{De février à août 2026, la dernière période de l'alternance a suivi deux axes. Le premier prolonge un fil ouvert dès la première année : rendre la plateforme de développement plus lisible pour ceux qui y travaillent, cette fois avec deux extensions de VS Code. Le second accompagne une transformation de fond, la migration des programmes SAS vers Python, depuis l'inventaire du parc jusqu'à un système de migration assistée par GitHub Copilot.}
+
+La dernière période en entreprise s'est étendue du 17~février au 29~août 2026. Quatre missions l'ont structurée, menées en grande partie de front et réparties sur deux axes complémentaires.
+
+\textbf{Premier axe : la plateforme de développement interne.} Les membres du Data Lab développent dans \gls{code_server}, une version de \glslink{vscode}{VS Code} qui s'affiche dans le navigateur et s'exécute sur des serveurs partagés (\cref{sec:data-lab-platform}). Deux informations manquaient dans cet environnement : sur quel serveur la session tourne et pour combien de temps encore, puis quelle part des ressources du serveur est déjà consommée. J'y ai répondu par deux \glslink{vscode_extension}{extensions de VS Code}, qui affichent ces informations en permanence dans la \glslink{status_bar}{barre d'état} de l'éditeur (\cref{fig:y3s2-platform-status-bar}) :
+
+\begin{itemize}
+  \item \code{session-management} (\cref{mis:y3s2-session-management}) est un outil existant, dont j'ai repris et approfondi le développement dans le prolongement de la mission du semestre précédent (\cref{mis:y3s1-remote-servers-extension}). Cette extension indique le serveur \gls{jupyterhub} actif, le \glslink{worker}{worker} utilisé et le temps restant avant le prochain nettoyage automatique des processus, et prévient l'utilisateur quand cette échéance approche ;
+  \item \code{user-resource-monitoring} (\cref{mis:y3s2-resource-monitoring}) est un outil entièrement nouveau, que j'ai conçu de bout en bout. Cette extension suit en temps réel la consommation de processeur, de mémoire et de \gls{gpu}, pour l'utilisateur et pour le serveur entier, avec un code couleur et des alertes de saturation.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-platform-status-bar}
+  \caption{Les deux extensions du semestre dans la barre d'état de l'éditeur (vue schématique, valeurs d'exemple).}\label{fig:y3s2-platform-status-bar}
+\end{figure}
+
+Les deux extensions ont été déployées auprès de toute l'équipe, soit plus de trente data scientists et data analysts, qui les utilisent quotidiennement. Elles prolongent un travail sur les extensions de VS Code commencé dès la première année (\cref{mis:y1s2-vscode-extension}).
+
+\textbf{Second axe : la migration de SAS vers Python.} Face au coût croissant des licences \gls{sas} et à la montée en puissance de l'écosystème Python, Sogécap a entrepris de migrer son parc de programmes SAS vers Python. Ma contribution s'est faite en deux temps :
+
+\begin{itemize}
+  \item \textbf{l'inventaire} (\cref{mis:y3s2-sas-inventory}) : une base exhaustive des programmes \file{.sas} existants, enrichie de métadonnées techniques et d'indicateurs d'activité (dates d'exécution, historique GitLab, dépendances entre tables), pour donner aux responsables de quoi décider de l'ordre des migrations ;
+  \item \textbf{l'automatisation} (\cref{mis:y3s2-sas-migration}) : un système de migration assistée par \gls{copilot}, bâti sur des instructions spécialisées (les \glspl{skill_copilot}), un module de fonctions utilitaires partagées et des tests à deux niveaux qui contrôlent le code migré. Ce système a été livré avant la fin de l'alternance, et l'équipe l'a ensuite utilisé.
+\end{itemize}
+
+Ces quatre missions, résumées dans le~\cref{tab:y3s2-missions}, ont mobilisé des compétences très différentes : développement en \gls{typescript} et en Python, ingénierie de la donnée, conception d'un système d'automatisation assisté par intelligence artificielle, et dialogue avec des interlocuteurs métier. Le bilan du semestre (\cref{sec:y3s2-review}) revient sur ce qui les relie.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les quatre missions du semestre.}\label{tab:y3s2-missions}
+  \begin{tabularx}{\linewidth}{@{}LP{31mm}P{57mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{Période} & \hd{Outils principaux} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\hd{Axe 1 : plateforme de développement interne}} \\
+    Extension \code{session-management} : sessions JupyterHub (\cref{mis:y3s2-session-management}) & Février -- juin 2026 & TypeScript, API de VS Code, API REST de JupyterHub \\
+    Extension \code{user-resource-monitoring} : ressources système (\cref{mis:y3s2-resource-monitoring}) & Février -- juin 2026 & TypeScript, API de VS Code, Python, psutil, nvidia-smi \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Axe 2 : migration de SAS vers Python}} \\
+    Inventaire et analyse des programmes SAS (\cref{mis:y3s2-sas-inventory}) & Février -- juin 2026 & Python, pandas, GitPython, SAS Enterprise Guide, GitLab, Excel \\
+    Migration automatisée de SAS vers Python avec GitHub Copilot (\cref{mis:y3s2-sas-migration}) & Jusqu'en août 2026 & GitHub Copilot, Python, Polars, DuckDB, pytest \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

@@ -1,0 +1,30 @@
+% One filtering step of the comparison: for a given criterion, the values found on one side
+% only identify rows that cannot have a counterpart; they are set aside before the next criterion.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \node[store, text width=33mm] (sas) at (-36, 0)
+    {\textbf{\bi{Table SAS}{SAS table}}\\ \bi{valeurs distinctes du critère :}{distinct values of the criterion:} {\ttfamily\scriptsize lst\_sas}};
+  \node[store, text width=33mm] (lake) at (36, 0)
+    {\textbf{\bi{Table DataLake}{DataLake table}}\\ \bi{valeurs distinctes du critère :}{distinct values of the criterion:} {\ttfamily\scriptsize lst\_datalake}};
+
+  \node[box bad, text width=38mm] (onlysas) at (-52, -30)
+    {\textbf{\bi{Valeurs propres à SAS}{Values found in SAS only}}\\ {\ttfamily\scriptsize lst\_sas - lst\_datalake}};
+  \node[box good, text width=38mm] (both) at (0, -30)
+    {\textbf{\bi{Valeurs communes}{Shared values}}\\ {\ttfamily\scriptsize lst\_sas \& lst\_datalake}};
+  \node[box bad, text width=38mm] (onlylake) at (52, -30)
+    {\textbf{\bi{Valeurs propres au DataLake}{Values found in the DataLake only}}\\ {\ttfamily\scriptsize lst\_datalake - lst\_sas}};
+
+  \node[box accent, text width=38mm] (filesas) at (-52, -53)
+    {\bi{Lignes SAS écartées :}{SAS rows set aside:}\\ \bi{fichier du critère}{file of the criterion}};
+  \node[box, text width=38mm] (next) at (0, -53)
+    {\bi{Lignes conservées :}{Rows kept:}\\ \bi{critère suivant}{next criterion}};
+  \node[box accent, text width=38mm] (filelake) at (52, -53)
+    {\bi{Lignes DataLake écartées :}{DataLake rows set aside:}\\ \bi{fichier du critère}{file of the criterion}};
+
+  \draw[flow] (sas) -- (onlysas);
+  \draw[flow] (sas) -- (both);
+  \draw[flow] (lake) -- (both);
+  \draw[flow] (lake) -- (onlylake);
+  \draw[flow] (onlysas) -- (filesas);
+  \draw[flow strong] (both) -- (next);
+  \draw[flow] (onlylake) -- (filelake);
+\end{tikzpicture}

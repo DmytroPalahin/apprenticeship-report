@@ -1,0 +1,37 @@
+% Governance of Société Générale Assurances: board, general management, business and service divisions.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \node[box muted, minimum width=62mm] (board) at (0, 0)
+    {\bi{Conseil d'administration}{Board of directors}};
+  \node[note text, anchor=west, text width=40mm, align=flush left] at (36, 0)
+    {\bi{Comités spécialisés : audit, risques, rémunération}{Specialised committees: audit, risk, remuneration}};
+  \node[box strong, minimum width=62mm] (management) at (0, -14)
+    {\bi{Direction générale et comité exécutif}{General management and executive committee}};
+
+  % business divisions
+  \node[group title, anchor=south west] at (-74, -26.5) {\bi{PÔLES BUSINESS}{BUSINESS DIVISIONS}};
+  \foreach \txtfr/\txten [count=\i from 0] in {
+    {Développement Bancassurance et Digital}/{Bancassurance and Digital Development},
+    {International}/{International},
+    {Développement Partenariats et Entreprises}/{Partnerships and Corporate Development},
+    {Relation Client France}/{Customer Relations France}%
+  } {
+    \node[box, text width=62mm, minimum height=7.5mm, anchor=north west] (business\i) at (-74, -28 - 9.5*\i)
+      {\bi{\txtfr}{\txten}};
+  }
+
+  % service divisions
+  \node[group title, anchor=south west] at (6, -26.5) {\bi{PÔLES SERVICES}{SERVICE DIVISIONS}};
+  \foreach \txtfr/\txten [count=\i from 0] in {
+    {Finances, Investissements et Risques}/{Finance, Investments and Risk},
+    {Secrétariat général}/{General Secretariat},
+    {Ressources humaines}/{Human Resources},
+    {Ressources}/{Resources}%
+  } {
+    \node[box muted, text width=62mm, minimum height=7.5mm, anchor=north west] (service\i) at (6, -28 - 9.5*\i)
+      {\bi{\txtfr}{\txten}};
+  }
+
+  \draw[link] (board) -- (management);
+  \draw[link] (management.south) -- (0, -21) -| (-40, -24);
+  \draw[link] (0, -21) -| (40, -24);
+\end{tikzpicture}

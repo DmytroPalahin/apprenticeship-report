@@ -1,0 +1,40 @@
+% How VS Code reaches SAS through SASPy: the extension starts a Python process,
+% SASPy opens the session on the SAS server named by the connection profile.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \def\subtext{\aprheadfont\scriptsize\mdseries}% second line of a box
+  \tikzset{
+    file box/.style={box muted, text width=30mm, minimum height=11mm},
+  }
+
+  % editor side
+  \node[box strong, text width=30mm, minimum height=14mm] (ext) at (0, 0)
+    {\bi{Extension SAS}{SAS extension}\\ {\subtext\bi{éditeur, bibliothèques,\\ résultats}{editor, libraries,\\ results}}};
+  \node[file box] (settings) at (0, -24)
+    {\textbf{settings.json}\\ {\subtext\bi{profil de connexion}{connection profile}}};
+  \draw[flow] (settings) -- node[edge label, right=1mm, fill=none] {\bi{profil actif}{active profile}} (ext);
+
+  % Python relay
+  \node[box accent, text width=28mm, minimum height=14mm] (py) at (62, 0)
+    {\textbf{Python + SASPy}\\ {\subtext\bi{lancé par l'extension}{started by the extension}}};
+  \node[file box, text width=28mm] (cfg) at (62, -24)
+    {\textbf{\bi{Configuration SASPy}{SASPy configuration}}\\ {\subtext\bi{désignée par le profil}{named by the profile}}};
+  \draw[flow] (cfg) -- (py);
+
+  % SAS servers
+  \node[store, text width=18mm] (linux) at (116, 9) {\textbf{SAS}\\ {\subtext Linux}};
+  \node[store, text width=18mm] (windows) at (116, -11) {\textbf{SAS}\\ {\subtext Windows}};
+
+  % exchanges
+  \draw[flow] ([yshift=2.2mm]ext.east) -- node[edge label, above, fill=none] {\bi{code SAS}{SAS code}} ([yshift=2.2mm]py.west);
+  \draw[flow] ([yshift=-2.2mm]py.west) -- node[edge label, below, fill=none] {\bi{journal, résultats}{log, results}} ([yshift=-2.2mm]ext.east);
+  \draw[flow] (py.east) -- (linux.west);
+  \draw[flow] (py.east) -- (windows.west);
+  \node[edge label, fill=none] at (91.5, -12) {\bi{session SAS}{SAS session}};
+
+  \begin{scope}[on background layer]
+    \node[group, fit=(ext) (settings)] (editor) {};
+    \node[group, fit=(linux) (windows)] (servers) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (editor.north west) {VS CODE (CODE-SERVER)};
+  \node[group title, anchor=south west] at (servers.north west) {\bi{SERVEURS SAS}{SAS SERVERS}};
+\end{tikzpicture}

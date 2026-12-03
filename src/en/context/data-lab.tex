@@ -1,0 +1,51 @@
+\chapter{The Data Lab and its technical environment}\label{chap:data-lab}
+
+\chapterlead{All the missions of this report were carried out in the same team and, for the most part, on the same platform. Presenting them once and for all avoids describing them again in each mission.}
+
+\section{The Data Lab team}\label{sec:data-lab-team}
+
+The \textbf{Data Lab} is the Sogécap team that puts data at the service of the insurance business. Its activity covers three fields: data science, data engineering and data analysis.
+
+Its work aims first at the \textbf{optimisation of internal processes}: automatic categorisation of e-mails, automatic recognition of documents, verification of bank declarations, handling of group health insurance claims, fraud detection. It also aims at \textbf{improving the customer experience}: personalised offers, automatic compensation, simpler and faster customer journeys.
+
+The team reports to the Data Hub, the department that brings together the data-related activities, alongside the team in charge of the Data Lake (\cref{fig:context-data-lab-organisation}). It gathers complementary profiles: data scientists, data engineers, operations specialists (DataOps), business analysts who work closely with the business teams, and several apprentices. I worked there under the responsibility of my company mentor, the team's tech lead, in regular contact with the heads of the Data Lab and with the colleagues concerned by each mission.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-data-lab-organisation}
+  \caption{The Data Lab within the Data Hub, presented by role.}\label{fig:context-data-lab-organisation}
+\end{figure}
+
+\section{The technical environment}\label{sec:data-lab-platform}
+
+The Data Lab works on an internal platform whose main components, shown in \cref{fig:context-platform}, recur throughout this report. Users access it from their browser; their programs read and write the company's data.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-platform}
+  \caption{The technical environment of the Data Lab: development platform, data and tooling.}\label{fig:context-platform}
+\end{figure}
+
+\subsection{A development platform in the browser}
+
+The members of the team do not develop on their workstation but on shared servers, which they access from their browser. \glslink{jupyterhub}{JupyterHub} is the gateway: it authenticates users, opens their sessions and distributes them across compute servers, the \glslink{worker}{workers}, which provide processors, memory and, for some of them, \glslink{gpu}{GPUs}. Because these resources are shared, an automatic cleanup periodically removes processes that are idle or too old.
+
+In their session, users have \glslink{jupyter}{Jupyter} notebooks and, above all, \glslink{code_server}{code-server}, a version of \glslink{vscode}{VS Code} that runs on the server and is displayed in the browser~\cite{code_server_docs}. The editor is enriched with \glslink{vscode_extension}{VS Code extensions}: those of the community, and more than thirty-five in-house extensions that adapt the tool to the team's needs. About forty people use this platform.
+
+Keeping this environment alive, that is, updating it, equipping it with tools and making it safer and clearer for its users, is the first thread of my work-study programme.
+
+\subsection{Two worlds of data}
+
+The company's data lives in two worlds. The first is \glslink{sas}{SAS}, the legacy platform: for years, statistical and actuarial studies were written in SAS, often from the \glslink{sas_eguide}{SAS Enterprise Guide} interface, and a large estate of programs still depends on it. The second is the \textbf{DataLake}, built on \glslink{aws_s3}{AWS S3} object storage, to which data and processing are gradually migrating, with Python as the reference language.
+
+The coexistence of these two worlds, then the move from one to the other, form the third thread of this report: a consistency check between a SAS table and its copy in the DataLake, the transfer of files to S3, the inventory of the SAS estate, and finally the assisted migration of the programs to Python. \glslink{postgresql}{PostgreSQL} databases complete the landscape for application data, such as that of the callbot.
+
+\subsection{The shared tooling}
+
+The team's code is versioned in GitLab, where \glslink{gitlab_ci}{GitLab CI} automates checks and deployments. Data science projects are structured with \glslink{kedro}{Kedro} and tracked with MLflow, two tools that I studied as soon as I arrived (\cref{mis:y1s1-kedro,mis:y1s1-mlflow}). Dashboards are built with Apache Superset.
+
+\section{My place in the team}\label{sec:data-lab-role}
+
+My position as an apprentice Data Engineer / MLOps placed me at the junction of these subjects: I did not train the team's models, I worked on what surrounds them. This covers the environment in which the data scientists develop, the data they use and its quality, the tools that save them time, and the analysis of systems already in production.
+
+This position changed over the years. In the first year, the subjects were well framed and served first of all to train me; in the second year, I carried out missions from end to end, from the need to the delivery; in the third year, I designed solutions intended to be used by the whole team and to outlast me. The year reviews come back to this progression.

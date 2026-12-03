@@ -1,0 +1,61 @@
+% Calendar of the twelve company periods (P1 to P12), one row per academic year.
+%
+% x: days since 1 October, on a common 365-day year, so that the three rows share the month grid.
+%    A bar runs from the first to the last day of a period (dates of the liaison sheets).
+% y: millimetres.
+\begin{tikzpicture}[apr, x=0.355mm, y=1mm]
+  % --- month grid ------------------------------------------------------------------------------
+  \foreach \from/\days/\fr/\en in {
+    0/31/oct./Oct, 31/30/nov./Nov, 61/31/déc./Dec, 92/31/janv./Jan, 123/28/févr./Feb,
+    151/31/mars/Mar, 182/30/avr./Apr, 212/31/mai/May, 243/30/juin/Jun, 273/31/juil./Jul,
+    304/31/août/Aug, 335/30/sept./Sep%
+  } {
+    \draw[aprline, line width=0.4pt] (\from, 0) -- (\from, -45.5);
+    \node[note text, anchor=south, text height=1.5ex, text depth=.5ex] at ({\from + \days / 2}, 0.3) {\bi{\fr}{\en}};
+  }
+  \draw[aprline, line width=0.4pt] (365, 0) -- (365, -45.5);
+
+  % --- one row per academic year: label and school band -----------------------------------------
+  % the last band stops with the apprenticeship, on 29 August 2026
+  \foreach \yc/\colour/\years/\fr/\en/\last in {
+    -5/apryearone/2023--2024/{1\textsuperscript{re} année}/{Year 1}/365,
+    -21/apryeartwo/2024--2025/{2\textsuperscript{e} année}/{Year 2}/365,
+    -37/apryearthree/2025--2026/{3\textsuperscript{e} année}/{Year 3}/333%
+  } {
+    \fill[aprsurface, draw=aprline, line width=0.4pt, rounded corners=1.5pt]
+      (0, \yc - 3.2) rectangle (\last, \yc + 3.2);
+    \node[anchor=east, align=right, inner sep=0pt, font=\aprheadfont\scriptsize, text=aprmuted]
+      at (-10, \yc) {{\footnotesize\bfseries\color{\colour}\years}\\\bi{\fr}{\en}};
+  }
+
+  % --- company periods ---------------------------------------------------------------------------
+  \foreach \id/\from/\to/\yc/\colour/\dates in {
+    1/1/34/-5/apryearone/{02/10 -- 03/11},
+    2/71/97/-5/apryearone/{11/12 -- 05/01},
+    3/134/159/-5/apryearone/{12/02 -- 08/03},
+    4/189/219/-5/apryearone/{08/04 -- 07/05},
+    5/263/334/-5/apryearone/{21/06 -- 30/08},
+    6/6/31/-21/apryeartwo/{07/10 -- 31/10},
+    7/69/95/-21/apryeartwo/{09/12 -- 03/01},
+    8/139/207/-21/apryeartwo/{17/02 -- 25/04},
+    9/268/354/-21/apryeartwo/{26/06 -- 19/09},
+    10/19/45/-37/apryearthree/{20/10 -- 14/11},
+    11/75/101/-37/apryearthree/{15/12 -- 09/01},
+    12/139/333/-37/apryearthree/{17/02 -- 29/08}%
+  } {
+    \fill[\colour, rounded corners=1.5pt] (\from, \yc - 3.2) rectangle (\to, \yc + 3.2);
+    \node[font=\aprheadfont\scriptsize\bfseries, text=white, inner sep=0pt]
+      at ({(\from + \to) / 2}, \yc) {P\id};
+    \node[note text, anchor=north, fill=white, inner sep=1pt]
+      at ({(\from + \to) / 2}, \yc - 4.1) {\dates};
+  }
+
+  % --- legend --------------------------------------------------------------------------------------
+  \foreach \offset/\colour in {0/apryearone, 7/apryeartwo, 14/apryearthree} {
+    \fill[\colour, rounded corners=1pt] (\offset, -52.4) rectangle (\offset + 6, -49.6);
+  }
+  \node[note text, anchor=west] at (22, -51) {\bi{en entreprise}{in the company}};
+  \fill[aprsurface, draw=aprline, line width=0.4pt, rounded corners=1pt]
+    (100, -52.4) rectangle (120, -49.6);
+  \node[note text, anchor=west] at (122, -51) {\bi{à l'école}{at school}};
+\end{tikzpicture}

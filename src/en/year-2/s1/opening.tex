@@ -1,0 +1,37 @@
+\chapter{First semester: upgrading, connecting, measuring}\label{chap:y2s1}
+
+\chapterlead{From summer 2024 to January 2025, I moved from writing an extension to maintaining the editor itself: the version of VS Code that the whole team uses, its catalogue of extensions, then access to SAS from that same editor. The semester ended on the data side, with an analysis of the callbot's failures.}
+
+This chapter covers three company periods, separated by classes at Sup Galilée: summer 2024, from 21~June to 30~August; October 2024, from the 7th to the 31st; and the end of the year, from 9~December 2024 to 3~January 2025. For the school, the first of these is the last period of the first year. I attach it to this semester because it started the semester's first two missions, as~\cref{fig:y2s1-timeline} shows.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-timeline}
+  \caption{The three company periods of the semester and the time each mission took within them. The last row is a first piece of work on the credentials management page, the subject of the following semester.}\label{fig:y2s1-timeline}
+\end{figure}
+
+Two of the three missions concern the Data Lab's development platform, presented in~\cref{sec:data-lab-platform}: a VS Code served in the browser by code-server. In the first year, I had added an extension to it (\cref{mis:y1s2-vscode-extension}). This time, I worked one level lower. The editor and all its extensions first had to be brought to a recent version without breaking anything (\cref{mis:y2s1-platform-upgrade}). I then took over an existing extension, the SAS one, to give it a connection mode suited to our environment (\cref{mis:y2s1-sas-connection}).
+
+The third mission returns to data. The dashboard built in the first year made it possible to track the callbot's indicators (\cref{mis:y1s2-callbot-dashboard}); what remained was to understand why the callbot failed on some calls. To do so, I reconciled two data tables (\cref{mis:y2s1-callbot-performance}), the first step of an evaluation completed in the third year (\cref{mis:y3s1-callbot-evaluation}). \Cref{tab:y2s1-missions} brings the three missions together.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions of the first semester of the second year.}\label{tab:y2s1-missions}
+  \begin{tabularx}{\linewidth}{@{}P{58mm}P{36mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Period} & \hd{Main tools} \\
+    \midrule
+    Upgrading VS Code and its extensions on the platform (\cref{mis:y2s1-platform-upgrade})
+      & Summer 2024, then October 2024
+      & code-server, VS Code, JupyterLab, installation scripts \\
+    SAS connection in VS Code (\cref{mis:y2s1-sas-connection})
+      & Summer 2024; documentation and demonstration in October 2024
+      & TypeScript, VS Code API, SAS extension, SASPy, JSON \\
+    Performance analysis of the Zaion callbot (\cref{mis:y2s1-callbot-performance})
+      & December 2024 -- January 2025
+      & Python, pandas, Matplotlib, Jupyter \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These three missions have one thing in common: none of them started from a blank page. Each time there was something existing to understand before touching it, whether a catalogue of extensions, the code of a public extension or two separate data tables. This is what sets this semester apart from the first year, when I was learning tools; here, I learned to work on systems that other people use.

@@ -1,0 +1,53 @@
+% First year, first semester: review.
+\section{Semester review}\label{sec:y1s1-review}
+
+\subsection{What the semester produced}
+
+In two periods and about two months on site, this first semester did its job: making me able to work with the tools and the data of the Data Lab. It comes down to four gains.
+
+\begin{itemize}
+  \item \textbf{Two frameworks studied and practised.} I learned to read and write a Kedro pipeline (\cref{mis:y1s1-kedro}), then to track model training runs in MLflow (\cref{mis:y1s1-mlflow}), on several test projects that linked the two tools.
+  \item \textbf{A training course.} Two days with the vendor gave me the basics of SAS and of its macro language (\cref{mis:y1s1-sas-training}).
+  \item \textbf{A first analysis useful to the team.} The comparison of a SAS table and its copy in the DataLake (\cref{mis:y1s1-table-comparison}) established that the two versions shared 3{,}203{,}227 identical rows, with 0.01\% of rows with no equivalent on one side and 0.18\% on the other, and handed the divergent rows over to the DataLake team.
+  \item \textbf{Knowledge of the context.} The induction introduced me to the Group, Société Générale Assurances, Sogécap and life insurance, a field that the school's economics courses also covered.
+\end{itemize}
+
+\subsection{Skills gained}
+
+\Cref{tab:y1s1-skills} links these activities to the skills of the school's framework, with the durations I had declared in the liaison sheets of the two periods.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Skills of the framework worked on during the semester.}\label{tab:y1s1-skills}
+  \begin{tabularx}{\linewidth}{@{}P{43mm}LP{31mm}@{}}
+    \toprule
+    \hd{Skill} & \hd{Activity} & \hd{Duration} \\
+    \midrule
+    C0.1 Knowing the company and the world of work & Induction: online training, presentation of the Group, of Sogécap and of life insurance & 2 to 3 days \\
+    \addlinespace[2pt]
+    C4.3 Software integration & Study of Kedro, MLflow and kedro-mlflow; mini-projects & 1.5 to 2 weeks \\
+    \addlinespace[2pt]
+    C3.2 Information processing & Comparison of the SAS and DataLake tables, in Python and SQL & 1.5 to 2 weeks, then 1 to 1.5 weeks \\
+    \addlinespace[2pt]
+    C3.2 Information processing & Training in the SAS language and its macro language & 2 days \\
+    \addlinespace[2pt]
+    C4.3 Software integration & First steps in the development of a VS Code extension & 1 to 1.5 weeks \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These activities echoed what the school taught. The programming courses in Python and SQL provided the basics of table manipulation that the comparison applied at scale. The logic of the SAS macro language, factoring out and parameterising a process, was the one we applied in class to improve our code.
+
+\subsection{Difficulties and lessons learned}
+
+The semester was dense: in two months, I had to discover a company, a team, two frameworks, a language and a first set of real data. The way of working that served me best remained the same from one subject to the next: read the documentation, then immediately build a small project that forces me to use it. It was by writing a two-node pipeline that I understood Kedro, and by comparing ten runs that I understood the value of MLflow.
+
+The table comparison taught me something else: the rigour that a figure demands. Stating that two tables agree to within 0.18\% requires having defined what is being compared, handled the duplicates and kept track of every discarded row.
+
+Finally, this semester confirmed my direction. My interest in data engineering and in \glslink{mlops}{MLOps} came out of it stronger.
+
+\subsection{Towards the second semester}
+
+The second period also started a change of technology. With my company mentor, I began to develop an extension for VS Code aimed at the YAML files that describe the datasets and models of a project: the idea was to visualise and configure them quickly, throughout the model training cycle. After Python and SAS, I therefore had to discover TypeScript and JavaScript, and understand how an extension is built.
+
+This first attempt, a direct continuation of the study of Kedro and MLflow, opened a path. From the second semester onwards, the development of extensions for VS Code became one of the threads of my work-study programme, this time with a precise need and identified users (\cref{mis:y1s2-vscode-extension}).

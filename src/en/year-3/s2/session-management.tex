@@ -1,0 +1,184 @@
+\mission[The session-management extension]{The session-management extension: JupyterHub sessions}{y3s2-session-management}
+
+\missioncard{
+  period       = {February to June 2026},
+  context      = {The sessions of the platform run on several JupyterHub workers, where an automatic cleanup periodically terminates the processes. Nothing in the editor said where one was working or how much time was left.},
+  objective    = {Display permanently in the VS Code status bar the active server, the worker and the time left before the next cleanup, and warn the user when the deadline approaches.},
+  role         = {Takeover and further development of an existing extension: design, development in TypeScript and deployment on the platform.},
+  team         = {The users of the platform: more than thirty data scientists and data analysts.},
+  stack        = {TypeScript, VS Code API, JupyterHub REST API, code-server, JSON, GitLab},
+  deliverables = {\code{session-management} extension published on the internal marketplace and deployed for the whole team: status bar indicator, detailed tooltip, threshold notification.},
+  skills       = {C4.3 Software integration},
+}
+
+\subsection{Context and objectives}
+
+On the Data Lab platform, everyone develops in \glslink{code_server}{code-server} from their browser, and their session runs on one of the \glslink{worker}{workers} that \glslink{jupyterhub}{JupyterHub} makes available, some of them equipped with \glslink{gpu}{GPUs}~\cite{jupyterhub_docs}. This flexibility had two drawbacks, which the editor did not show.
+
+\begin{itemize}
+  \item \textbf{Confusion between environments.} With several windows or several sessions open, nothing indicated which server the active session was running on. It was therefore possible to start a job on the wrong server or to modify files in the wrong environment.
+  \item \textbf{Interruption of long jobs.} To free the shared resources, an \glslink{cleanup}{automatic cleanup} periodically terminates the processes of the servers. This mechanism is necessary, but it gave no warning: a user could start a model training run of six to eight hours when only four remained before the cleanup, and lose all the work in progress.
+\end{itemize}
+
+The previous semester's mission (\cref{mis:y3s1-remote-servers-extension}) had established the principle: show the server and the deadline in the editor. This semester, I took over the development of the extension and extended it to integrate the management of JupyterHub sessions, the display of the time left before the cleanup and a notification system. Without the user having to do anything, the extension had to answer two questions: \enquote{where am I working?} and \enquote{do I have time to start this job?}
+
+\subsection{Architecture of the extension}
+
+The extension is written in \glslink{typescript}{TypeScript}~\cite{typescript_docs} and relies on the official VS Code \glslink{api}{APIs}~\cite{vscode_api}. One point of the code-server architecture guided its design: extensions do not run there in the browser, but on the server, in the \glslink{extension_host}{extension host}~\cite{vscode_extension_host}. The code of the extension therefore runs inside the user's JupyterHub session and can read its \glslink{env_var}{environment variables} directly. They make up its configuration (\cref{tab:y3s2-session-environment}); the last three have a default value, which the extension applies when the variable is absent.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Environment variables read by the extension.}\label{tab:y3s2-session-environment}
+  \begin{tabularx}{\linewidth}{@{}P{56mm}LP{17mm}@{}}
+    \toprule
+    \hd{Variable} & \hd{Role} & \hd{Default} \\
+    \midrule
+    \code{JUPYTERHUB\_SERVER\_NAME} & Name of the active server & \\
+    \code{WORKER} & Host name of the worker that runs the session & \\
+    \code{AVAILABLE\_WORKERS} & List of the available workers, with their display name & \\
+    \code{JUPYTERHUB\_API\_URL}, \code{JUPYTERHUB\_USER}, \code{JUPYTERHUB\_API\_TOKEN} & Address of the JupyterHub API, user and access token of the session & \\
+    \code{SERVER\_LIFESPAN\_SEC} & Lifespan of a server & 48~h \\
+    \code{SERVER\_STOP\_HOUR} & Hour of the automatic cleanup & 4~a.m. \\
+    \code{NOTIFICATION\_THRESHOLD\_SEC} & Time left below which the user is warned & 20~h \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The processing follows the flow of~\cref{fig:y3s2-session-architecture}. The \code{buildServerInfo()} function is at its heart: it gathers the information about the session and looks for the start time of the server, on which the whole calculation depends. Two sources are possible.
+
+\begin{itemize}
+  \item \textbf{The JupyterHub API, first.} The extension queries this REST API over HTTPS~\cite{jupyterhub_rest_api}, with the \glslink{token}{token} that JupyterHub provides to each session, and obtains the exact start time.
+  \item \textbf{A local \glslink{fallback}{fallback}.} If the API does not respond (network unavailable, token expired), the extension takes the current time as an estimate of the start. The display thus remains available in all circumstances, and the tooltip indicates that the time is \enquote{estimated}.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-session-architecture}
+  \caption{Data flow of the \code{session-management} extension.}\label{fig:y3s2-session-architecture}
+\end{figure}
+
+From this start time, \code{computeExpectedStop()} then derives the time of the next cleanup, and the display is updated by \code{refreshStatusBar()}. This complete cycle is run again every 60~seconds.
+
+\subsection{Calculating the deadline}
+
+The cleanup does not simply occur \enquote{48~hours after the start}. A server has a lifespan, and it is then stopped the next time the cleanup hour comes round, which is set to 4~a.m. by default. The calculation reproduces this rule in two steps (\cref{lst:y3s2-compute-expected-stop}): it adds the lifespan to the start time, then moves forward hour by hour until the cleanup hour.
+
+\begin{codeblock}{typescript}{Calculation of the time of the next automatic cleanup.}{lst:y3s2-compute-expected-stop}
+function computeExpectedStop(
+        startedAt: Date,
+        lifespanSec: number,
+        stopHour: number): Date {
+
+    // Add the lifespan to the start time
+    let expected = new Date(startedAt.getTime() + lifespanSec * 1000);
+
+    // Move forward hour by hour until the cleanup hour is reached
+    while (expected.getHours() !== stopHour) {
+        expected = new Date(expected.getTime() + 3600 * 1000);
+    }
+    return expected;
+}
+\end{codeblock}
+
+\Cref{fig:y3s2-session-timeline} walks through this calculation on an example. A server started on a Monday at 6~p.m. reaches the end of its lifespan on the Wednesday at 6~p.m.; the cleanup is therefore expected on the Thursday at 4~a.m., ten hours later. The time left that is displayed is the gap between this deadline and the present moment, brought back to zero if it becomes negative.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-session-timeline}
+  \caption{From the start of the server to the automatic cleanup, with the default settings (example).}\label{fig:y3s2-session-timeline}
+\end{figure}
+
+This calculation shows why the API comes first. With the exact start time, the deadline displayed is the one that the platform will apply. With the local fallback, the extension reasons as if the server had just started: the estimate is optimistic by construction, and the tooltip therefore presents it as such.
+
+\subsection{Notification as the deadline approaches}
+
+Displaying the time left is not enough if nobody looks at the status bar at the right moment. At each refresh, the \code{checkAndNotifyIfTimeRunningOut()} function therefore compares the time left with a threshold, 20~hours by default. When it is crossed, VS Code displays a warning that recalls the worker and the server concerned, the time left and the expected time of the cleanup. The threshold is counted in hours and not in minutes: the alert must arrive while there is still time to save one's work, to give up a long job or to reschedule it.
+
+Since the check takes place every minute, a naive comparison would have sent the same warning sixty times an hour. A flag, \code{hasNotifiedBelowThreshold}, records that it has been sent: the warning is issued only when the threshold is crossed, and the flag is reset only if the time left goes back above it, for example after a new server has started (\cref{fig:y3s2-session-notification}). This restraint is in line with the recommendations of VS Code, which ask that notifications not be repeated~\cite{vscode_notifications}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-session-notification}
+  \caption{Logic of the notification: a single warning each time the threshold is crossed.}\label{fig:y3s2-session-notification}
+\end{figure}
+
+\subsection{Results}
+
+The extension was published on the internal marketplace of the platform and deployed for the whole team, which uses it every day without having changed its working habits. \Cref{tab:y3s2-session-interface} summarises what it shows.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{What the extension displays.}\label{tab:y3s2-session-interface}
+  \begin{tabularx}{\linewidth}{@{}P{34mm}L@{}}
+    \toprule
+    \hd{Element} & \hd{Content} \\
+    \midrule
+    Status bar & Compact text that is always visible, for example \code{mlops - worker3 | Time left: 18h 42m}: name of the server, short name of the worker and time left, preceded by a server icon \\
+    \glslink{tooltip}{Tooltip}, on hover & Full name of the server, host name and display name of the worker, start time (exact or estimated), time of the next cleanup, time left in days, hours and minutes \\
+    Notification & A single warning when the time left falls below the threshold \\
+    Session without a server & The text \code{No JupyterHub server}, rather than an indicator that disappears \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The benefits observed are qualitative; I have no measured figure to attach to them.
+
+\begin{itemize}
+  \item \textbf{No more confusion between environments}: the active server and worker can be read at a glance, in every window.
+  \item \textbf{Long jobs decided with full knowledge of the facts}: before starting a calculation of several hours, the user knows whether it will finish before the cleanup. Unexpected interruptions of critical jobs have clearly decreased in the team since the deployment.
+  \item \textbf{A display that does not break down}: thanks to the local fallback, the indicator remains present even when the JupyterHub API is unavailable.
+\end{itemize}
+
+\begin{confidentiality}
+  The original report showed the page of this extension and that of the next one, photographed on screen. A login identifier was visible on them: these images are not reproduced, and~\cref{fig:y3s2-platform-status-bar} gives the essentials with example values.
+\end{confidentiality}
+
+\subsection{Difficulties and lessons learned}
+
+\textbf{Warning only once.} The main functional difficulty was the repetition of the notifications, described above. It reminded me that a useful alert is a rare one: repeated every minute, it would have been switched off by its recipients.
+
+\textbf{Planning for the degraded case from the design stage.} The API unavailable, the variable absent, the session without a server: each of these cases has an explicit answer, and none of them makes the indicator disappear. For a tool that people consult without thinking about it, this constancy matters as much as accuracy, provided the tool says when the value displayed is only an estimate.
+
+\textbf{Reading a variable that is not \glslink{json}{JSON}.} The display had to show a readable worker name, not its host name. The mapping exists in the \code{AVAILABLE\_WORKERS} variable, but in the form of a list written the Python way, made of dictionaries with single quotes: \code{[\{'ip\_host': '...', 'worker\_display\_name': '...'\}, ...]}. This is not valid JSON, and the usual parsing functions of JavaScript reject it. I therefore extracted the information with two \glslink{regex}{regular expressions} (\cref{lst:y3s2-worker-display-name}): the first isolates each dictionary, the second reads the value of a key. The active worker is found by its address, then its display name is shortened to the part that follows the first hyphen, so that it fits in the status bar.
+
+\begin{codeblock}{typescript}{Resolving the display name of the active worker from \code{AVAILABLE\_WORKERS}.}{lst:y3s2-worker-display-name}
+function findWorkerDisplayNameFromAvailableWorkers(
+        workerHost: string,
+        raw: string): string | undefined {
+
+    if (!workerHost || !raw) { return undefined; }
+
+    // Extract each Python-like dictionary {key: 'val', ...}
+    const dicts = raw.match(/\{[^}]*\}/g);
+    if (!dicts) { return undefined; }
+
+    for (const d of dicts) {
+        const ip = extractSingleQuotedValue(d, "ip_host");
+        if (!ip) { continue; }
+        if (ip.trim() === workerHost.trim()) {
+            return extractSingleQuotedValue(
+                d, "worker_display_name")?.trim();
+        }
+    }
+    return undefined;
+}
+
+// Extracts the value of a key from a 'key': 'value' block
+function extractSingleQuotedValue(
+        block: string, key: string): string | undefined {
+    const re = new RegExp(
+        String.raw`'${escapeRegExp(key)}'\s*:\s*'([^']*)'`);
+    return re.exec(block)?.[1];
+}
+\end{codeblock}
+
+\textbf{Possible developments identified.} At the end of the mission, two possible developments were noted from the users' feedback, without being carried out: allowing a session to be extended manually before the cleanup, with the agreement of an administrator, and offering a centralised dashboard of the available servers.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item The server, the worker and the time left before the automatic cleanup are permanently visible in the editor of the whole team, and a single notification warns when fewer than 20~hours remain.
+    \item The extension gives priority to the exact start time, provided by the \mbox{JupyterHub} API, and falls back on a local estimate, flagged as such, when the API does not respond.
+    \item I learned there how to integrate a tool into an existing platform, working with what it exposes: environment variables, a REST API, formats that are not always standard.
+    \item The monitoring of server resources, which complements this information about time, was the subject of a separate extension (\cref{mis:y3s2-resource-monitoring}).
+  \end{itemize}
+\end{takeaways}

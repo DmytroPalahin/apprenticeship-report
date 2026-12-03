@@ -1,0 +1,29 @@
+name: Error in the report
+description: A typo, a broken link or reference, a wrong figure, a layout problem
+labels: [report]
+body:
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Français
+        - English
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page of the PDF, or chapter and section
+      placeholder: "p. 42, section 5.2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Quote the text, or attach a screenshot of the page
+    validations:
+      required: true

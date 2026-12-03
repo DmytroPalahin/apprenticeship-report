@@ -1,0 +1,74 @@
+\section{Semester review}\label{sec:y3s1-review}
+
+This first semester of the third year was one of completions: a study brought to its conclusion, a tool consolidated, another put in the hands of the team. The three missions share neither their subject nor their technique, but each takes up earlier work and pushes it one step further.
+
+\subsection{What was delivered}
+
+\Cref{tab:y3s1-deliverables} brings together the deliverables and the main result of each mission.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Deliverables and results of the semester.}\label{tab:y3s1-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}LL@{}}
+    \toprule
+    \hd{Mission} & \hd{Delivered} & \hd{Main result} \\
+    \midrule
+    Callbot evaluation (\cref{mis:y3s1-callbot-evaluation})
+      & Call matching method, confusion matrix of the call reasons, summary presentation, three recommendations.
+      & About 80\% of the call reasons recognised on the matched calls; 71.8\% of calls matched for the RCC -- complementary database pair, 13.1\% for RCV -- main database. \\
+    \addlinespace
+    Credentials interface (\cref{mis:y3s1-credentials-evolution})
+      & New version: structured display, search, key generation, encrypted export, logging, sessions with a limited lifetime.
+      & About 40\% less time to find and modify a credential; more than 60\% fewer input errors. \\
+    \addlinespace
+    VS Code extension (\cref{mis:y3s1-remote-servers-extension})
+      & Extension deployed on the internal registry, with its installation guide and its documentation.
+      & Server in use and time left permanently visible; marked drop in the unexpected interruptions of long-running jobs. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Skills applied}
+
+The liaison sheets of the semester link these missions to four skills of the Sup Galilée framework (\cref{tab:y3s1-skills}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Skills of the framework applied during the semester.}\label{tab:y3s1-skills}
+  \begin{tabularx}{\linewidth}{@{}P{47mm}P{33mm}L@{}}
+    \toprule
+    \hd{Skill} & \hd{Mission} & \hd{What was practised} \\
+    \midrule
+    C3.2 Information processing
+      & Callbot evaluation
+      & Exploration of two sources, record matching, statistical analysis, visualisation. \\
+    C3.3 Information and web security
+      & Credentials interface
+      & Server-side encryption and decryption, sessions, logging, web interface. \\
+    C4.3 Software integration
+      & VS Code extension
+      & TypeScript extension integrated into the editor, then deployed on the internal registry. \\
+    C0.3 Communicating within a team
+      & Callbot evaluation, VS Code extension
+      & Progress meetings, reporting to business and technical teams, documentation. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Beyond the framework, the semester strengthened three areas of know-how. In \textbf{data science}: evaluating a system against a reference, matching sources without a common key, presenting results to business stakeholders. In \textbf{secure development}: encryption and the design of interfaces that their users adopt. In \textbf{tooling}: reading the state of a remote environment and displaying it in the editor. Added to this was a more autonomous way of working: organising my priorities, documenting what I deliver and presenting my results clearly.
+
+\subsection{Difficulties and lessons learned}
+
+\begin{itemize}
+  \item \textbf{To measure is first to delimit.} For the callbot, the final figure depended entirely on the way two sources without a common identifier were linked. A result is only worth something if one says what share of the data it covers.
+  \item \textbf{Evolving is a different craft from creating.} Taking up the credentials interface meant preserving what existed, proceeding in small tested steps, and listening to those who used it before writing a single line.
+  \item \textbf{A piece of information is worth the moment at which it arrives.} The extension reveals nothing that the infrastructure did not already know. It says it in the right place and early enough for the user still to be able to decide.
+\end{itemize}
+
+These three lessons, which I believe are transferable, converge: technical mastery is not enough without a fine understanding of the need and without the ability to explain oneself to those for whom the work is intended, whether they are advisors, developers or business managers.
+
+\subsection{Towards the second semester}
+
+At the end of the semester, each mission left avenues open. For the callbot: a finer temporal analysis, a segmentation by customer profile and models able to anticipate recognition failures; the study carried out during the work-study programme, for its part, ends with this evaluation. For the credentials interface: a relational database, multi-factor authentication, roles and a REST API. For the extension: a more complete monitoring of resources and a dashboard of the servers.
+
+It was the third path that the second semester extended. The extension was taken up there under the name \code{session-management} (\cref{mis:y3s2-session-management}) and complemented by a second extension, dedicated to the resources of the servers (\cref{mis:y3s2-resource-monitoring}). The following semester also opened the largest undertaking of these three years: the inventory of the SAS programs (\cref{mis:y3s2-sas-inventory}) and their migration to Python (\cref{mis:y3s2-sas-migration}).

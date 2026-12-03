@@ -1,0 +1,88 @@
+\mission{Performance analysis of the Zaion callbot}{y2s1-callbot-performance}
+
+\missioncard{
+  period       = {December 2024 -- January 2025 (one and a half to two weeks)},
+  context      = {Follow-up to the first-year work on the callbot: it remained to understand why some customers were not detected or not served well.},
+  objective    = {Reconcile two data tables related to the callbot to spot its failures, look for their causes and propose avenues for improvement.},
+  role         = {Data preparation, joins and filters, analysis by customer segment, visualisations and recommendations.},
+  team         = {My company mentor.},
+  stack        = {Python, pandas, Matplotlib, Jupyter, GitLab},
+  deliverables = {Consolidated table, analysis of the failure cases by customer segment, recommendations.},
+  skills       = {C3.2 Information processing},
+  status       = {First analysis delivered; in-depth evaluation carried out afterwards.},
+}
+
+\subsection{Context and objectives}
+
+The \glslink{callbot}{callbot} from \glslink{zaion}{Zaion}~\cite{zaion} handles incoming telephone calls. It relies on natural language processing (\glslink{nlp}{NLP}) to understand the request, answer it when possible and, otherwise, transfer the call to an advisor. Three benefits are expected from it: a better experience for the customer, a shorter wait and the automation of repetitive tasks.
+
+I had discovered this system in the first year, when building the dashboard that tracks its indicators (\cref{mis:y1s2-callbot-dashboard}). This mission is its follow-up, with a different question. The point was no longer to show what the callbot does, but to assess its performance and understand its failures: why some customers are not detected, why some requests do not receive the expected answer.
+
+The raw material consisted of two separate data sets. Reconciling them was what should bring out the failure cases and the reasons for them. Three outcomes were expected: a better knowledge of the callbot's limits, proposals for improvement and, in the long run, a more effective callbot.
+
+\subsection{Approach}
+
+The analysis followed four steps (\cref{fig:y2s1-callbot-pipeline}). I carried it out in Python, in \glslink{jupyter}{Jupyter} notebooks, with \glslink{pandas}{pandas}~\cite{pandas_docs} to manipulate the data and \glslink{matplotlib}{Matplotlib}~\cite{matplotlib_docs} to plot the results.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-callbot-pipeline}
+  \caption{The four steps of the analysis, from the two starting tables to the recommendations.}\label{fig:y2s1-callbot-pipeline}
+\end{figure}
+
+\subsubsection{Exploring and preparing the data}
+
+I first studied the structure of the two tables and identified the attributes needed for the analysis. I then made them comparable: cleaning, handling of missing values, harmonisation of formats.
+
+This step determines all the others, as in any \glslink{appariement}{data matching}~\cite{data_matching}. A \glslink{jointure}{join} compares values for exact equality: the same piece of information written in two ways in the two tables is not found, and the record concerned is then wrongly filed among those that have no match. Without this harmonisation, the analysis would have measured the flaws of the data as much as those of the callbot.
+
+\subsubsection{Merging the two tables}
+
+I combined the tables with inner and outer joins, two operations that do not answer the same question (\cref{fig:y2s1-callbot-joins}). The inner join keeps only the records present on both sides, those for which a comparison is possible. The outer join also keeps those that have no match, which must be available for examination rather than lost along the way.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-callbot-joins}
+  \caption{What an inner join and an outer join keep when two tables are reconciled.}\label{fig:y2s1-callbot-joins}
+\end{figure}
+
+Filters then set aside the records of no interest to the study, according to the criteria defined for the project, in order to focus the analysis on the cases that are critical for the callbot.
+
+\subsubsection{Analysing the performance}
+
+On the table consolidated in this way, I compared the callbot's performance from one customer segment to another. I isolated the cases where it failed and looked for their possible causes: missing attributes, wrong categorisation of the customer, complexity of the request. The charts served to make these gaps readable.
+
+\subsubsection{Formulating recommendations}
+
+Finally, I turned these findings into recommendations, to improve the detection of customers and the response given to their needs.
+
+\subsection{Results}
+
+The analysis brought out three lessons.
+
+\begin{itemize}
+  \item \textbf{Localised weaknesses.} The callbot ran into difficulties on certain customer segments, often because of poorly defined attributes or incomplete data.
+  \item \textbf{Criteria to adjust.} By changing some filtering criteria and enriching the input data, the callbot could improve its performance markedly.
+  \item \textbf{The weight of data.} Having complete and reliable data is the first condition for improving an artificial intelligence system such as the callbot.
+\end{itemize}
+
+\begin{confidentiality}
+  The tables analysed, their attributes and the numerical results are confidential: the original report did not present them, and they do not appear here either. The diagrams of this section describe the method, with no table name and no real data.
+\end{confidentiality}
+
+\subsection{Difficulties and lessons}
+
+The difficulty of this mission lay less in the tools than in the data. The two tables were separate, and their formats had to be harmonised before they could be reconciled; the joins and filters that respected the project's criteria then had to be chosen. I put into practice Python programming and the notions of the probability and statistics course, on complex data.
+
+Above all, I take away a rule of method: before judging a system from its data, the data themselves must be judged. Rigorous data management is not an administrative prerequisite, it is the condition for the conclusions to hold.
+
+This analysis was still a first step. At the end of the semester, my company mentor and I had planned to take it further in order to identify the origin of the problems precisely: new performance indicators, more advanced statistical analyses, a search for correlations between variables and, if necessary, machine learning (\glslink{ml}{ML}). This in-depth evaluation is presented with the third year (\cref{mis:y3s1-callbot-evaluation}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{For the team}: a first explanation of the callbot's failures, by customer segment, and recommendations to improve the detection of customers and the response to their needs.
+    \item \textbf{The method}: prepare and harmonise the two tables, merge them with inner and outer joins, filter the critical cases, then analyse.
+    \item \textbf{What I learned}: data manipulation with pandas, visualisation with Matplotlib and, above all, the importance of complete and reliable data.
+    \item \textbf{What came next}: a more in-depth evaluation of the callbot, presented with the third year.
+  \end{itemize}
+\end{takeaways}

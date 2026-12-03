@@ -1,0 +1,52 @@
+% Anatomy of a VS Code extension: what the manifest declares, what the code defines,
+% and the three exchanges with the editor when a command is used.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+  card/.style={box, text width=59mm, minimum height=28mm, align=left, inner xsep=8pt},
+  legend/.style={note text, text width=40mm, align=left, anchor=north west},
+]
+  % --- the two files of the extension ------------------------------------------
+  \node[card] (manifest) at (32.5, 0)
+    {{\ttfamily\bfseries package.json}\\
+     {\scriptsize\color{aprmuted}\bi{manifeste : ce que l'extension déclare}
+                                    {manifest: what the extension declares}}\\[5pt]
+     \textbullet\ \bi{métadonnées : nom, version}{metadata: name, version}\\
+     \textbullet\ \bi{commande et son libellé}{command and its title}\\
+     \textbullet\ \bi{menu où elle apparaît}{menu where it appears}};
+  \node[card] (code) at (117.5, 0)
+    {{\ttfamily\bfseries src/extension.ts}\\
+     {\scriptsize\color{aprmuted}\bi{code : ce que l'extension fait}
+                                    {code: what the extension does}}\\[5pt]
+     \textbullet\ \bi{fonction}{function} {\ttfamily activate}\\
+     \textbullet\ \bi{fonction de chaque commande}{function of each command}\\
+     \textbullet\ \bi{appels à l'API de l'éditeur}{calls to the editor API}};
+
+  % --- the editor ---------------------------------------------------------------
+  \node[box strong, minimum width=149.6mm, minimum height=10mm] (vscode) at (75, -31) {VS Code};
+
+  % --- the three exchanges ------------------------------------------------------
+  \draw[flow] (manifest.south) -- (manifest.south |- vscode.north)
+    node[step number, midway] (n1) {1};
+  \node[edge label, anchor=west] at ([xshift=1mm]n1.east) {\bi{déclare}{declares}};
+
+  \draw[flow] (106, 0 |- vscode.north) -- (106, 0 |- code.south)
+    node[step number, midway] (n2) {2};
+  \node[edge label, anchor=east] at ([xshift=-1mm]n2.west) {\bi{active}{activates}};
+
+  \draw[flow] (129, 0 |- code.south) -- (129, 0 |- vscode.north)
+    node[step number, midway] (n3) {3};
+  \node[edge label, anchor=west] at ([xshift=1mm]n3.east) {\bi{appelle l'API}{calls the API}};
+
+  % --- legend -------------------------------------------------------------------
+  \node[step number] (k1) at (2.7, -42.5) {1};
+  \node[legend] at (7, -39.6)
+    {\bi{VS Code lit le manifeste et affiche la commande dans le menu, sans exécuter de code.}
+        {VS Code reads the manifest and shows the command in the menu, without running any code.}};
+  \node[step number] (k2) at (53.7, -42.5) {2};
+  \node[legend] at (58, -39.6)
+    {\bi{Au premier clic, VS Code charge l'extension et appelle {\ttfamily activate}.}
+        {On the first click, VS Code loads the extension and calls {\ttfamily activate}.}};
+  \node[step number] (k3) at (104.7, -42.5) {3};
+  \node[legend] at (109, -39.6)
+    {\bi{La fonction de la commande pilote l'éditeur : saisie, dialogue, terminal.}
+        {The function of the command drives the editor: input, dialog, terminal.}};
+\end{tikzpicture}

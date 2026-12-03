@@ -1,0 +1,35 @@
+% How to read one indicator of the status bar (example values), and the three levels of the
+% colour code.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    seg/.style={font=\ttfamily\small, text=white, inner sep=0pt, anchor=base west},
+    chip/.style={minimum height=6.5mm, text width=38mm, font=\aprheadfont\scriptsize},
+  }
+
+  % --- one indicator of the status bar ---------------------------------------------
+  \node[seg] (label) at (4, 0) {\faIcon{memory}\phantom{x}RAM:\phantom{x}};
+  \node[seg] (total) at (label.base east) {108.5/160.0 GB};
+  \node[seg] (dash) at (total.base east) {\phantom{x}-\phantom{x}};
+  \node[seg] (mine) at (dash.base east) {8.52\%};
+  \node[seg] (pipe) at (mine.base east) {\phantom{x}|\phantom{x}};
+  \node[seg] (all) at (pipe.base east) {67.85\%};
+  \begin{scope}[on background layer]
+    \fill[aprtheme, rounded corners=1.5pt] (0, -3.2) rectangle ([xshift=4mm]all.base east |- 0, 4.8);
+  \end{scope}
+
+  \foreach \seg/\lbl in {
+    total/{\bi{mémoire utilisée / totale\\ du serveur}{memory used / total\\ on the server}},
+    mine/{\bi{ma part}{my share}},
+    all/{\bi{tous les\\ utilisateurs}{all\\ users}}} {
+    \draw[link, decorate, decoration={brace, mirror, amplitude=3pt}]
+      (\seg.base west |- 0, -4.6) -- (\seg.base east |- 0, -4.6);
+    \node[note text, anchor=north] at ($(\seg.base west |- 0, -7.2)!.5!(\seg.base east |- 0, -7.2)$) {\lbl};
+  }
+
+  % --- colour code -------------------------------------------------------------------
+  \node[box good, chip, anchor=west] (normal) at (100, 5.5) {\bi{vert : utilisation normale}{green: normal usage}};
+  \node[box accent, chip, anchor=west] (high) at (100, -2.5) {\bi{orange : utilisation élevée}{orange: high usage}};
+  \node[box bad, chip, anchor=west] (critical) at (100, -10.5) {\bi{rouge : saturation imminente}{red: saturation imminent}};
+  \node[group title, anchor=south west] at (0, 5.6) {\bi{UN INDICATEUR}{ONE INDICATOR}};
+  \node[group title, anchor=south west] at (100, 9.6) {\bi{CODE COULEUR}{COLOUR CODE}};
+\end{tikzpicture}

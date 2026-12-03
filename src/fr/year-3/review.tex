@@ -1,0 +1,46 @@
+\chapter{Bilan de la troisième année}\label{chap:y3-review}
+
+\chapterlead{L'année où le travail change d'échelle : des outils utilisés chaque jour par toute l'équipe, une évaluation présentée aux métiers, et un système conçu pour être poursuivi par d'autres.}
+
+\section{Ce que l'année a produit}\label{sec:y3-review-results}
+
+La troisième année va de l'été 2025 à la fin de l'alternance, en août 2026. Elle compte sept missions, et chacune des trois histoires du rapport y trouve son aboutissement.
+
+\textbf{Le callbot : de l'observation à l'évaluation.} Ouverte en première année par un tableau de bord, poursuivie en deuxième année par une analyse partielle, l'étude du callbot s'est conclue par une évaluation complète (\cref{mis:y3s1-callbot-evaluation}). Sur un an d'appels, les détections du robot ont été rapprochées des saisies des conseillers, alors qu'aucun identifiant d'appel ne reliait les deux sources. Une méthode d'appariement fondée sur le client et sur la proximité dans le temps a permis de constituer un échantillon comparable, sur lequel le motif d'appel reconnu par le callbot concorde avec celui du conseiller dans environ 80\,\% des cas. L'étude a été restituée aux équipes métier et techniques, avec ses limites et trois recommandations.
+
+\textbf{La plateforme : des outils dans la barre d'état.} L'interface de gestion des identifiants a été reprise et renforcée : journal des accès, sessions à durée limitée, recherche et filtres (\cref{mis:y3s1-credentials-evolution}). Une extension VS Code a commencé à afficher le serveur actif et le temps restant avant le nettoyage automatique des processus (\cref{mis:y3s1-remote-servers-extension}) ; reprise et approfondie au semestre suivant, elle est devenue \code{session-management} (\cref{mis:y3s2-session-management}). Une seconde extension, \code{user-resource-monitoring}, conçue de bout en bout, affiche la consommation de ressources de chaque utilisateur et du serveur (\cref{mis:y3s2-resource-monitoring}). Les deux sont déployées pour toute l'équipe.
+
+\textbf{SAS : préparer la sortie.} L'inventaire de plus de 500 programmes SAS, croisé avec leur historique dans GitLab, a donné aux responsables une base pour décider quoi migrer et dans quel ordre (\cref{mis:y3s2-sas-inventory}). Le système de migration assistée par GitHub Copilot en est la suite : des instructions persistantes, six \emph{Skills} spécialisées, un module qui remplace les macros SAS et des tests à deux niveaux (\cref{mis:y3s2-sas-migration}). Il a été livré à l'équipe, qui s'en est servie pour poursuivre la migration.
+
+\begin{keyfigures}[4]
+  \keyfigure{7}{missions}
+  \keyfigure{$\approx$ 80 \%}{des motifs d'appel reconnus sur les appels appariés}
+  \keyfigure{500+}{programmes SAS inventoriés}
+  \keyfigure{30+}{utilisateurs quotidiens des extensions}
+\end{keyfigures}
+
+\section{Ce qui a changé dans ma façon de travailler}\label{sec:y3-review-lessons}
+
+\subsection{Concevoir pour ceux qui utiliseront, et pour ceux qui reprendront}
+
+Les deux extensions sont ouvertes en permanence sous les yeux de leurs utilisateurs : une information fausse ou une notification de trop s'y remarquent immédiatement. J'ai donc consacré autant d'attention aux cas dégradés qu'au cas nominal : que montrer quand l'API ne répond pas, quand le serveur n'a pas de GPU, quand le seuil a déjà été signalé.
+
+Le système de migration pose la même exigence d'une autre manière. Il n'a de valeur que si d'autres que moi peuvent s'en servir : ses conventions sont donc écrites, ses décisions documentées, et ses tests disent d'eux-mêmes si un script migré respecte les règles. C'est la première fois que je concevais non pas un outil, mais une façon de travailler.
+
+\subsection{Présenter un résultat avec son périmètre}
+
+L'évaluation du callbot m'a appris à ne jamais donner un taux sans dire sur quoi il porte. Le taux de concordance vaut pour les appels que la méthode a su apparier, et cette part varie fortement d'un périmètre à l'autre. Dire cela clairement à un public métier, sans noyer le résultat sous les réserves, a été l'exercice de communication le plus difficile des trois années. L'inventaire SAS relève du même effort : produire, pour des responsables, des tableaux qui aident à décider plutôt que des mesures brutes.
+
+\subsection{Travailler avec une IA générative}
+
+La migration assistée par Copilot a été ma première expérience prolongée d'un outil d'IA générative dans un cadre professionnel. J'en retiens que l'outil accélère nettement les traductions répétitives, mais que la qualité du résultat dépend d'abord de ce qu'on lui fournit : des instructions précises, des exemples, et des tests qui encadrent ce qu'il produit. Les macros complexes et les logiques métier particulières restent du ressort d'un développeur, et chaque script migré est validé par une personne.
+
+\section{Les limites de l'année}\label{sec:y3-review-limits}
+
+Plusieurs résultats de cette année sont qualitatifs. La baisse des interruptions de traitements longs, depuis que le temps restant est affiché, est constatée par les utilisateurs mais n'a pas été mesurée. L'appariement des appels laisse de côté une large part de l'un des deux périmètres étudiés : c'est une limite de la méthode, que la restitution a présentée comme telle. Enfin, à la fin de l'alternance, le système de migration avait fait ses preuves sur les premiers programmes ; l'étendre à l'ensemble du parc est le travail de l'équipe qui l'a repris.
+
+Sur le référentiel de compétences (annexe~\ref{chap:skills}), les fiches de liaison de l'année consolident au niveau \enquote{savoir-faire} le traitement de l'information (C3.2) et l'intégration de logiciels (C4.3), et y ajoutent les interactions entre le logiciel et le matériel (C5.1), avec l'extension de suivi des ressources.
+
+\section{Au terme des trois années}\label{sec:y3-review-next}
+
+Cette année clôt le parcours. Les trois fils conducteurs annoncés au chapitre~\ref{chap:roadmap} sont arrivés chacun à un point où le travail peut continuer sans moi : des outils en service, une étude restituée, un système transmis. La dernière partie du rapport prend du recul sur l'ensemble.

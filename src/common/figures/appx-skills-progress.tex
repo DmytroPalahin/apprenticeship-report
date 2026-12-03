@@ -1,0 +1,128 @@
+% Skills worked on during the apprenticeship: one row per skill of the school framework,
+% one column per company period (P1 to P12). One gauge per activity reported in the liaison sheets.
+%
+% A gauge has three steps: initiation, savoir-faire, maîtrise.
+%   pale step    level already held before the activity
+%   solid step   level reached during the period
+%   empty step   level not reached
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \def\appxcol{8.4}   % width of a period column
+  \def\appxrow{9}     % height of a skill row
+  \def\appxleft{-51}  % left edge of the labels
+
+  % gauge centred on (#1, #2): #3 level before, #4 level reached (0 to 3), #5 colour
+  \def\appxgaugeat#1#2#3#4#5{%
+    \foreach \step/\height in {1/1.4, 2/2.4, 3/3.4} {
+      \ifnum\step>#4\relax
+        \filldraw[fill=white, draw=aprline, line width=0.4pt]
+          ({#1 - 5.55 + \step * 2.3}, {#2 - 1.7}) rectangle ++(1.9, \height);
+      \else
+        \ifnum\step>#3\relax
+          \fill[#5] ({#1 - 5.55 + \step * 2.3}, {#2 - 1.7}) rectangle ++(1.9, \height);
+        \else
+          \fill[#5!32] ({#1 - 5.55 + \step * 2.3}, {#2 - 1.7}) rectangle ++(1.9, \height);
+        \fi
+      \fi
+    }%
+  }
+  % gauge in the cell of period #1 and skill row #2, shifted vertically by #3
+  \def\appxgauge#1#2#3#4#5#6{%
+    \appxgaugeat{(#1 - 0.5) * \appxcol}{-(#2 - 0.5) * \appxrow + #3}{#4}{#5}{#6}%
+  }
+
+  % --- header: years and periods -------------------------------------------------------------
+  \foreach \first/\last/\colour/\years in {
+    1/5/apryearone/2023--2024, 6/9/apryeartwo/2024--2025, 10/12/apryearthree/2025--2026%
+  } {
+    \fill[\colour, rounded corners=1.5pt]
+      ({(\first - 1) * \appxcol + 0.6}, 7.4) rectangle ({\last * \appxcol - 0.6}, 12.2);
+    \node[font=\aprheadfont\scriptsize\bfseries, text=white, inner sep=0pt]
+      at ({(\first + \last - 1) * \appxcol / 2}, 9.8) {\years};
+    \foreach \period in {\first, ..., \last} {
+      \node[font=\aprheadfont\scriptsize\bfseries, text=\colour, inner sep=0pt]
+        at ({(\period - 0.5) * \appxcol}, 3.4) {P\period};
+    }
+  }
+
+  % --- rows: skills ----------------------------------------------------------------------------
+  \draw[aprink!45, line width=0.6pt] (\appxleft, 0) -- ({12 * \appxcol}, 0);
+  \foreach \row/\skill/\fr/\en in {
+    1/C0.1/{Connaître l'entreprise et le monde du travail}/{Knowing the company and the world of work},
+    2/C0.3/{Savoir communiquer et travailler en équipe}/{Communicating and working in a team},
+    3/C2.2/{Spécifications formelles}/{Formal specifications},
+    4/C3.2/{Traitement de l'information}/{Information processing},
+    5/C3.3/{Sécurité de l'information et web}/{Information and web security},
+    6/C4.1/{Interfaces graphiques}/{Graphical user interfaces},
+    7/C4.2/{Tests et déploiement de logiciel}/{Software testing and deployment},
+    8/C4.3/{Intégration de logiciels}/{Software integration},
+    9/C5.1/{Interactions entre le logiciel et le matériel}/{Interactions between software and hardware},
+    10/C5.2/{Installer, configurer, sécuriser et administrer des systèmes}/{Installing, configuring, securing and administering systems},
+    11/C7.3/{Traitement des données textuelles}/{Text data processing}%
+  } {
+    \node[anchor=west, inner sep=0pt, font=\aprheadfont\scriptsize\bfseries]
+      at (\appxleft, {-(\row - 0.5) * \appxrow}) {\skill};
+    \node[anchor=west, inner sep=0pt, font=\aprheadfont\scriptsize, text=aprmuted,
+          text width=41.5mm, align=flush left]
+      at (\appxleft + 8.5, {-(\row - 0.5) * \appxrow}) {\bi{\fr}{\en}};
+    \draw[aprline, line width=0.4pt] (\appxleft, {-\row * \appxrow}) -- ({12 * \appxcol}, {-\row * \appxrow});
+  }
+  \foreach \boundary in {5, 9} {
+    \draw[aprline, line width=0.4pt] ({\boundary * \appxcol}, 5.6) -- ({\boundary * \appxcol}, {-11 * \appxrow});
+  }
+
+  % --- gauges: period, row, vertical shift, level before, level reached, colour ---------------------
+  % levels: 0 aucun, 1 initiation, 2 savoir-faire, 3 maîtrise
+  % C0.1
+  \appxgauge{1}{1}{0}{0}{2}{apryearone}
+  % C0.3
+  \appxgauge{5}{2}{0}{1}{2}{apryearone}
+  \appxgauge{6}{2}{0}{1}{2}{apryeartwo}
+  \appxgauge{9}{2}{0}{1}{2}{apryeartwo}
+  \appxgauge{11}{2}{0}{1}{2}{apryearthree}
+  % C2.2
+  \appxgauge{8}{3}{0}{1}{2}{apryeartwo}
+  % C3.2 (two activities in P2)
+  \appxgauge{1}{4}{0}{1}{2}{apryearone}
+  \appxgauge{2}{4}{2.1}{1}{2}{apryearone}
+  \appxgauge{2}{4}{-2.1}{0}{1}{apryearone}
+  \appxgauge{3}{4}{0}{0}{1}{apryearone}
+  \appxgauge{4}{4}{0}{0}{1}{apryearone}
+  \appxgauge{7}{4}{0}{1}{2}{apryeartwo}
+  \appxgauge{9}{4}{0}{1}{2}{apryeartwo}
+  \appxgauge{10}{4}{0}{1}{2}{apryearthree}
+  \appxgauge{12}{4}{0}{1}{2}{apryearthree}
+  % C3.3
+  \appxgauge{6}{5}{0}{1}{1}{apryeartwo}
+  \appxgauge{8}{5}{0}{1}{2}{apryeartwo}
+  \appxgauge{10}{5}{0}{1}{1}{apryearthree}
+  % C4.1
+  \appxgauge{8}{6}{0}{1}{2}{apryeartwo}
+  % C4.2
+  \appxgauge{3}{7}{0}{0}{1}{apryearone}
+  \appxgauge{5}{7}{0}{0}{1}{apryearone}
+  % C4.3 (two activities in P4)
+  \appxgauge{1}{8}{0}{0}{2}{apryearone}
+  \appxgauge{2}{8}{0}{1}{2}{apryearone}
+  \appxgauge{4}{8}{2.1}{0}{1}{apryearone}
+  \appxgauge{4}{8}{-2.1}{0}{1}{apryearone}
+  \appxgauge{5}{8}{0}{1}{1}{apryearone}
+  \appxgauge{11}{8}{0}{1}{1}{apryearthree}
+  \appxgauge{12}{8}{0}{1}{2}{apryearthree}
+  % C5.1
+  \appxgauge{12}{9}{0}{1}{2}{apryearthree}
+  % C5.2
+  \appxgauge{6}{10}{0}{0}{1}{apryeartwo}
+  % C7.3
+  \appxgauge{3}{11}{0}{1}{2}{apryearone}
+
+  % --- legend: four examples, on two rows --------------------------------------------------------
+  \foreach \x/\y/\before/\after/\fr/\en in {
+    -47.75/-7/0/1/{aucun $\rightarrow$ initiation}/{none $\rightarrow$ introduction},
+    -47.75/-12.5/0/2/{aucun $\rightarrow$ savoir-faire}/{none $\rightarrow$ working knowledge},
+    20/-7/1/2/{initiation $\rightarrow$ savoir-faire}/{introduction $\rightarrow$ working knowledge},
+    20/-12.5/1/1/{initiation, niveau inchangé}/{introduction, level unchanged}%
+  } {
+    \appxgaugeat{\x}{-11 * \appxrow + \y}{\before}{\after}{aprneutral}
+    \node[note text, anchor=west, inner sep=0pt] at (\x + 5.25, {-11 * \appxrow + \y}) {\bi{\fr}{\en}};
+  }
+\end{tikzpicture}

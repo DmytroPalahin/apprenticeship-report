@@ -1,0 +1,80 @@
+\chapter{Overview of the missions}\label{chap:roadmap}
+
+\chapterlead{Nineteen missions in three years, but only three stories. Before going into the detail of each semester, this chapter gives the map of the whole: the threads, the place of each mission and the progression from one year to the next.}
+
+\section{Three threads}\label{sec:roadmap-threads}
+
+Taken one by one, the missions look very diverse: an editor extension, a dashboard, a file transfer script, a web interface, a statistical analysis, a migration system. Yet they answer three lasting needs of the team, which I met again from one year to the next.
+
+\begin{description}
+  \item[Tooling the development platform.] The Data Lab develops in a VS Code served in the browser (\cref{sec:data-lab-platform}). Nine missions consisted in keeping this environment alive: updating it, plugging SAS and new code analysis tools into it, securing the management of credentials, and enriching it with three extensions, from the one-click creation of a standard project to the real-time display of the resources consumed.
+  \item[Analysing the callbot.] The bot that answers customer calls was the subject of three successive missions: a dashboard to observe, a first analysis to understand the failures, then a full evaluation against the advisors' entries. It is the most analytical thread of the report.
+  \item[Mastering the data, then migrating from SAS to Python.] Seven missions go from learning the team's tools (Kedro, MLflow, SAS) to the consistency check between SAS and the DataLake, then to the transfer of data to AWS S3, to the inventory of the SAS estate and, finally, to a migration system assisted by GitHub Copilot.
+\end{description}
+
+\section{The map of the missions}\label{sec:roadmap-map}
+
+\Cref{fig:context-roadmap} places the nineteen missions on this grid: one row per thread, one column per semester, one colour per year.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-roadmap}
+  \caption{The nineteen missions, by thread and by semester.}\label{fig:context-roadmap}
+\end{figure}
+
+Three readings of this map are useful for what follows.
+
+\textbf{The first thread is continuous.} From the second column to the last, not a semester goes by without a mission on the platform: it is the background work of the position, the one whose users are my own colleagues.
+
+\textbf{The second thread is a single study in three stages.} Each mission on the callbot takes up the data and the questions of the previous one, with a more rigorous method. The arrows of the figure are a reminder of this: these three sections should be read as a sequence.
+
+\textbf{The third thread opens and closes on SAS.} The two days of training in the macro language in the first year and the comparison of a SAS table with its copy in the DataLake may seem far from the migration system of the last year. Yet they are its starting point: it is because I had learned to read SAS, then seen at close quarters what a data discrepancy implies, that I was able to help move away from SAS.
+
+\section{A progression in three stages}\label{sec:roadmap-progression}
+
+The map can also be read from left to right, as a rise in responsibility.
+
+\begin{description}
+  \item[First year: learning.] The subjects were well framed and served first of all to train me: studying the team's tools, carrying out a first analysis, delivering a first extension and a first dashboard (\cref{part:y1}).
+  \item[Second year: delivering on my own.] The missions lasted two to three weeks and I ran them from end to end, from the need to the documentation: comparing solutions, choosing, measuring, explaining (\cref{part:y2}).
+  \item[Third year: designing for the team.] The deliverables were used every day by the whole team, or intended to serve after my departure: two extensions in production, an evaluation presented to the business teams, an inventory that informed a decision, a migration system handed over to those who carry it on (\cref{part:y3}).
+\end{description}
+
+\section{The missions in one table}\label{sec:roadmap-table}
+
+\Cref{tab:context-missions} gives, for each mission, its period and the section that describes it.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The nineteen missions of the report.}\label{tab:context-missions}
+  \begin{tabularx}{\linewidth}{@{}LP{37mm}P{25mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{Period} & \hd{Section} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\hd{Tooling the development platform}} \\
+    VS Code extension for creating an analysis project & Feb -- Apr 2024 & \cref{mis:y1s2-vscode-extension} \\
+    Upgrade of VS Code and its extensions & Summer and Oct 2024 & \cref{mis:y2s1-platform-upgrade} \\
+    SAS connection in VS Code & Summer and Oct 2024 & \cref{mis:y2s1-sas-connection} \\
+    Integration of Ruff and BasedPyright & Feb -- Apr 2025 & \cref{mis:y2s2-ruff-basedpyright} \\
+    Secure credential management interface & Feb -- Apr 2025 & \cref{mis:y2s2-credentials-interface} \\
+    Evolution of the credentials interface & Oct -- Nov 2025 & \cref{mis:y3s1-credentials-evolution} \\
+    Remote server management extension & Dec 2025 -- Jan 2026 & \cref{mis:y3s1-remote-servers-extension} \\
+    \code{session-management} extension & Feb -- June 2026 & \cref{mis:y3s2-session-management} \\
+    \code{user-resource-monitoring} extension & Feb -- June 2026 & \cref{mis:y3s2-resource-monitoring} \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Analysing the callbot}} \\
+    Apache Superset dashboard & Apr -- May 2024 & \cref{mis:y1s2-callbot-dashboard} \\
+    Performance analysis & Dec 2024 -- Jan 2025 & \cref{mis:y2s1-callbot-performance} \\
+    Full evaluation & June -- Nov 2025 & \cref{mis:y3s1-callbot-evaluation} \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Mastering the data, then migrating from SAS to Python}} \\
+    Kedro: reproducible data pipelines & Oct -- Nov 2023 & \cref{mis:y1s1-kedro} \\
+    MLflow: tracking the model lifecycle & Oct -- Nov 2023 & \cref{mis:y1s1-mlflow} \\
+    Training in the SAS macro language & Dec 2023 & \cref{mis:y1s1-sas-training} \\
+    Comparison of a SAS table with its copy in the DataLake & Oct 2023 -- Jan 2024 & \cref{mis:y1s1-table-comparison} \\
+    Automated file transfer from SMB to AWS S3 & Feb -- Apr 2025 & \cref{mis:y2s2-smb-to-s3} \\
+    Inventory and analysis of the SAS programs & Feb -- Aug 2026 & \cref{mis:y3s2-sas-inventory} \\
+    Migration from SAS to Python with GitHub Copilot & Feb -- Aug 2026 & \cref{mis:y3s2-sas-migration} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

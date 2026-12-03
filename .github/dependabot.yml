@@ -1,0 +1,49 @@
+# Dependabot opens pull requests that update the dependencies of the repository.
+# Each block is one source of dependencies; the updates of a block arrive
+# together in a single weekly pull request, and CI runs on it like on any other.
+version: 2
+
+updates:
+  # python packages of the check scripts: uv.lock (and pyproject.toml when a lower bound must move)
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # keep the `>=` bounds in pyproject.toml as they are whenever the new
+    # version already satisfies them, and only update uv.lock
+    versioning-strategy: increase-if-necessary
+    # wait a week after a release before proposing it
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "👷"
+
+  # actions used by the workflows in .github/workflows, pinned by commit
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "👷"
+
+  # hook versions in .pre-commit-config.yaml
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      hooks:
+        patterns: ["*"]
+    commit-message:
+      prefix: "👷"

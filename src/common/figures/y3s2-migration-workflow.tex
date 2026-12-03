@@ -1,0 +1,63 @@
+% The five-step migration workflow: on the left each step and the Skill it calls, on the
+% right what the step leaves behind. Step 4 loops until the tests pass.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    every node/.append style={execute at begin node={\hyphenpenalty10000 \exhyphenpenalty10000 }},
+    stage/.style={box, text width=52mm, minimum height=10.5mm},
+    artefact/.style={box muted, text width=62mm, minimum height=10.5mm, font=\aprheadfont\scriptsize},
+    skill/.style={font=\ttfamily\scriptsize},
+  }
+
+  % --- input -------------------------------------------------------------------------
+  \node[box muted, text width=52mm] (source) at (-40, 0)
+    {\bi{Programme source}{Source program} {\ttfamily\scriptsize <\bi{nom}{name}>.sas}};
+
+  % --- steps and the Skill each one calls --------------------------------------------
+  \node[stage] (s1) at (-40, -14)
+    {\textbf{\bi{Inspection et schéma}{Inspection and schema}}\\[1pt] {\ttfamily\scriptsize schema-table}};
+  \node[stage] (s2) at (-40, -27.5)
+    {\textbf{Migration}\\[1pt]
+     {\ttfamily\scriptsize migrate-polars} {\scriptsize\bi{ou}{or}} {\ttfamily\scriptsize migrate-duckdb}};
+  \node[stage] (s3) at (-40, -41)
+    {\textbf{Refactoring}\\[1pt] {\ttfamily\scriptsize refactor}};
+  \node[stage, box accent] (s4) at (-40, -54.5)
+    {\textbf{\bi{Vérification assistée}{Assisted verification}}\\[1pt] {\ttfamily\scriptsize autonomous-fix}};
+  \node[stage] (s5) at (-40, -68)
+    {\textbf{\bi{Génération des tests}{Test generation}}\\[1pt] {\ttfamily\scriptsize test-gen}};
+  \foreach \i in {1, ..., 5} {\node[step number] at (s\i.north west) {\i};}
+
+  % --- output ------------------------------------------------------------------------
+  \node[box good, text width=52mm] (done) at (-40, -82)
+    {\textbf{\bi{Script migré validé}{Validated migrated script}}\bi{ : tous les tests passent}{: every test passes}};
+
+  % --- what each step leaves behind --------------------------------------------------
+  \node[artefact] (a1) at (40, -14)
+    {\bi{{\ttfamily SCHEMA.md} : tables d'entrée et de sortie, colonnes, clés de jointure, filtres}
+        {{\ttfamily SCHEMA.md}: input and output tables, columns, join keys, filters}};
+  \node[artefact] (a2) at (40, -27.5)
+    {\bi{{\ttfamily migrated/<nom>.py} : script en trois sections, selon les règles de correspondance SAS vers Python}
+        {{\ttfamily migrated/<name>.py}: script in three sections, following the SAS-to-Python mapping rules}};
+  \node[artefact] (a3) at (40, -41)
+    {\bi{constantes regroupées en section 1, commentaires {\ttfamily \# SAS:} reliant chaque bloc au code d'origine}
+        {constants gathered in section 1, {\ttfamily \# SAS:} comments tying each block to the original code}};
+  \node[artefact] (a4) at (40, -54.5)
+    {\bi{tests exécutés ; corrections proposées par Copilot, relues par le développeur, puis relance}
+        {tests run; fixes proposed by Copilot, reviewed by the developer, then run again}};
+  \node[artefact] (a5) at (40, -68)
+    {\bi{{\ttfamily test\_<nom>.py} : tests logiques créés s'ils manquent, exécutés aussitôt}
+        {{\ttfamily test\_<name>.py}: logic tests created when missing, run at once}};
+
+  % --- flows -------------------------------------------------------------------------
+  \draw[flow strong] (source) -- (s1);
+  \draw[flow strong] (s1) -- (s2);
+  \draw[flow strong] (s2) -- (s3);
+  \draw[flow strong] (s3) -- (s4);
+  \draw[flow strong] (s4) -- (s5);
+  \draw[flow strong] (s5) -- (done);
+  \draw[flow] (s1) -- node[edge label, above] {\bi{produit}{produces}} (a1);
+  \draw[flow] (s2) -- (a2);
+  \draw[flow] (s3) -- (a3);
+  \draw[flow] ([yshift=1.6mm]s4.east) -- node[edge label, above] {pytest} ([yshift=1.6mm]a4.west);
+  \draw[flow dashed] ([yshift=-1.6mm]a4.west) -- node[edge label, below] {\bi{échec}{failure}} ([yshift=-1.6mm]s4.east);
+  \draw[flow] (s5) -- (a5);
+\end{tikzpicture}

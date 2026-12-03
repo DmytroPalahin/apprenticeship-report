@@ -1,0 +1,113 @@
+\mission{Extension VS Code de gestion des serveurs distants}{y3s1-remote-servers-extension}
+
+\missioncard{
+  period       = {Décembre 2025 -- janvier 2026},
+  context      = {La plateforme compte plusieurs serveurs distants. Rien, dans l'éditeur, n'indiquait sur lequel une session s'exécutait, ni quand le prochain nettoyage automatique des processus aurait lieu.},
+  objective    = {Afficher dans VS Code le serveur utilisé et le temps restant avant le nettoyage, et prévenir l'utilisateur avant l'échéance.},
+  role         = {Analyse du besoin, conception, développement, tests, documentation et déploiement, en autonomie.},
+  team         = {Mon maître d'apprentissage et mon manager pour le suivi ; plusieurs utilisateurs de l'équipe pour la validation.},
+  stack        = {TypeScript, VS Code API, JSON, GitLab},
+  deliverables = {Extension déployée sur le registre interne d'extensions, guide d'installation, documentation d'utilisation, de configuration et de contribution.},
+  skills       = {C4.3 Intégration de logiciels ; C0.3 Savoir communiquer en équipe},
+}
+
+\subsection{Contexte et objectifs}
+
+Les membres de l'équipe travaillent dans \glslink{vscode}{VS Code} sur des serveurs distants, et souvent sur plusieurs à la fois. Deux informations leur manquaient, que l'éditeur ne donnait pas.
+
+\textbf{Sur quel serveur suis-je ?} D'une fenêtre à l'autre, rien ne distinguait une session d'une autre. Il était fréquent de passer d'un environnement à l'autre sans savoir précisément sur quel serveur la session active s'exécutait, avec le risque d'une erreur de manipulation.
+
+\textbf{De combien de temps est-ce que je dispose ?} Un mécanisme de \glslink{cleanup}{nettoyage automatique} met régulièrement fin aux processus des serveurs pour libérer leurs ressources. Il est nécessaire aux performances de l'ensemble, mais il frappe sans prévenir. Si un nettoyage est programmé dans quatre heures et qu'un développeur lance un entraînement de modèle ou une analyse de six à huit heures, tout le travail est perdu au moment de l'interruption : du temps, des ressources de calcul, et une frustration compréhensible. Sans visibilité sur l'échéance, personne ne pouvait planifier ses traitements longs (\cref{fig:y3s1-extension-cleanup-timeline}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-extension-cleanup-timeline}
+  \caption{Un traitement long lancé quatre heures avant le nettoyage automatique, sans et avec l'extension.}\label{fig:y3s1-extension-cleanup-timeline}
+\end{figure}
+
+La mission consistait à développer une \glslink{vscode_extension}{extension de VS Code} qui affiche ces deux informations directement dans l'éditeur. J'avais écrit une première extension en première année (\cref{mis:y1s2-vscode-extension}) ; je retrouvais ici TypeScript et l'API de VS Code pour un besoin très différent, lié à l'infrastructure plutôt qu'au code.
+
+\subsection{Architecture}
+
+L'extension est écrite en \gls{typescript}~\cite{typescript_docs}, le langage des extensions de VS Code : son typage statique rend le code plus sûr et plus facile à maintenir. Elle s'appuie sur les \gls{api} officielles de l'éditeur~\cite{vscode_api} et déclare ses paramètres et ses métadonnées dans un manifeste au format \gls{json}. Son architecture est modulaire : chaque fonction lit une information du serveur, la met en forme et la confie à un élément de l'interface (\cref{fig:y3s1-extension-architecture}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-extension-architecture}
+  \caption{Architecture de la première version de l'extension : des informations du serveur distant à l'interface de VS Code.}\label{fig:y3s1-extension-architecture}
+\end{figure}
+
+Le~\cref{tab:y3s1-extension-features} précise ce que chaque module donne à voir.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Fonctions de l'extension et éléments de l'interface de VS Code utilisés.}\label{tab:y3s1-extension-features}
+  \begin{tabularx}{\linewidth}{@{}P{30mm}LP{31mm}@{}}
+    \toprule
+    \hd{Fonction} & \hd{Ce que voit l'utilisateur} & \hd{Élément de VS Code} \\
+    \midrule
+    Serveur actif
+      & Le nom du serveur de la session, détecté automatiquement à partir des informations de la connexion \gls{ssh}.
+      & Barre d'état \\
+    Temps restant
+      & Le délai avant le prochain nettoyage automatique, tenu à jour.
+      & Barre d'état \\
+    Alertes
+      & Un avertissement quand le délai devient critique : par exemple deux heures avant l'échéance, puis un rappel trente minutes avant.
+      & Notifications \\
+    Mémoire GPU
+      & L'utilisation de la mémoire des \gls{gpu} sur les serveurs qui en sont équipés, avec des couleurs et des icônes qui changent selon l'état des ressources.
+      & Barre d'état \\
+    Mise à jour
+      & Des informations qui suivent l'utilisateur lorsqu'il change d'environnement.
+      & Barre d'état \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le choix de la \glslink{status_bar}{barre d'état} n'est pas anodin. Cette zone, en bas de la fenêtre, reste visible quel que soit le fichier ouvert, et l'on y cherche déjà la branche Git ou l'interpréteur Python. Y placer le serveur et le temps restant donne l'information en permanence sans jamais interrompre le travail, ce que recommandent les lignes directrices de l'éditeur pour ce type de contenu~\cite{vscode_statusbar}. La notification, plus intrusive, est réservée au seul moment où l'utilisateur doit réellement réagir.
+
+\subsection{Mise en œuvre}
+
+Le projet a suivi une démarche itérative en cinq phases.
+
+\begin{enumerate}
+  \item \textbf{Analyse du besoin.} J'ai consulté les utilisateurs visés pour comprendre leurs attentes et leurs contraintes, recensé les cas d'usage, et étudié les scénarios d'interruption de traitements et leurs conséquences.
+  \item \textbf{Conception.} J'ai défini la structure modulaire, choisi les API de VS Code adaptées, conçu la détection du serveur, puis la logique de calcul du temps restant et les seuils d'alerte.
+  \item \textbf{Développement incrémental.} Les fonctions ont été ajoutées une à une : la détection du serveur actif, son affichage dans la barre d'état, le compteur de temps restant, les notifications, le suivi de la mémoire GPU, et enfin l'affichage différencié par couleurs et icônes.
+  \item \textbf{Tests et validation.} Des tests unitaires ont couvert différents scénarios de connexion. J'ai aussi simulé les situations critiques, comme le lancement d'un traitement long peu avant un nettoyage. Plusieurs utilisateurs de l'équipe ont ensuite essayé l'extension, et leurs retours ont conduit à des ajustements d'ergonomie.
+  \item \textbf{Documentation et déploiement.} J'ai rédigé un guide d'installation, une documentation d'utilisation qui rappelle les bonnes pratiques de planification des traitements, ainsi que la documentation de configuration et de contribution. L'extension a ensuite été déployée sur le registre interne d'extensions.
+\end{enumerate}
+
+Pendant toute la période, des points réguliers avec mon maître d'apprentissage et mon manager ont permis de suivre l'avancement du projet.
+
+\begin{confidentiality}
+  L'infrastructure technique de l'entreprise est confidentielle. Comme dans le rapport d'origine, cette mission ne montre ni capture d'écran de l'extension ni nom de serveur ; les schémas en décrivent le principe sans aucune donnée réelle.
+\end{confidentiality}
+
+\subsection{Résultats}
+
+Le déploiement a changé la gestion quotidienne des environnements de travail sur plusieurs points.
+
+\begin{itemize}
+  \item \textbf{Une visibilité immédiate.} Chacun identifie d'un regard le serveur sur lequel il travaille, sans rien avoir à faire, ce qui réduit les erreurs de manipulation.
+  \item \textbf{Des traitements longs sécurisés.} Le temps restant permet de décider en connaissance de cause de lancer un traitement ou de le reporter. Depuis le déploiement, les interruptions inopinées de traitements longs ont nettement diminué, et avec elles les heures de calcul perdues.
+  \item \textbf{Des alertes qui arrivent à temps.} Les notifications préviennent assez tôt pour sauvegarder un travail ou reprogrammer une tâche.
+  \item \textbf{Un meilleur usage des GPU.} L'utilisateur vérifie la disponibilité de la mémoire GPU avant de lancer une tâche intensive, ce qui évite les saturations et les conflits d'allocation.
+\end{itemize}
+
+\subsection{Difficultés et enseignements}
+
+La difficulté de cette mission tenait moins au code qu'au dosage. Une extension qui alerte trop tôt ou trop souvent est désactivée ; une extension qui alerte trop tard ne sert à rien. D'où le choix de deux seuils, une alerte puis un rappel, et d'un affichage dont la couleur change avec l'état des ressources ; les essais avec les utilisateurs ont servi à ajuster l'ensemble. J'en retiens qu'un outil d'information se juge à ce qu'il permet de décider, pas à ce qu'il affiche.
+
+Sur le plan technique, la mission m'a fait approfondir TypeScript et l'API de VS Code, et aborder la supervision d'un système distant, des processus à la mémoire des GPU. Je l'ai menée en autonomie, du besoin au déploiement.
+
+Plusieurs évolutions étaient envisagées à la fin de la mission : prolonger une session ou reporter un nettoyage, estimer la durée d'un traitement, réunir l'état de tous les serveurs dans un tableau de bord, suivre le processeur et l'espace disque, réserver des créneaux de calcul. Le semestre suivant en a réalisé une partie. L'extension a été reprise et approfondie sous le nom \code{session-management}, adossée aux sessions JupyterHub de la plateforme (\cref{mis:y3s2-session-management}), et le suivi des ressources, étendu au processeur et à la mémoire, a fait l'objet d'une extension distincte (\cref{mis:y3s2-resource-monitoring}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item L'extension affiche dans la barre d'état de VS Code le serveur distant utilisé, le temps restant avant le prochain nettoyage automatique et la mémoire GPU des serveurs équipés ; des notifications à seuils préviennent avant l'échéance.
+    \item Les interruptions inopinées de traitements longs ont nettement diminué après le déploiement sur le registre interne ; j'ai conduit le projet en autonomie, du besoin à la documentation.
+    \item Cette première version a été reprise au semestre suivant (\cref{mis:y3s2-session-management}), et son suivi de la mémoire GPU a préfiguré l'extension consacrée aux ressources (\cref{mis:y3s2-resource-monitoring}).
+  \end{itemize}
+\end{takeaways}

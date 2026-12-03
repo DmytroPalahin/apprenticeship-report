@@ -1,0 +1,105 @@
+\chapter{Bilan des trois années}\label{chap:synthesis-review}
+
+\chapterlead{Trois ans dans la même équipe, douze périodes en entreprise, dix-neuf missions. Ce chapitre ne les résume pas une à une : il dit ce qu'elles ont construit ensemble, ce qui en reste, et ce que j'en retiens.}
+
+\section{Trois fils conducteurs, trois résultats}\label{sec:synthesis-threads}
+
+Le chapitre~\ref{chap:roadmap} annonçait trois histoires. Voici où chacune est arrivée.
+
+\subsection{Une plateforme de développement mieux outillée}
+
+Le premier fil a commencé par une extension qui créait un projet d'analyse en un clic. Il s'est terminé par deux extensions affichées en permanence dans l'éditeur de toute l'équipe, l'une pour le serveur actif et le temps restant avant le nettoyage des sessions, l'autre pour les ressources consommées. Entre les deux, l'éditeur a été mis à niveau, relié à SAS, doté d'outils d'analyse de code dix fois plus rapides que les précédents, et la gestion des identifiants est passée de fichiers épars à une interface chiffrée, journalisée et utilisée sans formation.
+
+Ce fil m'a appris un métier que je ne connaissais pas en arrivant : celui d'outilleur. Les utilisateurs y sont des collègues, les retours sont immédiats, et la qualité se mesure à ce qu'on n'entend plus : plus de confusion entre serveurs, plus de traitement perdu faute d'avoir vu venir le nettoyage.
+
+\subsection{Une évaluation du callbot, de bout en bout}
+
+Le deuxième fil est une seule étude, menée en trois temps sur près de deux ans. Un tableau de bord a d'abord rendu visible le fonctionnement du callbot. Une première analyse a ensuite cherché où il échouait. Une évaluation complète a enfin comparé ses détections aux saisies des conseillers, ce qui a exigé d'inventer une façon de rapprocher deux sources que rien ne reliait.
+
+Ce fil m'a appris la rigueur de l'analyse : définir ce que l'on mesure, dire sur quel échantillon, vérifier que cet échantillon ressemble à l'ensemble, et présenter un chiffre avec ses limites.
+
+\subsection{Un chemin tracé de SAS vers Python}
+
+Le troisième fil relie mon premier mois à mon dernier. En octobre 2023, je comparais une table SAS à sa copie dans le DataLake. En 2025, j'automatisais le transfert de fichiers SAS vers AWS S3. En 2026, j'inventoriais plus de 500 programmes SAS, puis je concevais le système qui aide à les réécrire en Python, avec ses conventions et ses tests. Chaque étape a rendu la suivante possible : savoir lire du SAS, connaître les écarts que produit une copie, savoir déplacer les données, savoir ce qui existe, et enfin outiller la migration.
+
+Ce fil m'a appris à penser à l'échelle d'un parc et non plus d'un script, et à préparer une décision qui ne m'appartenait pas.
+
+\begin{keyfigures}[4]
+  \keyfigure{3}{ans dans la même équipe}
+  \keyfigure{12}{périodes en entreprise}
+  \keyfigure{19}{missions}
+  \keyfigure{3}{extensions VS Code en service}
+\end{keyfigures}
+
+\begin{keyfigures}[4]
+  \keyfigure{30+}{utilisateurs quotidiens}
+  \keyfigure{1 an}{d'appels évalués}
+  \keyfigure{500+ Go}{de données transférées vers AWS S3}
+  \keyfigure{500+}{programmes SAS inventoriés}
+\end{keyfigures}
+
+\section{Une progression en trois temps}\label{sec:synthesis-progression}
+
+D'une année à l'autre, ce n'est pas seulement la difficulté technique qui a augmenté : c'est ma place dans le travail qui a changé, comme le résume la \cref{fig:synthesis-progression}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/synthesis-progression}
+  \caption{D'une année à l'autre : apprendre, livrer en autonomie, concevoir pour l'équipe.}\label{fig:synthesis-progression}
+\end{figure}
+
+Les fiches de liaison en gardent la trace (annexe~\ref{chap:skills}). Sur les trente et une activités qu'elles décrivent, dix partent du niveau \enquote{aucun}, toutes avant novembre 2024 ; dix-neuf s'achèvent au niveau \enquote{savoir-faire}. Aucune ne revendique la \enquote{maîtrise}, et je crois cette prudence juste : trois ans donnent un savoir-faire solide sur plusieurs sujets, pas encore le recul de quelqu'un qui les a pratiqués dix ans.
+
+\section{Les compétences construites}\label{sec:synthesis-skills}
+
+Les compétences acquises se regroupent en trois ensembles, qui correspondent aux trois fils conducteurs sans s'y réduire (\cref{tab:synthesis-skills}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les compétences construites pendant l'alternance.}\label{tab:synthesis-skills}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}LP{40mm}@{}}
+    \toprule
+    \hd{Domaine} & \hd{Ce que je sais faire} & \hd{Technologies} \\
+    \midrule
+    Ingénierie des données et MLOps &
+      Structurer un projet de données en pipelines, suivre des expériences, déplacer et contrôler des données en volume, analyser un système à partir de ses données et restituer les résultats &
+      Python, pandas, SQL, Kedro, MLflow, AWS S3, PostgreSQL, Apache Superset \\
+    \addlinespace
+    Outils et plateformes de développement &
+      Concevoir, tester, documenter et déployer un outil pour une équipe : extension d'éditeur, interface web sécurisée, chaîne d'analyse de code &
+      TypeScript, API de VS Code, JupyterHub, Flask, Ruff, BasedPyright, GitLab CI \\
+    \addlinespace
+    Migration et transformation technologique &
+      Inventorier un patrimoine logiciel, proposer des priorités, concevoir une infrastructure de migration assistée par IA générative, avec ses conventions et sa stratégie de test &
+      SAS, Polars, DuckDB, pytest, GitHub Copilot \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+À ces compétences techniques s'ajoutent celles que l'on ne cite pas dans une liste de technologies : travailler en autonomie sur un sujet long, présenter un résultat à des interlocuteurs qui ne sont pas développeurs, écrire une documentation que l'on a envie de suivre, et demander de l'aide au bon moment.
+
+\section{Ce que j'ai appris du métier}\label{sec:synthesis-lessons}
+
+Cinq convictions sont nées de ces trois années ; chacune vient d'une mission précise.
+
+\begin{description}
+  \item[Mesurer avant de choisir.] La méthode de transfert la plus directe était la plus lente, et de loin. Sans chronométrage, je l'aurais retenue (\cref{mis:y2s2-smb-to-s3}).
+  \item[Un outil n'existe que s'il est adopté.] Ruff et BasedPyright ont été installés en quelques jours ; c'est le guide, la démonstration et la configuration partagée qui les ont fait entrer dans les habitudes (\cref{mis:y2s2-ruff-basedpyright}).
+  \item[Dire les limites fait partie du résultat.] Un taux de concordance sans son périmètre aurait trompé ses lecteurs ; avec lui, il a servi (\cref{mis:y3s1-callbot-evaluation}).
+  \item[L'information utile est celle qu'on a sous les yeux.] Le temps restant avant le nettoyage des sessions était déjà calculable ; il n'a changé les pratiques que le jour où il s'est affiché dans la barre d'état (\cref{mis:y3s2-session-management}).
+  \item[L'IA générative accélère ce qui est encadré.] Copilot traduit vite un programme lorsqu'on lui a donné des conventions, des exemples et des tests ; sans eux, il produit des migrations incohérentes (\cref{mis:y3s2-sas-migration}).
+\end{description}
+
+\section{Ce qui reste}\label{sec:synthesis-legacy}
+
+Une alternance se termine, ses livrables demeurent. À mon départ, l'équipe disposait :
+
+\begin{itemize}
+  \item de trois extensions VS Code installées sur la plateforme et de l'intégration de Ruff et de BasedPyright ;
+  \item d'une interface de gestion des identifiants chiffrée et journalisée ;
+  \item d'un script de transfert vers AWS S3, documenté et réutilisable ;
+  \item d'une méthode et de résultats d'évaluation du callbot, restitués aux équipes concernées ;
+  \item d'un inventaire du parc SAS et d'un système de migration vers Python, avec sa documentation.
+\end{itemize}
+
+Ce que j'emporte de mon côté tient en une phrase : j'ai appris à construire des outils dont d'autres dépendent, et à en répondre.

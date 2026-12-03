@@ -1,0 +1,49 @@
+% apr-colors.sty
+%
+% Palette, and the colour theme of the part being typeset.
+%
+% Every coloured element of the layout (rules, numbers, boxes, diagrams) uses the
+% colour `aprtheme`. \aprsettheme{<name>} points it at one of the themes below, so
+% a reader always knows which year a page belongs to:
+%
+%   neutral     context, synthesis, appendices
+%   yearone     2023-2024
+%   yeartwo     2024-2025
+%   yearthree   2025-2026
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apr-colors}[2026/11/30 v1.0.0 Colours]
+
+\RequirePackage[table]{xcolor}
+
+% --- neutrals ---------------------------------------------------------------
+\definecolor{aprink}{HTML}{16212E}       % headings
+\definecolor{aprtext}{HTML}{222B36}      % running text
+\definecolor{aprmuted}{HTML}{5D6978}     % secondary text
+\definecolor{aprline}{HTML}{D3DAE3}      % hairlines and borders
+\definecolor{aprsurface}{HTML}{F3F5F8}   % box backgrounds
+
+% --- themes -----------------------------------------------------------------
+\definecolor{aprneutral}{HTML}{2E4057}
+\definecolor{apryearone}{HTML}{0A8585}
+\definecolor{apryeartwo}{HTML}{2D5DB0}
+\definecolor{apryearthree}{HTML}{87409A}
+
+% --- accents ----------------------------------------------------------------
+\definecolor{apraccent}{HTML}{DE9B16}    % highlights in diagrams
+\definecolor{aprlink}{HTML}{1D5C9F}      % URLs and citations
+\definecolor{aprgood}{HTML}{2E8B57}
+\definecolor{aprbad}{HTML}{C0453A}
+
+% --- code -------------------------------------------------------------------
+\definecolor{aprcodekeyword}{HTML}{7A3A99}
+\definecolor{aprcodestring}{HTML}{1F7A4C}
+\definecolor{aprcodecomment}{HTML}{6F7C8A}
+\definecolor{aprcodenumber}{HTML}{B5561C}
+
+% --- theme switch -----------------------------------------------------------
+\colorlet{aprtheme}{aprneutral}
+\newcommand*{\aprsettheme}[1]{\colorlet{aprtheme}{apr#1}}
+
+\AtBeginDocument{\color{aprtext}}
+
+\endinput

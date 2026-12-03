@@ -1,0 +1,144 @@
+\mission{SAS connection in VS Code}{y2s1-sas-connection}
+
+\missioncard{
+  period       = {Summer 2024 (two to three weeks); documentation and demonstration in October 2024},
+  context      = {SAS code was written and run outside the platform's editor, which forced analysts to switch from one tool to another.},
+  objective    = {Browse SAS libraries and tables and run SAS code directly in VS Code.},
+  role         = {Study of the official extension, integration of a connection through SASPy, connection profiles, tests, documentation and demonstration.},
+  team         = {My company mentor and my manager for progress reviews; data engineers for the demonstration.},
+  stack        = {TypeScript, VS Code API, SAS Extension for VS Code, SASPy, JSON, Git},
+  deliverables = {Internal version of the SAS extension with a SASPy profile, configuration and contribution documentation, demonstration.},
+  skills       = {C4.3 Software integration; C0.3 Communicating and working in a team},
+  status       = {Demonstrated and well received; addition to the platform awaiting a decision at the end of the semester.},
+}
+
+\subsection{Context and objectives}
+
+\glslink{sas}{SAS} is the company's long-standing tool for analytical studies (\cref{sec:data-lab-platform}). Data analysts use it to browse libraries, open tables, and write and run programs, most often from \glslink{sas_eguide}{SAS Enterprise Guide}. The rest of the work is done in the platform's \glslink{vscode}{VS Code}, where the Python code and the \glslink{git}{Git} repositories live. A single project therefore meant switching from one tool to the other.
+
+The mission aimed to remove this back-and-forth. The goal was to give access to SAS libraries and tables and to run SAS code directly in VS Code, so that every operation of a project could be done in a single editor.
+
+The starting point existed. SAS Institute publishes an official extension for VS Code, open source and developed in public~\cite{vscode_sas_extension}. It brings syntax highlighting and completion for the language, program execution, display of the log and of the results, and a library explorer. What remained was to make it talk to our SAS servers from the platform, which its connection modes did not allow as they stood.
+
+\subsection{Design choice: going through SASPy}
+
+\subsubsection{The limits of the built-in connections}
+
+The official extension reaches SAS by means of \glslink{profil_connexion}{connection profiles}, of four types~\cite{vscode_sas_extension_docs}. \Cref{tab:y2s1-sas-connection-types} compares them, together with a fifth type proposed by the community.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Connection types of the SAS extension for VS Code and what each one requires. The last one is the type that the mission integrated.}\label{tab:y2s1-sas-connection-types}
+  \begin{tabularx}{\linewidth}{@{}P{43mm}P{22mm}L@{}}
+    \toprule
+    \hd{Connection type} & \hd{Origin} & \hd{What it requires} \\
+    \midrule
+    \glslink{sas_viya}{SAS Viya} & Official & A SAS Viya platform \\
+    SAS 9.4, local & Official & SAS and its \glslink{itc}{ITC} client on the Windows machine where VS Code runs \\
+    SAS 9.4, remote through \glslink{iom}{IOM} & Official & The ITC client on the Windows machine where VS Code runs \\
+    SAS 9.4, remote through \glslink{ssh}{SSH} & Official & A SAS server under Unix or Linux, reachable over SSH \\
+    \midrule
+    \textbf{SAS 9.4 through SASPy} & Public proposal & A Python interpreter in which SASPy is installed \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Two features of our environment clash with this table. First, the editor does not run on a Windows machine: code-server runs on the platform's servers, under Linux, where the ITC client does not exist. Second, two SAS servers had to be reached, one under Linux and the other under Windows, whereas the SSH connection only covers the first case.
+
+\subsubsection{A relay in Python}
+
+\glslink{saspy}{SASPy} is the library that SAS Institute publishes to drive SAS from Python~\cite{saspy}. It opens a session on a server, submits code to it, then brings back the log and the results. It can reach a server in several ways, under Linux as well as Windows, and describes each server in a named configuration.
+
+A public contribution to the official extension proposed precisely to add a \enquote{SAS 9.4 (SASPy)} profile to it, intended for users who have Python and SASPy but not the ITC client~\cite{vscode_sas_extension_pr942}. This proposal, which I studied at the same time as the extension itself, was my starting point.
+
+The principle is shown in~\cref{fig:y2s1-sas-architecture}. The extension no longer talks to the SAS server directly. It starts the Python interpreter given by the profile; SASPy opens the session on the designated server; the code, the log and the results pass through this relay. For the user, nothing changes: the editor, the library explorer and the results tab remain those of the official extension.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-sas-architecture}
+  \caption{Connection from VS Code to SAS through SASPy: the extension reads the active profile, starts Python, and SASPy opens the session on the chosen SAS server.}\label{fig:y2s1-sas-architecture}
+\end{figure}
+
+\subsubsection{Profiles described in JSON}
+
+A profile of this type takes three lines of \glslink{json}{JSON} in the user's settings file (\cref{lst:y2s1-connection-settings}): the connection type, the name of the SASPy configuration to use and the path of the Python interpreter in which SASPy is installed. Two profiles were offered, one per SAS server. As long as no active profile is set, the extension asks which one to use at the first connection.
+
+\begin{codeblock}{json}{SASPy connection profiles in the VS Code settings (fictitious names and paths).}{lst:y2s1-connection-settings}
+{
+  "SAS.connectionProfiles": {
+    "activeProfile": "",
+    "profiles": {
+      "sas-linux": {
+        "connectionType": "saspy",
+        "cfgname": "sas-linux",
+        "pythonpath": "/path/to/a/python/with/saspy"
+      },
+      "sas-windows": {
+        "connectionType": "saspy",
+        "cfgname": "sas-windows",
+        "pythonpath": "/path/to/a/python/with/saspy"
+      }
+    }
+  }
+}
+\end{codeblock}
+
+The connection settings also included the credentials of the platform's users, likewise described in JSON files. This point required particular care, because this information had to remain protected. The more general question of how credentials are stored became a subject in its own right in the following semester (\cref{mis:y2s2-credentials-interface}).
+
+\subsection{Implementation}
+
+The work was done in four steps, spread over two company periods.
+
+\begin{enumerate}
+  \item \textbf{Understanding what existed} (summer 2024). I studied the official extension, its features and the proposed SASPy profile, then identified what had to be adapted to our working environment.
+  \item \textbf{Integrating the connection} (summer 2024). The development was done in \glslink{typescript}{TypeScript}, with the VS Code \glslink{api}{API}~\cite{vscode_api}: setting up the SASPy layer between the editor and the SAS server, and handling the connection settings in JSON.
+  \item \textbf{Testing}. I set up tests to validate the connection and the proper working, in VS Code, of the SAS-related features.
+  \item \textbf{Documenting and showing} (October 2024). I wrote the configuration and contribution documentation of the extension, held progress reviews with my company mentor and my manager, then presented the result in a demonstration at the end of the period.
+\end{enumerate}
+
+\subsection{Results}
+
+The internal version of the extension, tagged \code{1.11.0-saspy}, gives the analyst the actions of~\cref{tab:y2s1-sas-usage} without leaving the editor. The last one goes beyond the connection itself: once in VS Code, SAS code benefits from Git like the rest of the project, which centralises projects and makes version management easier.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{What the analyst does in VS Code with the SAS connection.}\label{tab:y2s1-sas-usage}
+  \begin{tabularx}{\linewidth}{@{}P{38mm}L@{}}
+    \toprule
+    \hd{Action} & \hd{In VS Code} \\
+    \midrule
+    Connecting & SAS panel of the activity bar, connection button \\
+    Choosing the server & List of profiles at the first connection; the active profile is shown in the status bar, from which it can be changed \\
+    Browsing the data & SAS libraries in the side panel, opening of tables \\
+    Running a program & Run button in the editor of a \file{.sas} file, as in SAS Enterprise Guide; results in a neighbouring tab \\
+    Versioning one's work & Git, built into the editor: SAS programs join the other files of the project \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+One limitation was known and documented. After a page reload, the connection button had to be clicked twice: the first click restored the connection, the second opened the libraries or started the execution.
+
+I presented the module in a demonstration at the end of the October period. The data engineers who attended received it favourably, and the demonstration showed that this connection could make the work of data analysts considerably easier. At the end of the semester, however, no official decision had been taken on adding it to the platform: technical and organisational points remained to be clarified before it could be approved.
+
+\begin{confidentiality}
+  The screenshots that illustrate the documentation of this extension are not reproduced here: they show server names, internal paths and names of SAS libraries and tables. The diagram, the listing and the table of this section convey their content in an anonymised form.
+\end{confidentiality}
+
+\subsection{Difficulties and lessons}
+
+The hardest part was the integration of SASPy itself, that is, getting past the limits of the official extension. Building and testing the extension took a long time: access and compilation errors were hard to interpret, and some commands or actions were not available on the internal platform. At those moments, discussions with my colleagues were decisive.
+
+The second delicate point was the handling of credentials in JSON files, which required particular care to guarantee the security of the data.
+
+This mission taught me to work in other people's code. In the first year, I had created an extension from a generated skeleton (\cref{mis:y1s2-vscode-extension}); here, I had to read a complete extension, understand where to plug in a new connection and build on an existing contribution rather than rewrite everything. The JavaScript classes I took in the first year gave me the necessary foundations, TypeScript being very close to it.
+
+It also showed me that a feature that works is not yet a feature that is adopted. The demonstration was convincing, but integration into a shared tool depends on technical and organisational questions that are not settled in the code. SAS itself remained at the heart of my work-study programme: in the third year, I inventoried the SAS estate, then worked on migrating its programs to Python (\cref{mis:y3s2-sas-inventory,mis:y3s2-sas-migration}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{For the analysts}: the libraries, the tables and the execution of SAS code in the same editor as the rest of the project, with Git, instead of going back and forth between two tools.
+    \item \textbf{The technical choice}: a Python relay with SASPy, built on the official SAS extension and on a public proposal from its community, where the built-in connections did not suit our environment.
+    \item \textbf{What I learned}: extending an existing extension in TypeScript, integrating an external tool into the editor, documenting a solution and defending it in a demonstration.
+    \item \textbf{What remained open}: the decision to add this connection to the platform had not been taken at the end of the semester.
+  \end{itemize}
+\end{takeaways}
