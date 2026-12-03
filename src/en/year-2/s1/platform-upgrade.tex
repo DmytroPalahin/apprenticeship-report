@@ -1,0 +1,131 @@
+\mission{Upgrading VS Code and its extensions on the platform}{y2s1-platform-upgrade}
+
+\missioncard{
+  period       = {Summer 2024 (two to three weeks), then October 2024 (seven to ten days)},
+  context      = {The platform's editor, a VS Code served by code-server and used by several teams, had to move to a recent version.},
+  objective    = {Install the new version, check that existing and new extensions work on it, and make the operation reproducible.},
+  role         = {Inventory of the extensions, compatibility tests, choice of versions, installation scripts and documentation.},
+  team         = {My company mentor, for scoping and follow-up.},
+  stack        = {code-server, VS Code, JupyterLab, JSON, installation scripts},
+  deliverables = {Extension versions validated for the target version, installation and update scripts, documentation of the procedure and of the tests.},
+  skills       = {C4.2 Software testing and deployment; C5.2 Installing, configuring, securing and administering systems},
+  status       = {Upgrade ready and documented; not yet deployed to production at the end of the mission.},
+}
+
+\subsection{Context and objectives}
+
+At the Data Lab, nobody installs an editor on their own machine. Everyone opens a browser and finds, in their \glslink{jupyterhub}{JupyterHub} session, the \glslink{jupyterlab}{JupyterLab} interface and a full \glslink{vscode}{VS Code}, served by \glslink{code_server}{code-server}~\cite{code_server_docs} (\cref{sec:data-lab-platform}). This choice has a direct consequence: the editor is a shared service. Its version and its catalogue of extensions are managed for all users, and it is the team that maintains them.
+
+In summer 2024, this version was due for renewal. The upgrade had three purposes: to give every team the same tools, to benefit from the performance gains and features of the recent version of VS Code, and to keep the extensions up to date, which improves their compatibility and the security of the projects.
+
+Yet upgrading a shared editor is more than replacing one program with another. Three layers depend on one another (\cref{fig:y2s1-version-chain}):
+
+\begin{itemize}
+  \item each version of code-server ships a specific version of VS Code;
+  \item each extension declares, in its manifest, the versions of VS Code it accepts~\cite{vscode_extension_manifest};
+  \item an extension can itself depend on other extensions.
+\end{itemize}
+
+Changing the first layer therefore moves the other two. Extensions already in place may stop working, while more recent versions, out of reach until then, become installable.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-version-chain}
+  \caption{The three layers that the upgrade moves together: code-server, the version of VS Code it ships and the extensions.}\label{fig:y2s1-version-chain}
+\end{figure}
+
+The stakes grow with the size of the installed base. The platform had an internal catalogue of more than 35~extensions, for code formatting, static analysis and other essential functions, and more than 40~users: a regression there does not inconvenience one person, it affects the whole team.
+
+\begin{keyfigures}[2]
+  \keyfigure{35+}{extensions in the platform's internal catalogue}
+  \keyfigure{40+}{users of the shared editor}
+\end{keyfigures}
+
+The mission had three objectives:
+
+\begin{itemize}
+  \item \textbf{upgrade VS Code}, used remotely thanks to the \glslink{open_source}{open-source} project code-server;
+  \item \textbf{test and validate} the compatibility of the extensions already installed, and integrate new ones;
+  \item \textbf{document} the procedure, to make later installations easier and ensure continuity of service.
+\end{itemize}
+
+I worked on it in two stages: two to three weeks during summer 2024, then seven to ten days in October.
+
+\subsection{Approach}
+
+I treated the upgrade as a test campaign before seeing it as an installation. The work took place in three phases, summarised in~\cref{fig:y2s1-upgrade-procedure}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-upgrade-procedure}
+  \caption{Approach to the upgrade: analysis of what was in place, tests of each extension on the target version, then automation and documentation. Deployment to production was still to be done at the end of the mission.}\label{fig:y2s1-upgrade-procedure}
+\end{figure}
+
+\subsubsection{Initial analysis: knowing what is installed}
+
+I started with an inventory of the \glslink{vscode_extension}{extensions} in place. For each one, I recorded its dependencies and the versions of VS Code it is compatible with. This inventory shows in advance where to look: an extension whose installed version does not accept the target version of the editor will not get through the upgrade as it is.
+
+In parallel, I studied the new extensions available and identified those that could meet users' needs. A version upgrade is also an opportunity to enrich the catalogue, provided the newcomers go through the same tests as the old ones.
+
+\subsubsection{Tests and selection: one version per extension}
+
+The installation of code-server starts from its public repository: the code of the desired version is fetched, then the service that makes the editor reachable from the browser is started. It was on this installation that I tested the extensions, old and new alike, checking that their functions still responded on the target version of VS Code. The version in service, for its part, was not modified during the mission.
+
+This phase leads to one decision per extension: among the versions that work on the target version, keep the most stable and best-suited one.
+
+\subsubsection{Automation and documentation: being able to do it again}
+
+Installing several dozen extensions by hand, each in a specific version, is slow and error-prone. I therefore wrote scripts that automate the installation and update of the extensions, which simplifies managing them and deploying them at scale.
+
+Finally, I wrote detailed documentation. It describes each step of installing VS Code with code-server and gives advice for later upgrades. I recorded in it the steps followed and the test results, to make the deployment easier and to let the team take the subject over.
+
+\Cref{tab:y2s1-upgrade-risks} summarises the overall logic: each risk of an upgrade done by hand is answered by one element of the approach.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Risks of upgrading the shared editor and the answers provided by the mission.}\label{tab:y2s1-upgrade-risks}
+  \begin{tabularx}{\linewidth}{@{}P{62mm}L@{}}
+    \toprule
+    \hd{Risk} & \hd{Answer} \\
+    \midrule
+    An extension in place no longer works with the new version of VS Code
+      & Inventory of the extensions and of their compatibilities, then tests on the target version \\
+    An extension added on the occasion of the upgrade turns out to be unstable
+      & Same tests for the new extensions; only a stable version is kept \\
+    A manual installation forgets an extension or picks the wrong version
+      & Installation and update scripts \\
+    The procedure is known only to the person who carried it out
+      & Documentation of the steps, of the test results and of advice for what comes next \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Results}
+
+At the end of the mission, the upgrade was ready:
+
+\begin{itemize}
+  \item the target version of VS Code was installed with code-server, and its installation described step by step;
+  \item the extensions, old and new, had been tested on this version, and the most stable and best-suited versions had been kept;
+  \item the scripts avoided the errors of a manual installation and saved time for the upgrades to come;
+  \item the documentation allowed the technical team to reproduce the installation and the upgrade.
+\end{itemize}
+
+It was not yet in production. When I finished the mission, the new version had not been deployed to users, so I had received no direct feedback from them. That is the limit of this result: compatibility was established by tests, not yet by daily use.
+
+\subsection{Difficulties and lessons}
+
+The first difficulty was technical. Installing and configuring VS Code in a remote environment is nothing like installing a desktop application: the editor becomes a service, which has to be started, configured and made accessible to everyone. The second lay in the choice of versions. Selecting, for each extension, a version that was both compatible and stable was the crucial moment of the mission: after the switch-over, the comfort of every user depends on that choice.
+
+I draw three lessons from it. An upgrade is prepared through inventory and tests far more than through the installation itself. What is done by hand once will have to be done again: it might as well be written in a script. Finally, documentation is a deliverable in its own right, all the more necessary here because the deployment was to be carried out after my involvement.
+
+In terms of skills, this mission was my first experience of testing and deploying software, then of installing and configuring a system, two areas I had not yet approached. The work on the catalogue of extensions continued in the following semester, with the integration of Ruff and BasedPyright on the platform (\cref{mis:y2s2-ruff-basedpyright}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{For the team}: an upgrade prepared from end to end, with the target version of VS Code installed through code-server, tested extensions, selected versions, scripts and documentation.
+    \item \textbf{The method}: inventory, test on the target version, choose the versions, automate, document. The three layers (code-server, VS Code, extensions) are upgraded together or not at all.
+    \item \textbf{What I learned}: automating an installation, managing a shared environment and writing technical documentation.
+    \item \textbf{The limit}: the new version was not deployed to production at the end of the mission, so users had not yet put it to the test.
+  \end{itemize}
+\end{takeaways}
