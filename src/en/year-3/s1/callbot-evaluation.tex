@@ -34,7 +34,7 @@ Answering them means comparing the two sources call by call. Yet nothing links t
 
 \subsection{Two sources, two scopes}
 
-The analysis was carried out in Python, in Jupyter notebooks, and its figures were plotted with matplotlib~\cite{matplotlib_paper}, seaborn~\cite{seaborn_paper} and plotly~\cite{plotly_docs}. It relied on two datasets, described in~\cref{tab:y3s1-callbot-sources}. They cover the same period, about eight months of continuous activity: enough to smooth out calendar effects (working days and public holidays, seasonal variations) and to observe the callbot's behaviour over time.
+The analysis was carried out in Python, in Jupyter notebooks, and its figures were plotted with matplotlib~\cite{matplotlib_paper}, seaborn~\cite{seaborn_paper} and plotly~\cite{plotly_docs}. It relied on two datasets, described in~\cref{tab:y3s1-callbot-sources}. They cover the same period, one year of activity: enough to smooth out calendar effects (working days and public holidays, seasonal variations) and to observe the callbot's behaviour over time.
 
 \begin{table}[htbp]
   \centering\small
@@ -50,8 +50,8 @@ The analysis was carried out in Python, in Jupyter notebooks, and its figures we
       & Prediction to be evaluated.
       & Reference, taken as exact. \\
     Period covered
-      & From 2~January to 25~August 2025, i.e. 235~days.
-      & From 2~January to 23~August 2025, i.e. 233~days. \\
+      & One year of calls.
+      & The same period. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -111,7 +111,7 @@ The matching rate is the number of callbot calls linked to a record divided by t
 \begin{figure}[htbp]
   \centering
   \input{common/figures/y3s1-callbot-matching-rate}
-  \caption{Monthly matching rate of the two pairs, from January to August 2025.}\label{fig:y3s1-callbot-matching-rate}
+  \caption{Monthly matching rate of the two pairs.}\label{fig:y3s1-callbot-matching-rate}
 \end{figure}
 
 \begin{itemize}
@@ -170,7 +170,7 @@ An overall rate says how often the callbot is wrong, not in what circumstances. 
 \subsection{Results and reporting}
 
 \begin{keyfigures}
-  \keyfigure{8 months}{of data analysed, from 2~January to 25~August 2025}
+  \keyfigure{1 year}{of call data analysed}
   \keyfigure{$\approx$ 80\%}{of call reasons recognised, on the matched calls}
   \keyfigure{3}{recommendations delivered to the teams}
 \end{keyfigures}
@@ -196,7 +196,7 @@ Finally, the results were reported to different audiences. A confusion matrix is
 
 \begin{takeaways}
   \begin{itemize}
-    \item Eight months of callbot data were compared with the advisors' records; for lack of a common identifier, the calls were matched on the customer identifier and time proximity.
+    \item One year of callbot data was compared with the advisors' records; for lack of a common identifier, the calls were matched on the customer identifier and time proximity.
     \item The matching recovers 71.8\% of the calls for the RCC -- complementary database pair, but 13.1\% for RCV -- main database: the limit comes from the method and the data, and it was presented as such.
     \item On the matched calls, the callbot recognises about 80\% of the call reasons; the confusion matrix locates the reasons to improve, and a decision tree was used to characterise the errors.
     \item The reporting to the business and technical teams concluded with three recommendations for improvement; it closes the callbot study begun in the first year (\cref{mis:y1s2-callbot-dashboard}, \cref{mis:y2s1-callbot-performance}).
