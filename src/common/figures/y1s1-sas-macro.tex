@@ -18,8 +18,8 @@
 
   % one line before and after the macro processor
   \node[snippet] (before) at (-51, -20) {proc export data=\&lib..\&table};
-  \node[snippet] (after) at (40, -20) {proc export data=work.evenements};
+  \node[snippet] (after) at (40, -20) {proc export data=work.\bi{evenements}{events}};
   \draw[link] (source.south) -- (source.south |- before.north);
   \draw[link] (generated.south) -- (generated.south |- after.north);
-  \draw[flow dashed] (before) -- node[edge label] {lib=work, table=evenements} (after);
+  \draw[flow dashed] (before) -- node[edge label] {lib=work, table=\bi{evenements}{events}} (after);
 \end{tikzpicture}

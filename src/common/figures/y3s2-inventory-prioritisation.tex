@@ -48,6 +48,6 @@
   \draw[flow strong] (importance.east |- score) -- (score.west);
   \draw[flow] (complexity) -- (effort);
   \draw[flow strong] (score.east) -| node[edge label, pos=0.25, above] {\bi{priorité}{priority}} (order.north);
-  \draw[flow] (effort.east) -| node[edge label, pos=0.22, below] {\bi{mise en regard}{weighed against}} (order.south);
+  \draw[flow] (effort.east) -| node[edge label, pos=0.22, below] {\bi{mise en regard}{set against}} (order.south);
   \draw[flow dashed] (obsolete.south) |- node[edge label, pos=0.75, above] {\bi{score faible}{low score}} (archive.west);
 \end{tikzpicture}
