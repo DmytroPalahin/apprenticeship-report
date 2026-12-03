@@ -1,0 +1,303 @@
+\mission[Automated migration from SAS to Python]{Automated migration from SAS to Python with GitHub Copilot}{y3s2-sas-migration}
+
+\missioncard{
+  period       = {Until August 2026, following the inventory},
+  context      = {The inventory had identified the SAS programs to migrate first. Rewriting them one by one by hand would have been slow, costly and hard to standardise.},
+  objective    = {Design a reproducible framework in which GitHub Copilot migrates a SAS program to Python, under the developer's control, with tests that validate the result.},
+  role         = {Design and implementation of the system: persistent context, Skills, shared module, tests, documented decisions. Migration of the first programs, then handover to the team.},
+  team         = {The Data Lab team, which took over the system to continue the migration.},
+  stack        = {Python, Polars, DuckDB, pytest, GitHub Copilot, SAS, AWS S3, Parquet, pandas, openpyxl},
+  deliverables = {\file{copilot-instructions.md}, six Skills, \file{utils/sas\_common.py} module, two levels of tests, \file{DECISIONS.md}, first two programs migrated and validated by their tests.},
+  status       = {System delivered and handed over to the team before the end of the work-study programme.},
+}
+
+\subsection{Context and objectives}
+
+The inventory (\cref{mis:y3s2-sas-inventory}) had answered a first question: what to migrate, and in what order? The next one remained: how to migrate \glslink{sas}{SAS} programs so numerous and so diverse without each developer reinventing their own method, and without manual rewriting, slow and costly, becoming the rule? This mission answered it with a migration system assisted by \glslink{copilot}{GitHub Copilot}~\cite{copilot_docs}, which I designed, proved on the first programs, then handed over to the team.
+
+\textbf{An assistant, within a framework.} GitHub Copilot relies on an \glslink{llm}{LLM}, capable of producing and transforming code from instructions~\cite{llm_code_generation}. It was not chosen to replace the developer, but to assist them: quickly proposing a first version of the migrated code, applying the same conventions from one program to the next, turning complex SAS blocks into readable and reusable Python functions, helping to write the equivalence tests. The developer reviews, corrects and validates. Left to itself, however, such a tool gives results that vary from one script, one session or one developer to the next. The purpose of the mission was therefore not to have Copilot translate programs: it was to design the \textbf{framework} that makes its proposals reproducible, consistent and verifiable.
+
+\textbf{Migrating is not translating.} A SAS program cannot be converted to Python line by line. Five obstacles shaped the design of the system; \cref{tab:y3s2-migration-obstacles} sets them against the answer given to each.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The obstacles of a migration from SAS to Python and the answer of the system.}\label{tab:y3s2-migration-obstacles}
+  \begin{tabularx}{\linewidth}{@{}P{30mm}LP{47mm}@{}}
+    \toprule
+    \hd{Obstacle} & \hd{What it requires} & \hd{Answer of the system} \\
+    \midrule
+    Different execution models & SAS chains \glslink{data_step}{\emph{DATA steps}} and procedures, Python chains Polars or DuckDB transformations: the logic has to be adapted, not copied. & Two migration Skills, an imposed script structure \\
+    SAS macros & Recurring \glslink{macro_sas}{macros} carry business logic common to several programs. & A shared module of Python functions \\
+    Data dependencies & Tables are designated by \code{libname} statements specific to SAS, to be replaced by Parquet files on S3. & S3 constants at the top of the script, common reading functions \\
+    Equivalence of results & The script must produce the same results as the original program: in insurance, a discrepancy can have a business impact. & Two levels of tests, an explicit numerical tolerance \\
+    Size and diversity of the estate & The programs are numerous, and vary widely in size and complexity. & A persistent context and a workflow that are identical for all \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This system brought together threads opened earlier in the work-study programme: the training in the SAS macro language (\cref{mis:y1s1-sas-training}), which had given me the basis for reading the programs to migrate; the comparison of a SAS table and its copy in the DataLake (\cref{mis:y1s1-table-comparison}), which had raised the question of the equivalence of results; the transfer of SAS datasets to \glslink{aws_s3}{AWS S3} (\cref{mis:y2s2-smb-to-s3}), the storage from which the migrated scripts now read their tables.
+
+\subsection{Architecture of the system}
+
+The system fits in a \glslink{git}{Git} repository and rests on three pillars, shown in~\cref{fig:y3s2-migration-architecture}: a \textbf{persistent context} that sets the common rules, specialised \textbf{Skills} that guide each step, and \textbf{two levels of tests} that verify the result. A \textbf{shared module} completes the whole: it gives the migrated scripts the equivalent of the SAS macros. The developer stays in control. They start each step, review what Copilot proposes and validate it.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-migration-architecture}
+  \caption{Architecture of the migration system: what guides Copilot, what it produces, what verifies it.}\label{fig:y3s2-migration-architecture}
+\end{figure}
+
+\subsubsection{A persistent context: copilot-instructions.md}
+
+The \file{.github/\allowbreak copilot-instructions.md} file is the entry point of the system. Copilot adds it to the context of each session on its own~\cite{copilot_custom_instructions}: what is written there does not have to be repeated, either by the developer or from one program to the next. This \glslink{copilot_instructions}{persistent context} sets the default data engine (\code{DATA\_ENGINE = polars}), the way the test data are read (\code{S3\_CSV\_IO = pandas\_bridge}), the expected structure of every migrated script and the migration workflow.
+
+\textbf{An imposed structure, in three sections.} Every migrated script follows the same outline, which the tests then verify:
+
+\begin{itemize}
+  \item \textbf{section 1, constants and configuration}: the imports, then the S3 paths and the parameters, declared as UPPERCASE constants;
+  \item \textbf{section 2, business logic}: functions and chained transformations, without classes, where \code{\# SAS:} comments tie each block to the original code;
+  \item \textbf{section 3, export}: the writing of the result.
+\end{itemize}
+
+This common outline makes reading, maintenance and comparison with the original SAS program easier; \cref{lst:y3s2-migration-python} gives an example of it.
+
+\textbf{Three engines, three roles.} The choice of the data engine is one of the decisions recorded in the \file{DECISIONS.md} file. \glslink{polars}{Polars}~\cite{polars_docs} is the default engine for the business transformations: it handles large files efficiently, in particular in the \glslink{parquet}{Parquet} format, and its \glslink{lazy_eval}{lazy mode} optimises a whole job before running it. \glslink{duckdb}{DuckDB}~\cite{duckdb_docs}, an embedded analytical SQL engine that queries Parquet files directly, takes over the SQL blocks of SAS and provides the connection to AWS S3. pandas is involved only as a bridge, to read the CSV test files, which are immediately converted to Polars; it is excluded from the business logic, which thus remains written for a single engine.
+
+\subsubsection{Six specialised Skills}
+
+A \glslink{skill_copilot}{Skill} is a set of specialised instructions, stored in the \file{.github/skills/} folder, which Copilot loads to carry out a specific task~\cite{copilot_agent_skills}. Where the persistent context states the rules that apply everywhere, each Skill describes how to carry out one step of the migration, which limits the ambiguity of the answers. I defined six of them (\cref{tab:y3s2-migration-skills}). In the conversation with Copilot, a Skill is invoked by a command bearing its name, for example \code{/schema-table}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The six Skills of the migration system.}\label{tab:y3s2-migration-skills}
+  \begin{tabularx}{\linewidth}{@{}P{30mm}P{12mm}L@{}}
+    \toprule
+    \hd{Skill} & \hd{Step} & \hd{Role} \\
+    \midrule
+    \code{schema-table} & 1 & Analyses the SAS source code: input and output tables, columns used, join keys, main filter conditions. The result serves as context for the following steps. \\
+    \code{migrate-polars} & 2 & Guides the migration to Polars transformations, when the program relies mainly on table-processing steps. \\
+    \code{migrate-duckdb} & 2 & Guides the migration of the SQL blocks of SAS to DuckDB, when the logic relies mainly on queries. \\
+    \code{refactor} & 3 & Checks that the resulting code is readable, that the constants are isolated and that the comments keep the correspondence with the SAS code. \\
+    \code{autonomous-fix} & 4 & Helps to fix the errors detected when the code or the tests are run. The step remains under the developer's control. \\
+    \code{test-gen} & 5 & Helps to generate the tests that compare the outputs of the migrated script with those of the original SAS program. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The Skills do not replace the developer's expertise. They formalise the method, so that Copilot produces a result that is more consistent, more maintainable and simpler to validate.
+
+\subsubsection{A shared module in place of the SAS macros}
+
+The programs of the estate share business logic through recurring macros, for example to enrich a table by joining it to common reference tables. Other operations recur from one program to the next without being macros, such as the declaration of the data libraries or the export of a result to Excel. Translating them in each script would have duplicated the same logic as many times. I therefore rewrote them once, as Python functions, in the \file{utils/sas\_common.py} module (\cref{tab:y3s2-migration-module}), which plays for the migrated scripts the role that the global macros played for the SAS programs.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{From the SAS language to the \file{utils/sas\_common.py} module.}\label{tab:y3s2-migration-module}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}P{52mm}L@{}}
+    \toprule
+    \hd{SAS construct} & \hd{Python function} & \hd{What it does} \\
+    \midrule
+    \glslink{libname}{\code{libname}} statement & \code{get\_s3\_connection()} & Opens a DuckDB connection configured for AWS S3 from environment variables \\
+    \code{libname} followed by a \code{data ... set} & \code{scan\_parquet(path)} & Reads a Parquet file on S3 as a Polars \emph{LazyFrame} \\
+    Enrichment macros & Two enrichment functions & Joins on shared reference tables \\
+    \emph{Stop-marketing} join & \code{apply\_stop\_marketing(df)} & Joins the table and computes the binary indicator \code{flag\_stop\_mkg} \\
+    \code{ODS Excel} export & \code{export\_excel\_named\_ranges(df, path)} & Produces an Excel workbook with named ranges, using \glslink{openpyxl}{openpyxl} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{The five-step workflow}
+
+The persistent context also describes the order of the operations. A migration always follows the same five steps (\cref{fig:y3s2-migration-workflow}). Each one is entrusted to a Skill, and each one leaves a trace that can be reviewed.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-migration-workflow}
+  \caption{The migration workflow: five steps, the Skill called by each one and what it produces.}\label{fig:y3s2-migration-workflow}
+\end{figure}
+
+\textbf{Understanding before writing.} The first step produces no code: Copilot reads the SAS program and records its schema in a \file{SCHEMA.md} file. It thus has the context of the program before any generation, and the developer can review this document before going further. The next two steps write the script with the appropriate Skill, \code{migrate-polars} for table processing or \code{migrate-duckdb} for logic made up mainly of SQL queries, then bring it into line with the conventions.
+
+\textbf{Checking, fixing, starting again.} The fourth step runs the tests. When one of them fails, Copilot proposes a fix, the developer reviews it, and the tests are run again until they pass. The fifth completes the arrangement: if the script does not yet have logic tests, Copilot generates them and runs them straight away. This breakdown rules out the direct, unchecked translation of a whole program: each step has a limited task, a readable result and a point where the developer can take back control.
+
+\subsection{Two levels of tests}
+
+The decisive question of a migration is that of equivalence: does the Python script do what the SAS program did? Validation rests on two levels of tests written with \glslink{pytest}{pytest}~\cite{pytest_docs}, designed to run without access to SAS or to S3 (\cref{fig:y3s2-migration-test-levels}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-migration-test-levels}
+  \caption{The two levels of tests: the conventions first, the business logic second.}\label{fig:y3s2-migration-test-levels}
+\end{figure}
+
+The \textbf{first level} is static. The \file{test\_structure.py} file reads the source code of each script in the \file{migrated/} folder and checks that it complies with the conventions, without any data. The \textbf{second level} concerns behaviour: for each script, a \file{test\_<name>.py} file, generated by Copilot, replays its logic in memory, without input or output, on selected cases. \Cref{tab:y3s2-migration-tests} details the checks of each level.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Checks carried out by the two levels of tests.}\label{tab:y3s2-migration-tests}
+  \begin{tabularx}{\linewidth}{@{}LL@{}}
+    \toprule
+    \hd{Level 1: structure, on the source code alone} & \hd{Level 2: logic, in memory} \\
+    \midrule
+    Three section markers, present and in order & Nominal case: a valid row passes and produces the right result \\
+    No hard-coded S3 path in sections 2 and 3 & Filters: for each condition, a row that violates it is excluded \\
+    No hard-coded literal date & Renamings: the columns expected in the output are present \\
+    No classes: functions and chained transformations & Empty inputs: no error on an empty table \\
+    At least one \code{\# SAS:} comment in section 2 & Mixed cases: valid and invalid rows mixed together give the right count \\
+    No pandas in the business logic, apart from the CSV bridge & \\
+    UPPERCASE constants in section 1 & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{An explicit numerical tolerance.} SAS and Python both compute in floating point (the \glslink{ieee_754}{IEEE~754} standard), but the order of the operations or a type conversion is enough to make the last decimal places of a result diverge~\cite{goldberg_floating_point}. To avoid reporting false discrepancies, the floating-point columns are compared with a tolerance of $10^{-6}$.
+
+\textbf{Conventions verified by code.} \Cref{lst:y3s2-migration-test-structure} shows one of the tests of the first level. It does not run the scripts: it reads them as text and looks for an S3 path hard-coded outside section~1. A rule written in the persistent context can be poorly followed by the model; the same rule written as a test cannot be without it showing.
+
+\begin{codeblock}{python}{Excerpt from \file{test\_structure.py}: static check of the conventions (level 1).}{lst:y3s2-migration-test-structure}
+import ast, re
+from pathlib import Path
+
+MIGRATED_DIR = Path("migrated")
+
+def _load_source(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+def test_no_hardcoded_s3_paths_in_logic():
+    """S3 paths must be UPPERCASE constants (Section 1)."""
+    for py_file in MIGRATED_DIR.glob("*.py"):
+        src = _load_source(py_file)
+        s2_start = src.find("# === SECTION 2")
+        logic_part = src[s2_start:]
+        assert not re.search(r'"s3://', logic_part), \
+            f"{py_file.name}: hard-coded S3 path in section 2 or 3"
+\end{codeblock}
+
+\subsection{An example: from the SAS program to the Python script}
+
+The following two listings show, on an anonymised and simplified example, what the system produces. \Cref{lst:y3s2-migration-sas} is a representative SAS fragment: a \glslink{proc_sql}{\code{proc sql}} then a \emph{DATA step}, which join and filter actuarial tables.
+
+\begin{codeblock}{sas}{Typical SAS fragment: join and filter on actuarial tables (anonymised).}{lst:y3s2-migration-sas}
+/* === SAS SOURCE: extract_contrats.sas === */
+libname indata "/data/sas/actuariat";
+libname outdata "/data/sas/output";
+
+/* Join contracts x stop-marketing */
+proc sql;
+    create table work.contrats_enrichis as
+    select  a.num_contrat,
+            a.code_produit,
+            a.date_effet,
+            a.montant,
+            coalesce(b.flag_stop_mkg, 0) as flag_stop_mkg
+    from    indata.contrats_actifs as a
+    left join indata.stop_marketing as b
+        on a.num_contrat = b.num_contrat
+    where   a.statut = 'ACTIF'
+        and a.date_effet >= '01JAN2022'd;
+quit;
+
+/* Final filter and export */
+data outdata.extract_contrats;
+    set work.contrats_enrichis;
+    where flag_stop_mkg = 0;
+    keep num_contrat code_produit date_effet montant;
+run;
+\end{codeblock}
+
+\Cref{lst:y3s2-migration-python} is the script generated by the workflow for this program. The three sections are there, and each block of the logic carries a \code{\# SAS:} comment that refers back to the original statement. The two \code{libname} statements have given way to S3 constants and to the reading functions of the shared module. The join on the \emph{stop-marketing} table is delegated to \code{apply\_stop\_marketing}. The \code{where} clauses become \code{filter} calls, and the \code{keep} statement a \code{select}. The processing remains lazy until the call to \code{collect()}, in section~3: only then does Polars execute the whole.
+
+\begin{codeblock}{python}{Python script generated by the workflow for this fragment (anonymised).}{lst:y3s2-migration-python}
+# === SECTION 1: Constants and configuration ===
+import polars as pl
+import duckdb
+from utils.sas_common import get_s3_connection, scan_parquet
+from utils.sas_common import apply_stop_marketing
+
+S3_CONTRATS   = "s3://bucket-actuariat/contrats/contrats_actifs.parquet"
+S3_STOP_MKG   = "s3://bucket-actuariat/referentiel/stop_marketing.parquet"
+S3_OUTPUT     = "s3://bucket-actuariat/output/extract_contrats.parquet"
+DATE_DEBUT    = "2022-01-01"
+
+# === SECTION 2: Business logic ===
+def extract_contrats() -> pl.LazyFrame:
+    con = get_s3_connection()
+
+    # SAS: proc sql / left join indata.stop_marketing
+    contrats = scan_parquet(S3_CONTRATS)
+    contrats = apply_stop_marketing(contrats, con)
+
+    # SAS: where statut = 'ACTIF' and date_effet >= '01JAN2022'd
+    result = (
+        contrats
+        .filter(pl.col("statut") == "ACTIF")
+        .filter(pl.col("date_effet") >= DATE_DEBUT)
+        # SAS: where flag_stop_mkg = 0
+        .filter(pl.col("flag_stop_mkg") == 0)
+        # SAS: keep num_contrat code_produit date_effet montant
+        .select(["num_contrat", "code_produit",
+                 "date_effet", "montant"])
+    )
+    return result
+
+# === SECTION 3: Export ===
+if __name__ == "__main__":
+    df = extract_contrats().collect()
+    df.write_parquet(S3_OUTPUT)
+\end{codeblock}
+
+\begin{confidentiality}
+  The examples of this mission are anonymised and simplified: the real names of the tables, columns and S3 paths have been replaced by generic values, in order to preserve the confidentiality of Sogécap's data and business code. For the same reason, the internal macros and the migrated programs are not named.
+\end{confidentiality}
+
+\subsection{Results and handover}
+
+\begin{keyfigures}[4]
+  \keyfigure{6}{specialised Skills}
+  \keyfigure{5}{workflow steps}
+  \keyfigure{2}{levels of tests}
+  \keyfigure{10\textsuperscript{\textminus 6}}{numerical tolerance between SAS and Python}
+\end{keyfigures}
+
+In June 2026, the system was complete and had been proved on the first cases:
+
+\begin{itemize}
+  \item \textbf{the infrastructure was in place and operational}: persistent context, six Skills and shared module;
+  \item \textbf{the first two SAS programs had been fully migrated} by the workflow, with their structural and logic tests passing;
+  \item \textbf{the two levels of tests were active}, and allowed Copilot to propose the fix for its own errors itself;
+  \item \textbf{the technical decisions were documented} in \file{DECISIONS.md} (data engine, Copilot model, test strategy), which made it a knowledge base for the team.
+\end{itemize}
+
+I completed my part of this project before the end of the work-study programme, in August 2026. The system was delivered to the Data Lab team with its persistent context, its Skills, its shared module, its workflow, its tests and its documented decisions, and the team used it to continue the migration. It had been designed for that: to be used autonomously, well beyond the work-study period.
+
+\textbf{What comes next belongs to the team.} Three extensions are open to it:
+
+\begin{itemize}
+  \item \textbf{extending the migrated scope}, by applying the workflow to the priority programs of the inventory, starting with those that run often and whose macros are simple, and by validating each script with the business teams, with reference SAS outputs as evidence;
+  \item \textbf{enriching the shared module}: each new recurring pattern met in the course of the migrations can be added to it, which reduces the effort of the following migrations;
+  \item \textbf{handling multi-file projects}: for SAS programs organised as chains of interdependent jobs, a Skill dedicated to \glslink{kedro}{Kedro} would make it possible to structure the migration as pipelines, with a centralised catalogue (\cref{mis:y1s1-kedro}).
+\end{itemize}
+
+\subsection{Difficulties and lessons learned}
+
+Four limits emerged, which are as many points to watch for what follows.
+
+\begin{itemize}
+  \item \textbf{Complex macros.} Those that contain advanced conditional logic, loops or nested calls remain difficult to migrate automatically and require human intervention.
+  \item \textbf{The absence of SAS in continuous integration.} Since SAS cannot be run in the continuous integration environment, the comparison relies on reference data exported in advance, not on a live execution. If these references are not refreshed regularly, they can drift away from reality.
+  \item \textbf{Types and missing values.} SAS knows only two types, numeric and character, and denotes a missing numeric value by a full stop; Polars distinguishes integers, floats, dates and strings, and represents absence by \code{null}. Each migrated script therefore requires a check of the alignment of the types, column by column.
+  \item \textbf{Dependence on the instructions.} The quality of the generated code depends heavily on the precision of the instructions. A poorly worded or incomplete \file{copilot-instructions.md} file leads to inconsistent migrations.
+\end{itemize}
+
+\textbf{Thinking at the scale of an infrastructure.} The question was no longer \enquote{how do I write this script?}, but \enquote{how do we make sure that all the scripts are written in the same way, whoever their author is?}. Answering it comes down to designing conventions, making them verifiable and documenting them.
+
+\textbf{What generative AI brings, and what it does not.} Copilot speeds up the first version of a script, its alignment with the conventions and the writing of the tests. It does not remove the need for human validation, stumbles on complex macros and may reproduce specific business logic poorly. It is the framework built around it, precise instructions, limited steps and tests, that makes its proposals usable.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item The team has a complete and documented migration system: persistent context, six Skills, a shared module that replaces the SAS macros and a five-step workflow.
+    \item The equivalence between SAS and Python is checked by two levels of tests, with a tolerance of $10^{-6}$ on the floating-point columns, without access to SAS or to S3.
+    \item The first two programs were migrated and validated by their tests; the system was then handed over to the team, which continued the migration with it.
+    \item I learned to design an infrastructure rather than a script and to frame a generative AI assistant; complex macros and the alignment of types remain the developer's responsibility.
+  \end{itemize}
+\end{takeaways}

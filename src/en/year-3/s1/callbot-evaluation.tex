@@ -1,0 +1,204 @@
+\mission{Analysis and evaluation of callbot performance}{y3s1-callbot-evaluation}
+
+\missioncard{
+  period       = {June to November 2025, over two company periods},
+  context      = {The callbot receives incoming calls: it identifies the customer and announces a call reason before handing over to an advisor. What remained was to establish how good these two predictions are.},
+  objective    = {Measure the quality of the identification and the accuracy of the predicted reasons by comparing them with the advisors' records, then derive avenues for improvement.},
+  role         = {Data exploration, design of the matching method, analyses, visualisations and reporting.},
+  team         = {My company mentor and the colleagues in charge of the callbot; results reported to the business and technical teams.},
+  stack        = {Python, Jupyter Notebook, matplotlib, seaborn, plotly, GitLab},
+  deliverables = {Analysis notebooks, call matching method, confusion matrix of the call reasons, summary presentation and three recommendations for improvement.},
+  skills       = {C3.2 Information processing; C0.3 Communicating within a team},
+}
+
+\subsection{Context and objectives}
+
+This mission closed a thread opened in the first year. I had first explored the callbot data and built a dashboard to monitor its activity (\cref{mis:y1s2-callbot-dashboard}), then carried out a first analysis of its performance (\cref{mis:y2s1-callbot-performance}). The underlying question remained to be answered: when the callbot gives a verdict, is it right?
+
+The \glslink{callbot}{callbot}~\cite{callbot_ai} steps in at the very start of an incoming call. It automatically identifies the customer, offers a first estimate of the call reason, then transfers the call to an advisor. At the end of the conversation, the advisor records and validates the exact information about the call. This record is authoritative: it is the \glslink{ground_truth}{ground truth} against which an automatic prediction can be compared.
+
+The evaluation therefore covered two questions, addressed in this order:
+
+\begin{enumerate}
+  \item \textbf{identification}: is the customer recognised by the callbot really the one the advisor had on the line?
+  \item \textbf{the call reason}: is the reason announced by the callbot the one the advisor selected?
+\end{enumerate}
+
+Answering them means comparing the two sources call by call. Yet nothing links them: this is the central difficulty of the mission, and most of the method described here. \Cref{fig:y3s1-callbot-pipeline} summarises its steps.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-pipeline}
+  \caption{Analysis pipeline of the callbot evaluation. The global check, shown dashed, compares the two sources without going through the matching.}\label{fig:y3s1-callbot-pipeline}
+\end{figure}
+
+\subsection{Two sources, two scopes}
+
+The analysis was carried out in Python, in Jupyter notebooks, and its figures were plotted with matplotlib~\cite{matplotlib_paper}, seaborn~\cite{seaborn_paper} and plotly~\cite{plotly_docs}. It relied on two datasets, described in~\cref{tab:y3s1-callbot-sources}. They cover the same period, about eight months of continuous activity: enough to smooth out calendar effects (working days and public holidays, seasonal variations) and to observe the callbot's behaviour over time.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The two sources of the evaluation.}\label{tab:y3s1-callbot-sources}
+  \begin{tabularx}{\linewidth}{@{}P{27mm}LL@{}}
+    \toprule
+    & \hd{Callbot detections} & \hd{Advisors' records} \\
+    \midrule
+    Content
+      & What the system detected during the call: identified customer, presumed reason, timestamp.
+      & What the advisor recorded and validated at the end of the conversation. \\
+    Status
+      & Prediction to be evaluated.
+      & Reference, taken as exact. \\
+    Period covered
+      & From 2~January to 25~August 2025, i.e. 235~days.
+      & From 2~January to 23~August 2025, i.e. 233~days. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Exploration first showed that the callbot does not do the same job for every call. Two segments coexist:
+
+\begin{itemize}
+  \item \textbf{\glslink{rcv}{RCV}}, \emph{relation client vie} (life customer relations), for life insurance and savings contracts. There the callbot performs its most complete function: it identifies the customer \emph{and} qualifies the reason for the call. Requests in this segment are structured and predictable enough for automatic qualification to be conceivable;
+  \item \textbf{\glslink{rcc}{RCC}}, \emph{relation client complémentaire} (complementary customer relations), for property and casualty insurance (home, motor, personal accident). The callbot only identifies the customer. Requests in this segment are more varied, often urgent, and better served by the prompt intervention of a specialised advisor.
+\end{itemize}
+
+The advisors' records are themselves split between two databases: the main contact management database and a complementary one, dedicated to another type of call and customer. The evaluation thus breaks down into two distinct comparisons, which do not measure the same thing (\cref{tab:y3s1-callbot-pairs}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The two pairs compared.}\label{tab:y3s1-callbot-pairs}
+  \begin{tabularx}{\linewidth}{@{}P{27mm}P{45mm}P{27mm}L@{}}
+    \toprule
+    \hd{Pair} & \hd{Role of the callbot} & \hd{Reference} & \hd{What the comparison measures} \\
+    \midrule
+    RCV -- main database & Identifies the customer and qualifies the reason & Main database & Identification, then call reason \\
+    RCC -- complementary database & Identifies the customer                          & Complementary database & Identification \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Matching calls without a common identifier}
+
+In each of the two sources, one row represents one call. But no key says that a given callbot detection and a given advisor record describe the same call: the two systems share no call identifier. Before any measurement, this link therefore had to be reconstructed. It is a classic \glslink{appariement}{data matching} problem~\cite{data_matching}, which I solved with two rules applied one after the other.
+
+\subsubsection{Rule 1: the same customer}
+
+The first criterion is the customer identifier, present on both sides. It is not enough. The same customer may call several times in a day or in a week: joining the two sources on this identifier alone associates each of their calls with each of the records that concern them. The resulting relationship is \glslink{many_to_many}{many-to-many}, and the matching remains ambiguous.
+
+\subsubsection{Rule 2: at the same time}
+
+The second criterion resolves the ambiguity through time proximity. The advisor's record is saved shortly after the callbot's detection, and the gap between the two generally does not exceed 24~hours. Among the candidate pairs of a given customer, only those whose timestamps are close are kept. \Cref{fig:y3s1-callbot-matching} illustrates the principle on a fictitious case.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-matching}
+  \caption{Principle of the matching, on a fictitious example: a customer calls twice a few days apart.}\label{fig:y3s1-callbot-matching}
+\end{figure}
+
+This second rule does not rest on intuition: I checked it against the data. \Cref{fig:y3s1-callbot-time-gap} shows the distribution of the time gap for pairs with the same customer identifier. For the RCV -- main database pair, nearly half of the gaps lie between one and five minutes, and more than four in five are under a quarter of an hour. For RCC -- complementary database, the record arrives a little later, but more than nine gaps in ten fall between one minute and half an hour. Beyond 24~hours, only 8.1\% and 1.8\% of the pairs remain: in all likelihood other calls from the same customer, not the same call.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-time-gap}
+  \caption{Time gap between the callbot's detection and the advisor's record, for pairs with the same customer identifier.}\label{fig:y3s1-callbot-time-gap}
+\end{figure}
+
+\subsubsection{What the matching recovers}
+
+The matching rate is the number of callbot calls linked to a record divided by the total number of callbot calls in the segment. \Cref{fig:y3s1-callbot-matching-rate} shows how it changed from month to month. The contrast between the two pairs is clear.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-matching-rate}
+  \caption{Monthly matching rate of the two pairs, from January to August 2025.}\label{fig:y3s1-callbot-matching-rate}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{RCC -- complementary database: 71.8\% over the period.} The rate is satisfactory and allows a reliable analysis. For this pair, it is in itself an indicator of identification: a matched call is a call for which the customer recognised by the callbot is indeed the one whose contact an advisor recorded a few minutes later. The rate held between 76.7\% and 80.5\% from January to May, then fell markedly in July (57.9\%) and in August (55.2\%). I flagged this drop as a point to investigate.
+  \item \textbf{RCV -- main database: 13.1\% over the period}, between 10.3\% and 14.8\% depending on the month. This modest result does not reflect a failure of the callbot, but a limit of the method: without a common identifier, and with timestamps that are harder to reconcile, not every correspondence can be established. On top of this comes a mechanical effect spotted as early as the exploration: a large share of the RCV calls carry no customer identifier in the callbot data, and these calls cannot be linked to any record.
+\end{itemize}
+
+This limit did not prevent the work from continuing. On the RCV calls that were actually matched, it became possible to compare the reason announced by the callbot with the one the advisor had selected. So as not to depend on this subset alone, I supplemented the analysis with a global comparison of the reasons over the whole of both databases, without matching.
+
+\subsection{Comparing call reasons}
+
+\subsubsection{Two nomenclatures to reconcile}
+
+The callbot and the advisors do not classify calls with the same words. Once the rare labels are grouped under an \enquote{Other} value, the callbot's \glslink{nomenclature}{nomenclature} has twenty-six reasons and the advisors' has eleven categories. The first is not free of duplicates, such as the two variants of \enquote{\emph{Déclaration ou information sinistre}} (claim declaration or information) that only a capital letter distinguishes. Saying that a prediction is correct therefore requires a mapping table between the two nomenclatures. Some callbot reasons have no equivalent in it, for example \enquote{\emph{Demande non comprise}} (request not understood) or \enquote{\emph{Parler à un conseiller}} (speak to an advisor): they describe how the call unfolded rather than what it was about.
+
+\subsubsection{The confusion matrix}
+
+The comparison takes the form of a \glslink{matrice_confusion}{confusion matrix}~\cite{confusion_matrix}: each row is a reason predicted by the callbot, each column a category recorded by the advisors, and each cell counts the matched calls that fall at that intersection. When the callbot is right, the calls of a row concentrate in the column that corresponds to it; when it is wrong, they scatter across the others. The matrix therefore gives two readings at once: an overall recognition rate, and the map of the confusions, reason by reason (\cref{fig:y3s1-callbot-confusion-matrix}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.74\linewidth]{y3s1/call-reasons-confusion-matrix}
+  \caption{Confusion matrix of the call reasons: reasons predicted by the callbot (rows) and categories recorded by the advisors (columns). The values are masked; the markers indicate the marked confusions (red) and the partial recognitions (yellow). The labels are in French, as in the source data.}\label{fig:y3s1-callbot-confusion-matrix}
+\end{figure}
+
+Three findings emerge from reading this matrix.
+
+\begin{itemize}
+  \item \textbf{Standard, frequent reasons are well recognised.} For these categories, the callbot's predictions agree with the advisors' records in a high proportion of cases.
+  \item \textbf{Marked areas of confusion remain.} For some intersections, the predictions diverge clearly from the records. Several causes are possible: ambiguous wording from the customer, complex reasons that require a finer understanding of the context, or the limits of the prediction model.
+  \item \textbf{In between, partial recognitions.} There the callbot gets close to the right reason, but not consistently enough.
+\end{itemize}
+
+Overall, the callbot reaches a \textbf{recognition rate of about 80\%}: on the matched calls, the reason it announces is, four times out of five, the one the advisor selects. The result is respectable for an automatic system, and it confirms the viability of the approach while pointing to the reasons to rework first.
+
+\begin{confidentiality}
+  Call volumes and detailed performance metrics are sensitive business data: as in the original report, they are not published. The charts of this mission are redrawn from the percentages alone, without any counts. The confusion matrix is reproduced without its values: only the labels and the coloured markers remain.
+\end{confidentiality}
+
+\subsubsection{The check without matching}
+
+The global comparison served as a safeguard: it sets the distribution of the reasons announced by the callbot against that of the reasons recorded by the advisors, each taken as a whole. Its general trends are consistent with those of the detailed analysis.
+
+The same check is also a reminder of what a matched sample is. \Cref{fig:y3s1-callbot-reasons-sample} compares, for the main database, the distribution of the recorded reasons in the whole database and among the matched calls only. Most categories carry a similar weight in both, but not all: \emph{Successions} (estate settlements) account for 20.3\% of the records of the whole database and 8.2\% of the matched calls, while \emph{Sinistre ITT} (temporary incapacity claims) goes from 6.8\% to 15.0\%. The 80\% rate therefore describes first of all the calls that the method is able to match, and it must be read within that scope.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-callbot-reasons-sample}
+  \caption{Reasons recorded by the advisors in the main database: whole database and matched calls (categories common to the ten most frequent of both distributions). The category names are in French, as in the source data.}\label{fig:y3s1-callbot-reasons-sample}
+\end{figure}
+
+\subsubsection{Understanding the errors}
+
+An overall rate says how often the callbot is wrong, not in what circumstances. To go further, I applied a \glslink{arbre_decision}{decision tree} to the recognition errors~\cite{cart_book}. Here this model has a decisive advantage over more powerful methods: it can be read. It splits the calls through a series of simple tests on their characteristics and isolates the situations in which the errors concentrate, which is easy to present to people who are not statisticians.
+
+\subsection{Results and reporting}
+
+\begin{keyfigures}
+  \keyfigure{8 months}{of data analysed, from 2~January to 25~August 2025}
+  \keyfigure{$\approx$ 80\%}{of call reasons recognised, on the matched calls}
+  \keyfigure{3}{recommendations delivered to the teams}
+\end{keyfigures}
+
+Throughout the mission, I organised regular meetings with my company mentor and the colleagues in charge of the callbot, to present the intermediate results and sort out the points that deserved further thought. Four findings summarise what the analysis brought to light:
+
+\begin{itemize}
+  \item the callbot recognises about 80\% of the reasons on the matched calls, with good results on standard, frequent requests;
+  \item the areas of confusion of the matrix point to the reasons to address first in future changes to the system;
+  \item the fall of the RCC -- complementary database matching rate in July and August remains to be explained;
+  \item for lack of a call identifier common to the two systems, any evaluation rests on an approximate matching, which leaves aside a large share of the RCV calls.
+\end{itemize}
+
+A summary presentation was then circulated to the business and technical teams, together with three recommendations for improvement whose detail belongs to internal documents. It started a collective reflection on the changes to make to the system in the following months.
+
+\subsection{Difficulties and lessons learned}
+
+The main difficulty was not statistical. It lay in a prior question: what is one entitled to compare? The matching method determines the whole scope of the measurements it makes possible. I took a habit from it: before evaluating a system against a reference, check how the two connect, and say what share of the data that connection leaves aside.
+
+The low matching rate of the RCV -- main database pair also taught me to present a result together with its scope: a rate measured on a fraction of the calls remains useful, provided one says which calls it covers.
+
+Finally, the results were reported to different audiences. A confusion matrix is not read intuitively: a colour code to distinguish the correct recognitions, the partial recognitions and the marked confusions, and a summary in a few messages, mattered as much as the analysis itself.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Eight months of callbot data were compared with the advisors' records; for lack of a common identifier, the calls were matched on the customer identifier and time proximity.
+    \item The matching recovers 71.8\% of the calls for the RCC -- complementary database pair, but 13.1\% for RCV -- main database: the limit comes from the method and the data, and it was presented as such.
+    \item On the matched calls, the callbot recognises about 80\% of the call reasons; the confusion matrix locates the reasons to improve, and a decision tree was used to characterise the errors.
+    \item The reporting to the business and technical teams concluded with three recommendations for improvement; it closes the callbot study begun in the first year (\cref{mis:y1s2-callbot-dashboard}, \cref{mis:y2s1-callbot-performance}).
+  \end{itemize}
+\end{takeaways}
