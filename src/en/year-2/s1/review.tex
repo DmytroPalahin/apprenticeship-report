@@ -1,0 +1,86 @@
+\section{Semester review}\label{sec:y2s1-review}
+
+This semester shifted my work from learning tools to maintaining the ones the team uses. Two missions concerned the platform's shared editor, the third a system already in service, the callbot. In all three cases, something existing had to be understood, then improved without breaking it.
+
+\subsection{What was delivered}
+
+\Cref{tab:y2s1-deliverables} recalls what each mission produced and where it stood at the end of the semester.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Deliverables of the semester and state of each mission in January 2025.}\label{tab:y2s1-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{37mm}LP{44mm}@{}}
+    \toprule
+    \hd{Mission} & \hd{Deliverables} & \hd{State at the end of the semester} \\
+    \midrule
+    Platform upgrade (\cref{mis:y2s1-platform-upgrade})
+      & Target version of VS Code installed with code-server, tested extensions, selected versions, installation scripts, documentation
+      & Ready and documented; not yet deployed to production \\
+    SAS connection in VS Code (\cref{mis:y2s1-sas-connection})
+      & Internal version of the SAS extension with a SASPy profile, configuration and contribution documentation, demonstration
+      & Well received in demonstration; integration decision pending \\
+    Callbot performance (\cref{mis:y2s1-callbot-performance})
+      & Consolidated table, analysis of the failures by customer segment, recommendations
+      & First analysis handed over; further work planned \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This table also shows the limit of the semester. The two deliverables intended for the platform were ready, but not yet in the hands of users: the upgrade was waiting for its deployment, the SAS connection for a decision. I therefore finished these missions without feedback from actual use, which led me to take care over what allows others to pick up the work: the test results, the scripts and the documentation.
+
+\subsection{Skills developed}
+
+The liaison sheets filled in at each period relate these activities to the Sup Galilée skills framework (\cref{tab:y2s1-skills}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Skills of the Sup Galilée framework put to use during the semester.}\label{tab:y2s1-skills}
+  \begin{tabularx}{\linewidth}{@{}P{50mm}LP{30mm}@{}}
+    \toprule
+    \hd{Skill} & \hd{Activity} & \hd{Duration} \\
+    \midrule
+    C4.2 Software testing and deployment
+      & Tests of existing and new extensions on the upgraded platform
+      & 2 to 3 weeks, summer 2024 \\
+    C5.2 Installing, configuring, securing and administering systems
+      & Installation of the new version of VS Code, update of the extensions
+      & 7 to 10 days, October 2024 \\
+    C4.3 Software integration
+      & SAS connection in VS Code: TypeScript, VS Code API, settings in JSON
+      & 2 to 3 weeks, summer 2024 \\
+    C3.2 Information processing
+      & Merging and analysis of two data tables of the callbot
+      & 1.5 to 2 weeks, December 2024 \\
+    C3.3 Information and web security
+      & Changes to the internal web page for managing credentials
+      & 7 days, October 2024 \\
+    C0.3 Communicating and working in a team
+      & Progress reviews, documentation and demonstration of the SAS extension
+      & Summer and October 2024 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+These missions were a direct extension of what the school teaches. VS Code extensions are written in TypeScript, a language very close to the JavaScript studied at Sup Galilée: those classes gave me the foundations to get into the code of the SAS extension. The callbot analysis drew on the course on programming for artificial intelligence, in which we had practised Python, pandas, NumPy, Matplotlib and Seaborn, as well as the probability and statistics course. The presentations given to my company mentor and my manager had their counterpart in the course on expression and communication techniques, in which we presented the results of our research to a teacher who gave us feedback on them.
+
+In return, the company gave me what school projects do not: real users, whose needs have to be anticipated, and the demand for reliable and lasting solutions, which others will have to keep alive after me.
+
+\subsection{Difficulties and lessons}
+
+Not everything worked the first time. Building and testing the SAS extension took a long time, because the access and compilation errors were hard to understand and some commands were not available on the internal platform. It was the discussions with my colleagues that cleared these blockages.
+
+Three lessons go beyond each mission taken separately:
+
+\begin{itemize}
+  \item \textbf{Understand before modifying.} A catalogue of extensions, the code of a public extension, two data tables: in all three cases, the time spent studying what existed decided the quality of the result.
+  \item \textbf{Automate and document what will have to be done again.} An upgrade comes round again, an extension gets reinstalled: a script and documentation are worth more than know-how that stays in one person's head.
+  \item \textbf{A solution that is ready is not yet a solution that is adopted.} The deployment and the integration decision did not depend on technology alone, and I learned to deliver accordingly.
+\end{itemize}
+
+\subsection{Towards the following semester}
+
+The outlook I had written at the end of the semester first announced the continuation of the work on the callbot: a more in-depth analysis, carried out with my company mentor, to identify the origin of the problems precisely and propose solutions. It is presented with the third year (\cref{mis:y3s1-callbot-evaluation}).
+
+Two other threads start from this semester. The work on the shared editor continued with the integration of Ruff and BasedPyright (\cref{mis:y2s2-ruff-basedpyright}). And, alongside the three missions, I had spent seven days of October 2024 on the internal web page for managing credentials: buttons to insert the values without copying and pasting, and server-side encryption of the credentials, with HTML for the interface and Python for the processing. This first contact with the security of credentials prepared the mission devoted to it in the second semester (\cref{mis:y2s2-credentials-interface}).
+
+Finally, this outlook expressed a wish: to move further towards development and data engineering. The second semester answered it, starting with the automation of a file transfer to AWS S3 (\cref{mis:y2s2-smb-to-s3}). I approached what followed with a strengthened motivation for the profession of data engineer.

@@ -1,0 +1,44 @@
+\chapter{Second-year review}\label{chap:y2-review}
+
+\chapterlead{The year of autonomy: six short missions, each carried out from end to end, from the need expressed by the team to a documented and presented tool.}
+
+\section{What the year produced}\label{sec:y2-review-results}
+
+The second year covers the company periods from the summer of 2024 to the spring of 2025. Its six missions are spread across the three threads of the report.
+
+\textbf{On the development platform}, four missions. The upgrade of VS Code and of its catalogue of more than thirty-five in-house extensions was prepared, tested extension by extension and documented (\cref{mis:y2s1-platform-upgrade}). The connection to SAS was integrated into the editor, relying on the official extension and on SASPy, then presented to the team (\cref{mis:y2s1-sas-connection}). Ruff and BasedPyright replaced Flake8 and Pyright, with a centralised configuration, a guide and a demonstration (\cref{mis:y2s2-ruff-basedpyright}). Finally, a web interface replaced the scattered files in which credentials and API keys were kept (\cref{mis:y2s2-credentials-interface}).
+
+\textbf{On the callbot}, a first analysis in Python cross-referenced two datasets to understand the failures that the previous year's dashboard merely recorded (\cref{mis:y2s1-callbot-performance}).
+
+\textbf{On the data}, a script automated the transfer of large files from a network share to AWS S3, after a timed comparison of several methods (\cref{mis:y2s2-smb-to-s3}). It was then used to move more than 500~GB of SAS data.
+
+\begin{keyfigures}[4]
+  \keyfigure{6}{missions of two to three weeks}
+  \keyfigure{35+}{in-house extensions tested for the upgrade}
+  \keyfigure{$\approx$ 10×}{faster analysis with Ruff than with Flake8}
+  \keyfigure{500+ GB}{of SAS data transferred to AWS S3}
+\end{keyfigures}
+
+\section{What changed in my way of working}\label{sec:y2-review-lessons}
+
+\subsection{From carrying out a task to running a mission}
+
+In the first year, I was given a well-framed subject. In the second year, I was given a need. The difference lies in everything that comes before and after the development: understanding what users do today, comparing several solutions, choosing one and justifying it, then documenting, presenting and collecting feedback. The mission on Ruff and BasedPyright is the best example: the technical part weighs less in it than the guide and the demonstration that enabled the team to use the tools.
+
+\subsection{Measuring before choosing}
+
+Two missions rest on a measurement. For the transfer to S3, it was the timing of five methods, in two situations, that identified the right one and ruled out the one that seemed the most direct. For the upgrade, it was the trial of each extension on the target version that settled the versions retained. In both cases, my initial intuition would have led to a poorer choice.
+
+\subsection{Delivering also means naming the limits}
+
+The credentials interface was delivered as a prototype, with its limits written down: file-based storage, authentication to be strengthened, no access log. Naming them made it possible to turn them into the programme of its evolution, six months later (\cref{mis:y3s1-credentials-evolution}).
+
+\section{The limits of the year}\label{sec:y2-review-limits}
+
+Two reservations must be made. First, at the end of the first semester, the two platform deliverables were ready but not yet in the hands of the users: the upgrade was awaiting its release to production, and no decision had been taken on the integration of the SAS connection. I was therefore unable, at the time, to measure their use. Second, the analysis of the callbot remained partial: it showed where to look, on which customer segments and with which data, without yet producing an overall measurement.
+
+On the skills framework (appendix~\ref{chap:skills}), this is the year in which the liaison sheets most often move from the \enquote{introduction} level to the \enquote{working knowledge} level: for the integration and deployment of a solution, for development tooling and for the design of an application, as well as for team communication (C0.3), which appears in the sheets from the summer of 2024.
+
+\section{Towards the third year}\label{sec:y2-review-next}
+
+The summer of 2025 was devoted almost entirely to the callbot: the partial analysis of the winter became a full evaluation, with a method for matching calls and a systematic comparison with the advisors' entries (\cref{mis:y3s1-callbot-evaluation}). At the same time, two subjects opened this year called for a follow-up: the credentials interface and, on the platform, the need to know at any moment which server one is working on and for how long. The third year takes up all three, before tackling the largest undertaking of the programme, the move away from SAS.

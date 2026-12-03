@@ -1,0 +1,148 @@
+\mission{Automating file transfers from SMB to AWS S3}{y2s2-smb-to-s3}
+
+\missioncard{
+  period       = {February -- April 2025, about two weeks},
+  context      = {The team's thinking on off-site backup, data centralisation and reducing the dependence on internal infrastructure.},
+  objective    = {Automatically transfer large files from an SMB network share to AWS S3, with the method that is the most stable, the fastest and the simplest to maintain.},
+  role         = {Comparison of the libraries, performance measurements, writing and documentation of the script, working autonomously.},
+  team         = {My company mentor, through regular discussions.},
+  stack        = {Python, boto3, fsspec, s3fs, smbprotocol, Linux, Bash},
+  deliverables = {Comparison table of the transfer methods; reusable, documented and tested script.},
+  skills       = {C3.3 Integration and deployment of an IT solution},
+}
+
+\subsection{Context and objectives}
+
+In spring 2025, the team was thinking about three related subjects: off-site backup, data centralisation and reducing the dependence on internal infrastructure. One concrete case brought them together. Large files, \glslink{sas}{SAS} data sets, were stored on a shared network drive, accessible through the \glslink{smb}{SMB} protocol, whereas the team's DataLake is built on \glslink{aws_s3}{AWS S3}. They had to be put there without manual handling.
+
+The difficulty lay not in the copy itself, but in the size of the files and in the nature of the two ends. A file of several gigabytes cannot be loaded into memory to be sent in one piece: it has to be read and sent as a stream. Nor are the two systems handled in the same way. SMB is a file-sharing protocol: a file is opened, positions are sought within it, bytes are read from it. S3 is an object store driven by HTTP requests: a whole object, identified by a key, is put into a \glslink{bucket}{bucket}. The script to be written had to bridge the two.
+
+The mission pursued four objectives:
+
+\begin{itemize}
+  \item explore and test several Python libraries able to talk to SMB and to S3;
+  \item determine the best way to read a remote file on the share and pass it on to S3;
+  \item measure the performance of the different methods and document their technical limits;
+  \item propose a stable procedure, usable in recurring backup scripts.
+\end{itemize}
+
+I carried it out in two weeks, working autonomously, with regular discussions with my company mentor.
+
+\subsection{Approach: comparing before choosing}
+
+\subsubsection{Four libraries for two halves of the problem}
+
+Rather than adopting straight away the first solution that worked, I compared four Python libraries. Between them they cover the two halves of the problem, reading from the share and writing to S3 (\cref{tab:y2s2-libraries}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The four Python libraries compared.}\label{tab:y2s2-libraries}
+  \begin{tabularx}{\linewidth}{@{}P{27mm}P{27mm}L@{}}
+    \toprule
+    \hd{Library} & \hd{Side covered} & \hd{What it brings} \\
+    \midrule
+    \glslink{smbprotocol}{smbprotocol}~\cite{smbprotocol} & Reading from SMB
+      & Recent and efficient SMB client, written in Python: it opens a file of the share with \code{smbclient.open\_file}, without a local copy. \\
+    \glslink{fsspec}{fsspec}~\cite{fsspec} & Reading and writing
+      & Virtual file system: one interface for many storage systems, including S3, SMB and FTP. \\
+    \glslink{s3fs}{s3fs}~\cite{s3fs_docs} & Writing to S3
+      & Implementation of fsspec for S3: the bucket is handled like a file system, with \code{put\_file}. \\
+    \glslink{boto3}{boto3}~\cite{boto3} & Writing to S3
+      & Official AWS development kit for Python: direct upload with \code{put\_object}, managed transfers with \code{upload\_file} and \code{upload\_fileobj}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+I proceeded in four stages. I first established the connection to the share, testing smbprotocol and fsspec to reach a remote file without copying it locally. I then connected this read to S3, through three methods of boto3 and through that of s3fs. Next I measured the duration of each transfer, and finally gathered the results in a comparison table.
+
+\subsubsection{Three ways of sending a file to S3}
+
+The three boto3 methods do not do the same job, and this is where the fate of large files is decided.
+
+\begin{itemize}
+  \item \code{put\_object} sends the object in \textbf{a single request}. The content must therefore be available in full, and S3 accepts no more than 5~GB per request of this kind~\cite{s3_uploads}.
+  \item \code{upload\_file} receives the \textbf{path} of a file. The library itself splits large files into chunks that it sends in parallel~\cite{boto3_uploads}.
+  \item \code{upload\_fileobj} does the same from a \textbf{file already opened} in binary mode. The method can thus be combined with any way of opening the source.
+\end{itemize}
+
+The last two rely on the \glslink{multipart_upload}{multipart upload} of S3, which takes place in three steps: the client initiates the upload, transmits the parts of the object independently of one another, then asks S3 to assemble them~\cite{s3_multipart}. At no point is the whole file present in memory. \Cref{fig:y2s2-transfer-pipeline} contrasts this chain with the upload in a single request.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s2-transfer-pipeline}
+  \caption{Transfer chain from the SMB share to AWS S3: the streamed read feeds a multipart upload; the upload in a single request was ruled out.}\label{fig:y2s2-transfer-pipeline}
+\end{figure}
+
+\subsubsection{A simple measurement protocol}
+
+Each method was timed in two situations: with the source file placed on the server's local disk, which gives a reference duration, then read from the network share. The gap between the two isolates the cost of the remote read. On the share, I also compared two ways of opening the file for \code{upload\_fileobj}: Python's standard \code{open} function, applied to the path of the file, and \code{smbclient.open\_file}, which speaks the SMB protocol directly.
+
+\subsection{Results}
+
+\subsubsection{What the measurements say}
+
+\Cref{tab:y2s2-transfer-benchmark} lists the durations recorded, and~\cref{fig:y2s2-transfer-durations} sets them side by side. Four findings emerge.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Duration of the transfer to AWS S3 according to the method and the location of the source file.}\label{tab:y2s2-transfer-benchmark}
+  \begin{tabularx}{\linewidth}{@{}P{31mm}P{36mm}P{23mm}P{23mm}L@{}}
+    \toprule
+    \hd{Method} & \hd{Access to the source file} & \hd{Local disk} & \hd{SMB share} & \hd{Remark} \\
+    \midrule
+    boto3, \code{put\_object} & content read in full
+      & \code{MemoryError} & \code{MemoryError} & limit: 3 to 5~GB \\
+    boto3, \code{upload\_file} & file path
+      & 3~min 38.87~s & 6~min 12.00~s & \\
+    boto3, \code{upload\_fileobj} & file opened with \code{open}
+      & 3~min 36.04~s & \textbf{5~min 35.56~s} & best time \\
+    boto3, \code{upload\_fileobj} & file opened with \code{smbclient.open\_file}
+      & \emph{same} & over 20~min & too slow \\
+    fsspec and s3fs, \code{put\_file} & file path
+      & 3~min 49.28~s & 7~min 14.62~s & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s2-transfer-durations}
+  \caption{Transfer durations measured. The bar of \code{smbclient.open\_file} goes off the scale: the transfer exceeded twenty minutes.}\label{fig:y2s2-transfer-durations}
+\end{figure}
+
+\textbf{The upload in a single request is ruled out.} \code{put\_object} failed on a memory error in both situations: loading the whole file was not sustainable, and the limit of 5~GB per request would have forbidden it for the largest files anyway.
+
+\textbf{From the local disk, the methods are equivalent.} The three managed transfers took between 3~min 36~s and 3~min 49~s, a spread of about 6\%. In this situation, the duration depended on the upload to S3 far more than on the library.
+
+\textbf{Reading from the share is expensive and separates the methods.} The same transfers took 55\% to 90\% longer when the file was read from the share. \code{upload\_fileobj}, fed by a file opened with \code{open}, was the fastest, at 5~min 36~s; \code{upload\_file} needed 36~seconds more, and \code{put\_file} nearly 7~min 15~s in total.
+
+\textbf{The most specialised library is the slowest.} With \code{smbclient.open\_file}, the same upload exceeded twenty minutes, more than three and a half times the best time. This gap is probably due to the way the file is read: each block requested by boto3 becomes an SMB exchange handled in Python, whereas a file opened by the operating system benefits from its caching and read-ahead mechanisms.
+
+\subsubsection{The solution selected}
+
+I therefore selected \code{upload\_fileobj}, fed by a streamed read of the file opened with Python's standard function. This combination was the fastest from the share, never kept the whole file in memory and relied on the official AWS kit, which limited the code to maintain.
+
+The deliverable was a reusable, documented and tested script that automates the transfer. The chain was then used to move more than 500~GB of SAS data sets from the network shares to AWS S3, the files of more than 5~GB going through the streamed multipart upload.
+
+\begin{keyfigures}
+  \keyfigure{4}{Python libraries compared}
+  \keyfigure{5 min 36 s}{best transfer time from the SMB share}
+  \keyfigure{500+ GB}{of SAS data sets transferred to AWS S3}
+\end{keyfigures}
+
+\subsection{Difficulties and lessons}
+
+The main difficulty was \textbf{understanding what happens in memory}. The memory error of \code{put\_object} was the starting point: to explain why the other methods succeeded where it failed, I studied the internals of multipart transfers, Python's read buffers and the memory constraints that follow from them. I took away the recommended practices for streams of remote files: read as a stream, through a buffer, and send in chunks.
+
+The second lesson is one of method: \textbf{measure before choosing}. On paper, direct access through smbprotocol was the most attractive, since it needs no external tool; the measurements ranked it last. A table of five rows was enough to settle the matter.
+
+At the end of the mission, the script was still a working prototype. Further trials were planned to integrate it into a \glslink{cicd}{CI/CD} pipeline or into a scheduled run, through \emph{cron}, on a local server. Above all, this mission gave me a first command of hybrid environments, between internal network and cloud, and of the questions raised by a data transfer that is both secure and able to scale.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item The team received a documented and tested script to transfer large files from an SMB share to AWS S3; it was used to move more than 500~GB of SAS data sets.
+    \item The technical choice rested on measurements: \code{upload\_fileobj}, with a streamed read, was the fastest method from the share (5~min 36~s), while \code{put\_object} failed for lack of memory.
+    \item I learned how multipart uploads work and how memory is managed in transfers of large files.
+    \item Integration into a CI/CD pipeline or a scheduled run was still to be done at the end of the mission.
+  \end{itemize}
+\end{takeaways}
