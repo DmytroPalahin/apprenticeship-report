@@ -1,0 +1,83 @@
+\chapter{Société Générale Assurances}\label{chap:company}
+
+\chapterlead{Sogécap, my host company, is the life insurance company of Société Générale Assurances, itself a subsidiary of a banking group founded more than one hundred and fifty years ago. This chapter places the company in context: its history, its entities, its figures, its products and its governance.}
+
+\section{The Société Générale group}\label{sec:company-group}
+
+Société Générale was born on 4~May 1864, by a decree signed by Napoleon~III. Founded by a group of industrialists and financiers, the bank set itself the ambition \enquote{to foster the development of trade and industry in France} and quickly established itself as a player in the modernisation of the French economy. Between 1870 and 1940, its network grew from 46 to 1{,}500 branches; abroad, it financed infrastructure in Europe, Latin America and North Africa.
+
+Nationalised in 1945, the bank took part in financing the reconstruction, then supported the growth of the post-war boom years by spreading new banking products and techniques. Privatised in June 1987, it completed a successful stock market listing and adopted a universal banking strategy, developing in particular its corporate and investment banking. \Cref{fig:context-group-timeline} summarises these milestones.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-group-timeline}
+  \caption{The main milestones in the history of the Société Générale group.}\label{fig:context-group-timeline}
+\end{figure}
+
+The Group is now present in 66 countries and employs more than 117{,}000 people. In France, it has extended its networks with brands such as Crédit du Nord and \glslink{bb}{BoursoBank}; abroad, it has strengthened its positions in Europe, Asia and Africa. In January 2020, it stated its purpose: \enquote{Building together, with our clients, a better and sustainable future through responsible and innovative financial solutions}~\cite{gsg}. It claims four values: team spirit, innovation, responsibility and commitment.
+
+\section{Société Générale Assurances and its entities}\label{sec:company-insurance}
+
+\textbf{Société Générale Assurances} is the Group's insurance subsidiary. Created in 1963, it has become one of the major French insurers and offers a full range of \glslink{assurance_vie}{life insurance}, \glslink{epargne_retraite}{retirement savings} and \glslink{pr_pers_biens}{personal and property protection} products, to individuals as well as to professionals and businesses. It relies on about 2{,}900 employees.
+
+The insurer groups several specialised companies~\cite{sogecap}, shown in \cref{fig:context-group-structure}:
+
+\begin{itemize}
+  \item \textbf{Sogécap}, the life insurance and capitalisation company, the main entity of the whole: it carries the savings and wealth management activities;
+  \item \textbf{Antarius}, devoted to personal insurance;
+  \item \textbf{Sogessur}, specialised in property and casualty insurance, that is, the protection of property;
+  \item \textbf{Oradéa Vie}, a life insurance company dedicated to partnerships.
+\end{itemize}
+
+The Data Lab team, which hosted me for three years and is presented in chapter~\ref{chap:data-lab}, works within Sogécap.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-group-structure}
+  \caption{From the Group to the host team: Société Générale Assurances, its entities and the Data Lab.}\label{fig:context-group-structure}
+\end{figure}
+
+\section{The company in figures}\label{sec:company-figures}
+
+The figures that the insurer published at the start of my work-study programme, for the 2021 financial year, give the measure of its business~\cite{chiffres_cles}.
+
+\begin{keyfigures}[4]
+  \keyfigure{€15.8bn}{in revenue}
+  \keyfigure{€136bn}{in assets under management}
+  \keyfigure{15M}{customers}
+  \keyfigure{23M}{policies}
+\end{keyfigures}
+
+With a net income of €421~million, Société Générale Assurances then ranked fifth among insurers in France and Luxembourg, fourth in Morocco and the Czech Republic, and third in Romania. Outside France, it was established in eight countries: the Czech Republic, Germany, Italy, Luxembourg, Morocco, Poland, Romania and Tunisia.
+
+Closely integrated with the bank's activities, following the bancassurance model, the company distributes most of its policies through the Group's networks. Its strategy gives a large place to digital transformation: online services, faster processing of requests, and the use of data to understand customers' needs better. The work of a team such as the Data Lab is part of this movement.
+
+\section{The products}\label{sec:company-products}
+
+Alongside savings and personal protection, Société Générale Assurances covers the everyday insurance needs of individuals, with three main products:
+
+\begin{description}
+  \item[Comprehensive home insurance (MRH, \emph{multirisque habitation})] protects the home, whether the policyholder owns or rents it, against losses such as fire, water damage or theft, and includes third-party liability for damage caused to others.
+  \item[Motor insurance (AUTO)] covers the driver, the passengers and the vehicle against the risks of driving: accidents, theft, damage caused to third parties, with optional extensions of cover.
+  \item[Personal accident insurance (AAV, \emph{accidents de la vie})] covers the financial consequences of everyday accidents, whether they happen at home, at work or during leisure activities.
+\end{description}
+
+These products are more than a backdrop: several missions of this report bear directly on the relationship with the customers who hold them, in particular the analysis of the calls received by the customer relations centres (\cref{mis:y3s1-callbot-evaluation}).
+
+\section{Governance}\label{sec:company-governance}
+
+As a subsidiary, Société Générale Assurances operates within the Group's strategic framework while keeping the autonomy required by the specific features of insurance, a heavily regulated sector. Its governance, described by the company itself~\cite{gouv_sg_assu} and outlined in \cref{fig:context-governance}, rests on three levels.
+
+The \glslink{conseil_admin}{board of directors} oversees the business: it examines the strategic directions, assesses the risks and takes the major decisions. It brings together directors representing the Group, independent members and outside figures recognised for their expertise. \textbf{Specialised committees} (audit, risk, remuneration) prepare its work in the areas of control, compliance and executive remuneration.
+
+\textbf{General management} implements the strategy defined by the Board and coordinates the entities of the company. It relies on an executive committee that brings together the heads of the divisions, which fall into two families: the \emph{Business} divisions, turned towards customers and distribution networks, and the \emph{Services} divisions, which provide the support functions.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/context-governance}
+  \caption{Organisation of the governance of Société Générale Assurances (source: company website, accessed in January 2024).}\label{fig:context-governance}
+\end{figure}
+
+Internal control and compliance mechanisms, with regular audits, complete the picture. The Board also oversees the company's social and environmental responsibility commitments.
+
+This framework has very concrete consequences for a technical team: the traceability of processing, the protection of customer data and the control of access are not optional. Their mark can be found in several missions, from the secure management of credentials (\cref{mis:y2s2-credentials-interface}) to the migration of the calculation programs (\cref{mis:y3s2-sas-migration}).
