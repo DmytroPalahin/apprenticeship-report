@@ -1,0 +1,254 @@
+\chapter{Timeline of the company periods}\label{chap:timeline}
+
+\chapterlead{Twelve company periods set the pace of the three years of the work-study programme, from October 2023 to August 2026. This appendix gives their calendar, then summarises for each of them the activities carried out, the skills worked on and the tools used.}
+
+\section{The rhythm of the work-study programme}\label{sec:appx-timeline-rhythm}
+
+Throughout the three years of the engineering degree, company periods alternated with teaching periods at the school. \Cref{fig:appx-timeline} gives their calendar, one row per year: five periods in the first year, four in the second and three in the third. To refer to them simply, this appendix numbers them from \textbf{P1} to \textbf{P12}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/appx-timeline}
+  \caption{Calendar of the twelve company periods. Each row covers one academic year, from October to September; the dates are those of the liaison sheets.}\label{fig:appx-timeline}
+\end{figure}
+
+Eight of these periods lasted about a month. The other four were longer: about ten weeks in summer 2024 (P5) and again from February to April 2025 (P8), twelve weeks in summer 2025 (P9) and more than six months for the last one (P12), from February to August 2026.
+
+\section{The liaison sheets}\label{sec:appx-timeline-sheets}
+
+Each company period ended with a \textbf{liaison sheet} (\emph{fiche de restitution-liaison}), the follow-up document provided for by the school. In it I described the main activities of the period, with one \emph{activity report} per activity: the skill of the school's framework that it had drawn on, my level before and after, its duration, its technical and human environment, then its description. The \emph{liaison} part then linked the activity to the courses taken at the school.
+
+The twelve sheets contain 31~activity reports. \Cref{tab:appx-timeline-year-one,tab:appx-timeline-year-two,tab:appx-timeline-year-three} summarise them period by period, one row per activity report, with three markers:
+
+\begin{itemize}
+  \item the \textbf{duration} of the activity, as stated on the sheet;
+  \item the code of the \textbf{skill} worked on (\enquote{Skill} column), whose name and levels are given in appendix~\ref{chap:skills};
+  \item a \textbf{cross-reference} to the mission of the report that develops the activity, where there is one.
+\end{itemize}
+
+\begin{confidentiality}
+  The original sheets end with the assessments and signatures of my academic tutor and my company mentor. These are not reproduced: only the activity reports, which I wrote myself, are summarised here.
+\end{confidentiality}
+
+\section{First year (2023--2024)}\label{sec:appx-timeline-year-one}
+
+The first year began with the discovery of the company and of the team's tools. It was then divided between data analysis and the development of a first VS Code extension, before a summer devoted to the development platform.
+
+{\small
+\begin{xltabular}{\linewidth}{@{}LP{12mm}P{36mm}@{}}
+  \caption{Activities of the first year (periods P1 to P5), according to the liaison sheets.}\label{tab:appx-timeline-year-one}\\
+  \toprule
+  \hd{Period and activities} & \hd{Skill} & \hd{Tools} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \hd{Period and activities} & \hd{Skill} & \hd{Tools} \\
+  \midrule
+  \endhead
+  \multicolumn{3}{r@{}}{\footnotesize\itshape\color{aprmuted}continued on the next page} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  % --- P1 -----------------------------------------------------------------------------------------
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearone}P1}\enspace{\aprheadfont\footnotesize\color{aprmuted}2~Oct. -- 3~Nov.~2023}} \\*
+  \textbf{Discovery of the company} \textcolor{aprmuted}{\mbox{(2 to 3~days)}}\newline
+      Induction courses on the company's online training platform, in the form of interactive tests; presentation meeting about the Société Générale group, Société Générale Assurances, \glslink{sogecap}{Sogécap} and life insurance.
+    & C0.1
+    & Internal training platform \\*
+  \textbf{Comparison of two tables, SAS and DataLake} \textcolor{aprmuted}{\mbox{(1.5 to 2~weeks)}}\newline
+      Search for the columns whose data are identical and reports on the rows that are identical on certain characteristics (\cref{mis:y1s1-table-comparison}).
+    & C3.2
+    & \glslink{python}{Python}, SQL, pandas \\*
+  \textbf{Getting started with Kedro and MLflow} \textcolor{aprmuted}{\mbox{(1.5 to 2~weeks)}}\newline
+      Study of the documentation of Kedro, MLflow and kedro-mlflow, then several mini-projects to understand how the team's projects work (\cref{mis:y1s1-kedro,mis:y1s1-mlflow}).
+    & C4.3
+    & Python, \glslink{kedro}{Kedro}, MLflow, kedro-mlflow \\
+  % --- P2 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearone}P2}\enspace{\aprheadfont\footnotesize\color{aprmuted}11~Dec. 2023 -- 5~Jan.~2024}} \\*
+  \textbf{End of the table comparison} \textcolor{aprmuted}{\mbox{(1 to 1.5~weeks)}}\newline
+      Search for the identical columns, characteristics and rows, then analysis of the incompatible rows and of the origin of the differences (\cref{mis:y1s1-table-comparison}).
+    & C3.2
+    & Python, SQL, pandas, NumPy \\*
+  \textbf{SAS training} \textcolor{aprmuted}{\mbox{(2~days)}}\newline
+      Introduction to the SAS language and to its macro language (\cref{mis:y1s1-sas-training}).
+    & C3.2
+    & \glslink{sas}{SAS} \\*
+  \textbf{First VS Code extension} \textcolor{aprmuted}{\mbox{(1 to 1.5~weeks)}}\newline
+      Learning how to create an extension, then an interface to edit the YAML file that describes the datasets and the machine learning models (\cref{mis:y1s2-vscode-extension}).
+    & C4.3
+    & \glslink{typescript}{TypeScript}, JavaScript \\
+  % --- P3 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearone}P3}\enspace{\aprheadfont\footnotesize\color{aprmuted}12~Feb. -- 8~Mar.~2024}} \\*
+  \textbf{VS Code extension: project creation in one click} \textcolor{aprmuted}{\mbox{(1 to 1.5~weeks)}}\newline
+      Addition of a button, modelled on the one that creates a Java project: it runs in the integrated terminal a command that creates the Conda environment and the files of a Python analysis project (\cref{mis:y1s2-vscode-extension}).
+    & C4.2
+    & TypeScript, JavaScript, HTML, CSS \\*
+  \textbf{Study of the activity logs} \textcolor{aprmuted}{\mbox{(1~week)}}\newline
+      Understanding how the logs are recorded and structured, spotting trends and reading the associated Gantt charts, with a view to an analysis by machine learning.
+    & C3.2
+    & Elasticsearch \\*
+  \textbf{Detection of anomalous identifiers} \textcolor{aprmuted}{\mbox{(1.5 to 2~weeks)}}\newline
+      Search in the logs for anomalous identifiers with machine learning methods: clustering and decision tree.
+    & C7.3
+    & \glslink{jupyter}{Jupyter}, pandas, NumPy, scikit-learn \\
+  % --- P4 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearone}P4}\enspace{\aprheadfont\footnotesize\color{aprmuted}8~Apr. -- 7~May~2024}} \\*
+  \textbf{Exploration of the VS Code API} \textcolor{aprmuted}{\mbox{(3 to 4~days)}}\newline
+      Study of what the API offers to modify and extend the menus of the editor and make the interface more intuitive (\cref{mis:y1s2-vscode-extension}).
+    & C4.3
+    & VS Code API, TypeScript \\*
+  \textbf{Preparation of the Zaion callbot data} \textcolor{aprmuted}{\mbox{(1.5 to 2~weeks)}}\newline
+      Adaptation of the dataset and study of its attributes, to analyse the performance and the activity of the callbot that automates the recognition of customers (\cref{mis:y1s2-callbot-dashboard}).
+    & C4.3
+    & Apache Superset, \glslink{postgresql}{PostgreSQL} \\*
+  \textbf{Callbot dashboard} \textcolor{aprmuted}{\mbox{(1.5 to 2~weeks)}}\newline
+      Creation of charts and of a dynamic dashboard presenting the performance metrics of the callbot, with many filters to spot the symptoms of problems (\cref{mis:y1s2-callbot-dashboard}).
+    & C3.2
+    & Apache Superset \\
+  % --- P5 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearone}P5}\enspace{\aprheadfont\footnotesize\color{aprmuted}21~June -- 30~Aug.~2024}} \\*
+  \textbf{Communication and project follow-up} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Regular meetings with my mentor and my manager to present the results and gather their advice on the direction of the project.
+    & C0.3
+    & Microsoft Teams, Outlook \\*
+  \textbf{Upgrade of VS Code on the platform} \textcolor{aprmuted}{\mbox{(2 to 3~weeks)}}\newline
+      Upgrade of the editor and of its extensions; testing of the existing and the new extensions before they reached the users (\cref{mis:y2s1-platform-upgrade}).
+    & C4.2
+    & JupyterLab, VS Code and its extensions \\*
+  \textbf{SAS connection in VS Code} \textcolor{aprmuted}{\mbox{(2 to 3~weeks)}}\newline
+      Addition of the connection to SAS through the SAS extension, to browse the tables and libraries and run SAS code from the editor; connection settings and credentials described in JSON files (\cref{mis:y2s1-sas-connection}).
+    & C4.3
+    & TypeScript, VS Code API, JSON \\
+\end{xltabular}
+}
+
+\section{Second year (2024--2025)}\label{sec:appx-timeline-year-two}
+
+The second year was that of the platform's tools: a new version of VS Code, the integration of Ruff and BasedPyright, credentials management, file transfer to AWS S3. The analysis of the callbot continued in parallel and took up the whole of summer 2025.
+
+{\small
+\begin{xltabular}{\linewidth}{@{}LP{12mm}P{36mm}@{}}
+  \caption{Activities of the second year (periods P6 to P9), according to the liaison sheets.}\label{tab:appx-timeline-year-two}\\
+  \toprule
+  \hd{Period and activities} & \hd{Skill} & \hd{Tools} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \hd{Period and activities} & \hd{Skill} & \hd{Tools} \\
+  \midrule
+  \endhead
+  \multicolumn{3}{r@{}}{\footnotesize\itshape\color{aprmuted}continued on the next page} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  % --- P6 -----------------------------------------------------------------------------------------
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryeartwo}P6}\enspace{\aprheadfont\footnotesize\color{aprmuted}7 -- 31~Oct.~2024}} \\*
+  \textbf{Credentials management page} \textcolor{aprmuted}{\mbox{(7~days)}}\newline
+      Addition, on the internal web page for managing credentials, of buttons that insert the values into the code editor without manual copy and paste; encryption and decryption of the values on the server side. This work was taken further in~\cref{mis:y2s2-credentials-interface}.
+    & C3.3
+    & HTML, Python, \glslink{git}{Git} \\*
+  \textbf{New version of VS Code on the platform} \textcolor{aprmuted}{\mbox{(7 to 10~days)}}\newline
+      Installation of the new version of the editor, update of the existing extensions and testing of the extensions, new or already in place (\cref{mis:y2s1-platform-upgrade}).
+    & C5.2
+    & VS Code and its extensions, JSON, binary files \\*
+  \textbf{Communication within the team} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Meetings with my mentor and my manager on the progress of the update of a VS Code extension intended for data analysts; writing of its configuration and contribution documentation; demonstration at the end of the period (\cref{mis:y2s1-sas-connection}).
+    & C0.3
+    & Microsoft Teams, Outlook, GitLab \\
+  % --- P7 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryeartwo}P7}\enspace{\aprheadfont\footnotesize\color{aprmuted}9~Dec. 2024 -- 3~Jan.~2025}} \\*
+  \textbf{Analysis of the callbot's performance} \textcolor{aprmuted}{\mbox{(1.5 to 2~weeks)}}\newline
+      Merging of two tables of callbot data through joins, with selected filters and attributes, then detailed comparison of the performance to bring out trends and shortcomings (\cref{mis:y2s1-callbot-performance}).
+    & C3.2
+    & VS Code, Jupyter Notebook, GitLab \\
+  % --- P8 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryeartwo}P8}\enspace{\aprheadfont\footnotesize\color{aprmuted}17~Feb. -- 25~Apr.~2025}} \\*
+  \textbf{Automated file transfer to AWS S3} \textcolor{aprmuted}{\mbox{(about 2~weeks)}}\newline
+      Mini-project automating the transfer of files from a local shared drive to an AWS S3 bucket; comparison of several methods on their reliability, security and performance (\cref{mis:y2s2-smb-to-s3}).
+    & C3.3
+    & Python (\glslink{fsspec}{fsspec}, s3fs, \glslink{smbprotocol}{smbprotocol}), \glslink{aws_s3}{AWS S3} \\*
+  \textbf{Integration of Ruff and BasedPyright} \textcolor{aprmuted}{\mbox{(about 3~weeks)}}\newline
+      Setting up and configuration of the two extensions on the platform, in a continuous integration environment; testing of the configurations with the DevOps team; writing of the user documentation (\cref{mis:y2s2-ruff-basedpyright}).
+    & C4.1
+    & VS Code, GitLab, \glslink{ruff}{Ruff}, \glslink{basedpyright}{BasedPyright}, Markdown \\*
+  \textbf{Credentials management interface} \textcolor{aprmuted}{\mbox{(about 2~weeks)}}\newline
+      Design and implementation of an interface to manage sensitive settings (API keys, passwords): HTML and JavaScript frontend, Python backend with Flask, data read and updated in CSV files (\cref{mis:y2s2-credentials-interface}).
+    & C2.2
+    & HTML, JavaScript, Python (\glslink{flask}{Flask}), CSV \\
+  % --- P9 -----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryeartwo}P9}\enspace{\aprheadfont\footnotesize\color{aprmuted}26~June -- 19~Sept.~2025}} \\*
+  \textbf{Evaluation of the callbot's effectiveness} \textcolor{aprmuted}{\mbox{(almost the whole period)}}\newline
+      Comparison of the information detected by the callbot with the information entered by the advisors, taken as the reference: identification of the customer, then call reason. Matching of the records by statistical methods and measurement of the agreement rate (\cref{mis:y3s1-callbot-evaluation}).
+    & C3.2
+    & VS Code, Jupyter Notebook, matplotlib, seaborn, plotly, GitLab \\*
+  \textbf{Presentation of the results} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Meetings held on several occasions with my mentor and the colleagues in charge of the callbot, to present the results and discuss progress.
+    & C0.3
+    & Microsoft Teams, Outlook, GitLab \\
+\end{xltabular}
+}
+
+\section{Third year (2025--2026)}\label{sec:appx-timeline-year-three}
+
+The third year has three periods, the last of which alone covers more than six months. After the end of the callbot evaluation, it dealt with the VS Code extensions of the platform, then with the inventory of the SAS programs ahead of their migration to Python.
+
+{\small
+\begin{xltabular}{\linewidth}{@{}LP{12mm}P{36mm}@{}}
+  \caption{Activities of the third year (periods P10 to P12), according to the liaison sheets.}\label{tab:appx-timeline-year-three}\\
+  \toprule
+  \hd{Period and activities} & \hd{Skill} & \hd{Tools} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \hd{Period and activities} & \hd{Skill} & \hd{Tools} \\
+  \midrule
+  \endhead
+  \multicolumn{3}{r@{}}{\footnotesize\itshape\color{aprmuted}continued on the next page} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  % --- P10 ----------------------------------------------------------------------------------------
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearthree}P10}\enspace{\aprheadfont\footnotesize\color{aprmuted}20~Oct. -- 14~Nov.~2025}} \\*
+  \textbf{Evolution of the credentials management page} \textcolor{aprmuted}{\mbox{(7~days)}}\newline
+      Addition of buttons that insert the values on the internal web page for managing credentials; encryption and decryption of the values on the server side (\cref{mis:y3s1-credentials-evolution}).
+    & C3.3
+    & HTML, Python, Git \\*
+  \textbf{End of the callbot evaluation} \textcolor{aprmuted}{\mbox{(almost the whole period)}}\newline
+      Last comparisons between the callbot data and the advisors' entries, reporting of the points that called for further thought, regular meetings and preparation of a summary presentation (\cref{mis:y3s1-callbot-evaluation}).
+    & C3.2
+    & Jupyter Notebook, matplotlib, seaborn, plotly \\
+  % --- P11 ----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearthree}P11}\enspace{\aprheadfont\footnotesize\color{aprmuted}15~Dec. 2025 -- 9~Jan.~2026}} \\*
+  \textbf{VS Code extension for managing remote servers} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Development of an extension that displays in the editor the server used by the session and the time left before the next automatic cleanup of processes, to avoid confusion between environments and the interruption of long-running jobs (\cref{mis:y3s1-remote-servers-extension}).
+    & C4.3
+    & TypeScript, VS Code API, JSON, GitLab \\*
+  \textbf{Communication and documentation} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Progress meetings with my mentor and my manager; writing of the configuration and contribution documentation of the extension.
+    & C0.3
+    & Microsoft Teams, Outlook, GitLab \\
+  % --- P12 ----------------------------------------------------------------------------------------
+  \midrule
+  \multicolumn{3}{@{}l@{}}{{\aprheadfont\bfseries\color{apryearthree}P12}\enspace{\aprheadfont\footnotesize\color{aprmuted}17~Feb. -- 29~Aug.~2026}} \\*
+  \textbf{JupyterHub session management extension} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Further development: display, in the status bar, of the active server, the worker in use and the time left before the next automatic cleanup of processes (\cref{mis:y3s2-session-management}).
+    & C4.3
+    & TypeScript, VS Code API, JSON, \glslink{jupyterhub}{JupyterHub}, GitLab \\*
+  \textbf{System resource monitoring extension} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Disk, memory and processor indicators in the editor, distinction between personal use and overall use of the server, alerts when thresholds are exceeded (\cref{mis:y3s2-resource-monitoring}).
+    & C5.1
+    & TypeScript, VS Code API, Linux (\code{df}, \code{du}, \code{ps}), GitLab \\*
+  \textbf{Inventory and analysis of the SAS programs} \textcolor{aprmuted}{\mbox{(whole period)}}\newline
+      Collection and structuring of the information on the \file{.sas} files (paths, creation and modification dates, GitLab history, dependencies between tables, execution indicators) to prepare their migration to Python and identify the programs to migrate first. This work served as the basis for automating the migration with \glslink{copilot}{GitHub Copilot} (\cref{mis:y3s2-sas-inventory,mis:y3s2-sas-migration}).
+    & C3.2
+    & Python, SAS, GitLab, Excel \\
+\end{xltabular}
+}
