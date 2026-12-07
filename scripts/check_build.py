@@ -162,9 +162,15 @@ def fonts_not_embedded(output: str) -> list[str]:
     return missing
 
 
+# The typographic apostrophe (U+2019), written as an escape: it looks like the straight one.
+APOSTROPHE = "\u2019"
+
+
 def normalise(text: str) -> str:
     """Same characters and single spaces, so that a phrase is found across a line break."""
-    return " ".join(unicodedata.normalize("NFKC", text).replace("’", "'").split())
+    return " ".join(
+        unicodedata.normalize("NFKC", text).replace(APOSTROPHE, "'").split()
+    )
 
 
 def text_findings(pdf: Path, text: str, expected: Sequence[str]) -> list[Finding]:

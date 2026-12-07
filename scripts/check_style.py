@@ -161,7 +161,8 @@ ACKNOWLEDGEMENTS = "front/acknowledgements.tex"
 # words. A hyphen or an apostrophe continues a word only before another capital, so that
 # "Mr Smith's" gives "Smith".
 CAPITAL = "A-ZÀ-ÖØ-ÞŒ"
-NAME_WORD = rf"[{CAPITAL}][^\W\d_]*(?:[-'’][{CAPITAL}][^\W\d_]*)*"
+APOSTROPHES = "'\u2019"  # the straight one and the typographic one (U+2019)
+NAME_WORD = rf"[{CAPITAL}][^\W\d_]*(?:[-{APOSTROPHES}][{CAPITAL}][^\W\d_]*)*"
 NAME_GAP = r"(?:[ \t~]+|[ \t~]*\n[ \t~]*)"  # spaces, ties, one line break
 PERSON = re.compile(
     rf"\b(?:Monsieur|Madame|Mr|Mrs|Ms)\.?{NAME_GAP}"
