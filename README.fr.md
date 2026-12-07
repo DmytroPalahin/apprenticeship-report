@@ -44,6 +44,12 @@ Diplôme d'ingénieur de Sup Galilée (2026) · dix-neuf missions · une structu
 
 <sub>Pages de l'édition française. Tous les schémas sont dessinés en code et partagés entre les deux éditions.</sub>
 
+La carte affichée lorsqu'un lien vers le dépôt est partagé est elle aussi dessinée en code, aux
+couleurs de la couverture : [`social-preview.tex`](social-preview/social-preview.tex),
+2560 × 1280 px, en thème sombre et en thème clair.
+
+<img src="social-preview/social-preview-dark.png" alt="Aperçu du dépôt pour les réseaux sociaux, thème sombre" width="640">
+
 ---
 
 ## 📖 De quoi s'agit-il
