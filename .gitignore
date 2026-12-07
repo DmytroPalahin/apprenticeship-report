@@ -580,3 +580,11 @@ CLAUDE.local.md
 
 # ---- .gitkeep (must stay last: a later rule would override it) ----
 !.gitkeep
+
+# ---- apprenticeship-report ----
+# `make` builds outside the repository; an editor that compiles in src/ writes
+# there the two kinds of files the blocks above let through
+# the PDFs: built by CI and published with the releases, never committed
+/src/*.pdf
+# the style file that makeglossaries writes for makeindex
+/src/*.ist
