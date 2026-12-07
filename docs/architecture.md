@@ -84,7 +84,7 @@ Three ideas shape everything else:
 ├── scripts/                              checks of the sources and of the PDFs (Python, uv)
 ├── tests/                                unit tests of the scripts
 ├── docs/                                 this file, the authoring guide, README previews
-├── .github/                              CI, release and link workflows, Dependabot, templates
+├── .github/                              workflows, rulesets of main and of the tags, Dependabot
 ├── Makefile                              every command, the same locally and in CI
 ├── pyproject.toml, uv.lock               Python tools and their pinned versions
 └── .pre-commit-config.yaml               checks that run before each commit
@@ -184,8 +184,9 @@ When `biber` cannot start, a single-architecture copy is cut once and used inste
 | | `check_style.py` | no | no manual layout, no leftover marker; no person's name outside the acknowledgements, no e-mail address, no internal URL |
 | `make verify` | `check_build.py` | after a build | the log has no undefined reference, missing character or overfull line; the PDF has its metadata, embedded fonts, extractable text and no `??` |
 | `make links` | `check_links.py` | no | every URL of the bibliography and of the text still answers |
-| `make test` | Ruff, pytest | no | the scripts themselves are formatted, linted and tested |
-| `make check` | all of the above except links | yes | what CI runs |
+| `make test` | Ruff, ty, pytest | no | the scripts themselves are formatted, linted, type-checked and tested; the rulesets, the workflows and the links of the documentation agree with the repository |
+| `make hooks` | pre-commit | no | the hooks on every file: file hygiene, actionlint and zizmor on the workflows, and the checks above |
+| `make check` | `lint`, `test`, a fresh `build`, `verify` | yes | what CI runs, hooks and links apart |
 
 The same checks run in three places, each a safety net for the previous one: the pre-commit
 hooks on the staged files, `make check` before a push, and CI on every pull request.
@@ -196,10 +197,16 @@ hooks on the staged files, `make check` before a push, and CI on every pull requ
 
 | Workflow | When | What |
 | --- | --- | --- |
-| [`ci.yml`](../.github/workflows/ci.yml) | every push to `main`, every pull request | job *Sources and scripts*: `make lint`, `make test`, `make hooks`; job *Build*, once per edition in the official TeX Live image: `make build`, `make verify`, the PDF as an artifact |
-| [`release.yml`](../.github/workflows/release.yml) | a tag `vX.Y.Z` | runs the jobs of CI, then publishes a GitHub release with both PDFs and the notes of that version from `CHANGELOG.md` |
-| [`links.yml`](../.github/workflows/links.yml) | twice a month, or by hand | `make links` |
-| [Dependabot](../.github/dependabot.yml) | weekly | grouped pull requests for the Python packages, the GitHub Actions (pinned by commit) and the pre-commit hooks |
+| [`ci.yml`](../.github/workflows/ci.yml) | every pull request, every push to `main` | job *Sources and scripts*: the hooks on every file, `make lint`, `make test`; job *Build*, once per edition in the official TeX Live image, pinned to a digest: `make build`, `make verify`, the PDF as an artifact; job *CI*: passes when the others passed, the one check `main` requires |
+| | a tag `vX.Y.Z` | the same jobs, then job *Release*: `gh release create` publishes both PDFs with the notes of that version from `CHANGELOG.md` |
+| [`links.yml`](../.github/workflows/links.yml) | the 1st and the 15th of the month, or by hand | `make links` |
+| [Dependabot](../.github/dependabot.yml) | the 1st and the 15th of the month | grouped pull requests for the GitHub Actions (pinned by commit), the Python packages and the pre-commit hooks |
+
+Two rulesets, kept as files in [`.github/rulesets/`](../.github/rulesets) and sent to GitHub
+with `gh api`, protect the result: `main` only changes through a pull request whose commits are
+signed and whose **CI** check passed on an up-to-date branch; a release tag is never moved or
+deleted. [CONTRIBUTING.md](../CONTRIBUTING.md#-branch-and-tag-rules) describes them, with the
+security settings of the repository.
 
 The README links to `releases/latest/download/apprenticeship-report-<lang>.pdf`: publishing a
 release is all it takes to update what readers download.
@@ -219,4 +226,8 @@ release is all it takes to update what readers download.
 | PDFs published as release assets, not committed | a 10 MB binary rewritten at each change would bloat the history; a release is the reviewed version |
 | Build directory outside the repository | the working copy may live in a synchronised folder; thousands of auxiliary files should not |
 | Checks in Python scripts rather than in the Makefile | they are unit-tested, readable, and give `file:line` messages |
+| One required check, the job *CI* | the other jobs can be renamed or split without touching the ruleset; a test fails when the ruleset names a job the workflow no longer has |
+| Rulesets as files, applied with `gh` | the rules of `main` are reviewed and versioned like the code; a one-line comparison tells whether GitHub still holds them |
+| Release published by `gh`, in the workflow that builds | no third-party action in the only job that can write; the PDFs of a release are the ones the checks of the same run accepted |
+| TeX Live image pinned to a digest, no cache in the build | the same commit gives the same PDF; nothing a release publishes comes from a cache |
 | Names of people only in the acknowledgements, enforced by a script | the repository is public; a rule that is not checked is eventually broken |

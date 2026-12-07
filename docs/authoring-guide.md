@@ -6,13 +6,13 @@ The layout itself (class, packages, build) is described in [architecture.md](./a
 - [Where things live](#-where-things-live)
 - [Structure of a semester](#-structure-of-a-semester)
 - [Commands of the class](#-commands-of-the-class)
-- [Figures and diagrams](#-figures-and-diagrams)
+- [Figures and diagrams](#%EF%B8%8F-figures-and-diagrams)
 - [Glossary and bibliography](#-glossary-and-bibliography)
 - [Labels and cross-references](#-labels-and-cross-references)
-- [Writing rules](#-writing-rules)
+- [Writing rules](#%EF%B8%8F-writing-rules)
 - [Confidentiality rules](#-confidentiality-rules)
 - [Building one chapter](#-building-one-chapter)
-- [Mission registry](#-mission-registry)
+- [Mission registry](#%EF%B8%8F-mission-registry)
 
 ---
 
@@ -243,7 +243,7 @@ sentence, an elision), either give the entry the right forms once, with the opti
 | Listing | `lst:<chapter-id>-<slug>` | `lst:y2s1-connection-settings` |
 
 Chapter ids: `y1s1`, `y1s2`, `y2s1`, `y2s2`, `y3s1`, `y3s2`. Labels are identical in both editions.
-Refer to another mission with `\cref{mis:...}` and the labels of the [mission registry](#-mission-registry).
+Refer to another mission with `\cref{mis:...}` and the labels of the [mission registry](#%EF%B8%8F-mission-registry).
 
 ---
 
