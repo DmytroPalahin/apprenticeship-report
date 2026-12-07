@@ -72,6 +72,7 @@ into the repository.
 | `make hooks` | installs the pre-commit hooks, then runs them on every file |
 | `make stats` | prints the size of the report: missions, figures, listings, words |
 | `make preview` | regenerates the page previews of the README in `docs/img/` |
+| `make social` | builds the social preview of the repository in `social-preview/` |
 | `make install` | creates the Python environment and installs the git hooks |
 | `make clean` | deletes the build directory |
 | `make help` | lists the commands and their options |
@@ -84,6 +85,27 @@ into the repository.
 | `V=1` | | shows the output of latexmk |
 | `MIN_PAGES=100` | | smallest page count `make verify` accepts |
 | `MAX_OVERFULL=2` | | widest overfull line, in points, `make verify` accepts |
+| `THEME=dark` | `dark light` | theme(s) of the social preview |
+
+### README previews and social preview
+
+```bash
+make fr && make preview    # the pages shown in the READMEs: docs/img/preview-*.png
+make social                # the social preview of the repository, dark and light
+make social THEME=dark     # one theme
+```
+
+- `make preview` renders the pages `PREVIEW_PAGES` of the French edition of `dist/`: update the
+  page numbers when the pagination moves.
+- The social preview is the image shown when a link to the repository is shared. One source,
+  [`social-preview/social-preview.tex`](./social-preview/social-preview.tex), in the colours and
+  the font of the cover: the texts are at the top of the file, the technologies in the two
+  `\matrix` blocks, the build commands at the end. It needs pdfLaTeX, which TeX Live provides
+  next to LuaLaTeX.
+- Output: `social-preview/social-preview-dark.png` and `social-preview-light.png`,
+  2560 × 1280 px (twice the 1280 × 640 px GitHub recommends), under the 1 MB GitHub accepts.
+- The image is uploaded by hand, GitHub has no API for it: **Settings > General > Social
+  preview > Edit > Upload an image**.
 
 ---
 
@@ -424,7 +446,8 @@ Rules:
 - One emoji per commit, the same emoji for the same type every time. A breaking change adds 💥
   after it.
 - **Scopes** name what changed: `fr`, `en` (text of an edition), `report` (structure,
-  `main.tex`), `class`, `figures`, `glossary`, `bibliography`, `scripts`, `make`, `ci`, or the
+  `main.tex`), `class`, `figures`, `glossary`, `bibliography`, `scripts`, `make`, `ci`,
+  `social-preview`, or the
   document for `docs` (`readme`, `contributing`, `changelog`, `architecture`).
 - The text of the report is the product of this repository: a new mission is a `feat`, a
   corrected figure is a `fix`. `docs` is for the documentation *about* the repository.
