@@ -76,9 +76,11 @@ jobs:
       contents: read # reads the repository; the PDF leaves as an artifact of the run
 
     # the complete TeX Live of the TeX Users Group: the same packages and fonts as a
-    # local MacTeX or TeX Live installation
+    # local MacTeX or TeX Live installation. The image is pinned to a digest, like the
+    # actions to a commit: `latest` is rebuilt every week, and the same sources must give
+    # the same PDF. CONTRIBUTING.md (Dependencies) gives the command that reads the new digest.
     container:
-      image: texlive/texlive:latest
+      image: texlive/texlive:latest@sha256:eab4fd9417b9cbbdf2bc4e74cba339b8430c74efe35232ec95eb648119ca5064 # 2026-12-06
 
     strategy:
       fail-fast: false
