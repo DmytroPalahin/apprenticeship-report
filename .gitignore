@@ -1,6 +1,15 @@
+# useful commands:
+#   git check-ignore -v -- <path>         the rule that ignores a path
+#   git status --ignored                  everything that is ignored now
+#   git ls-files -ci --exclude-standard   tracked files that match a rule: a
+#                                         rule does not untrack a file, that
+#                                         takes `git rm --cached <path>`
+
 # ---- local configuration ----
 conf/**/local/**
 # (.gitkeep inside local/ is re-included by the last block of this file)
+# credentials files in any environment, like conf/base/credentials.yml (kedro)
+conf/**/*credentials*
 
 # ---- directories ----
 data/**
@@ -37,12 +46,17 @@ Icon[^[:alnum:]]
 .VolumeIcon.icns
 
 # ---- windows ----
-# (Thumbs.db and ehthumbs.db are covered by *.db in the pycharm block)
-Desktop.ini
+# (Thumbs.db and ehthumbs.db are covered by *.db in the databases block)
+[Dd]esktop.ini
 $RECYCLE.BIN/
 *.cab
 *.lnk
 *.stackdump
+# installer packages
+*.msi
+*.msix
+*.msm
+*.msp
 
 # ---- linux ----
 *~
@@ -69,7 +83,25 @@ $RECYCLE.BIN/
 *.ipr
 *.iws
 *.mtb
+
+# ---- databases ----
 *.db
+*.sqlite
+*.sqlite3
+# side files of an open sqlite database (rollback journal, write-ahead log,
+# shared memory)
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+# duckdb and its write-ahead log
+*.duckdb
+*.duckdb.wal
 
 # ---- c extensions ----
 *.so
@@ -90,6 +122,7 @@ __pycache__/
 *.py[cod]
 # (Jython *$py.class is covered by *.class in the java block)
 .ruff_cache/
+cython_debug/
 
 # ---- packaging ----
 .Python
@@ -141,10 +174,8 @@ coverage.xml
 *.pot
 
 # ---- django ----
+# (db.sqlite3 and its side files: see the databases block)
 local_settings.py
-db.sqlite3-journal
-*.sqlite
-*.sqlite3
 .static_storage/
 .media/
 .media_storage/
@@ -160,13 +191,16 @@ instance/
 docs/_build/
 
 # ---- pybuilder ----
+.pybuilder/
 target/
 
 # ---- jupyter notebook ----
 .ipynb_checkpoints
 .virtual_documents/
-# all notebooks are ignored on purpose; delete the next line to version .ipynb files
+# uncomment to leave every notebook out of the repository
 # notebooks/**
+# session cache of marimo notebooks
+__marimo__/
 
 # ---- ipython ----
 profile_default/
@@ -176,11 +210,12 @@ ipython_config.py
 # .python-version
 
 # ---- celery ----
-celerybeat-schedule
+# (the schedule file gets a suffix such as .db, .dir or .dat, depending on the backend)
+celerybeat-schedule*
 
 # ---- sageMath ----
 .sage-mathcloud/
-.sage.py
+*.sage.py
 
 # ---- environments ----
 .env
@@ -209,10 +244,13 @@ dmypy.json
 .pytest_cache/
 
 # ---- kedro-viz ----
-stats.json
+# anchored to the repo root, where kedro runs: kedro-viz before 9.2 wrote
+# stats.json there (newer versions write it to .viz/); other files with these
+# names in subfolders stay tracked
+/stats.json
 .viz
-post_init_vars
-vars.json
+/post_init_vars
+/vars.json
 
 # ---- pyre ----
 .pyre/
@@ -220,6 +258,8 @@ vars.json
 # ---- vscode ----
 .vscode
 *.code-workspace
+# temporary file of the Code Runner extension
+tempCodeRunnerFile.*
 .classpath
 .project
 .settings/
@@ -251,6 +291,15 @@ l10n/bundle.l10n.json
 *.fls
 *.out
 *.toc
+*.dvi
+*-converted-to.*
+*.synctex
+*.synctex(busy)
+*.synctex.gz(busy)
+*.bbl-SAVE-ERROR
+*.bcf-SAVE-ERROR
+*.thm
+*.tdo
 *.gz
 # (*.gz also covers *.synctex.gz; *.log is in the temp block)
 *.lof
@@ -275,7 +324,7 @@ _minted*/
 *.lol
 *.auxlock
 *-blx.bib
-# (report/report.pdf itself is committed, for readers)
+# (the PDF itself is not ignored: commit it if readers need it)
 
 # ---- temp ----
 *.tmp
@@ -291,6 +340,9 @@ _minted*/
 tmp/
 temp/
 
+# ---- link checker cache ----
+.lycheecache
+
 # ---- other ----
 screenlog*
 
@@ -299,6 +351,9 @@ screenlog*
 
 # ---- vercel ----
 .vercel
+
+# ---- vendored dependencies (go, php, ruby) ----
+# (delete the line if the project commits its vendor/ directory)
 vendor/
 
 # ---- dependencies and build cache ----
@@ -306,6 +361,9 @@ vendor/
 .svelte-kit/
 .parcel-cache/
 storybook-static/
+.output/
+.vite/
+vite.config.*.timestamp-*
 
 # ---- test results ----
 /playwright-report/
@@ -339,7 +397,8 @@ pom.xml.versionsBackup
 pom.xml.next
 release.properties
 
-# ---- build trees (the CMake presets build into build/<preset>) ----
+# ---- cmake build trees ----
+# (CMake presets that build into build/<preset> are covered by build/ in the packaging block)
 /build-*/
 /install/
 /cmake-build-*/
@@ -351,9 +410,9 @@ cmake_install.cmake
 CTestTestfile.cmake
 
 # ---- coverage and fuzzing by-products ----
-# libFuzzer / sanitizer artefacts, anchored to the repo root
 *.profraw
 *.profdata
+# libFuzzer / sanitizer artefacts, anchored to the repo root
 /crash-*
 /leak-*
 /oom-*
@@ -365,6 +424,15 @@ CTestTestfile.cmake
 # ---- julia ----
 # (Project.toml is committed on purpose)
 Manifest.toml
+
+# ---- r ----
+# session files that r writes into the working directory
+.Rhistory
+.RData
+.Rproj.user/
+# may hold tokens and passwords
+.Renviron
+.httr-oauth
 
 # ---- flex ----
 lex.yy.c
@@ -378,7 +446,8 @@ next-env.d.ts
 .stylelintcache
 .pnpm-store/
 
-# ---- compiled files ----
+# ---- archives ----
+# (*.gz is in the latex block, *.tgz in the temp block)
 *.zip
 
 # ---- debug ----
@@ -395,18 +464,33 @@ yarn-error.log*
 *.keystore
 id_rsa*
 id_ed25519*
+id_ecdsa*
+*.ppk
 .netrc
 .aws/
 credentials.json
 service-account*.json
+# google oauth: the downloaded client file and the cached user token
+client_secret*.json
+token.json
 *.secret
 *.secrets
 secrets/
 .envrc
 .direnv/
+.pypirc
+**/.streamlit/secrets.toml
+# private environment of the JetBrains HTTP client
+http-client.private.env.json
+# kubernetes cluster credentials
+kubeconfig
+*.kubeconfig
 
 # ---- terraform / IaC ----
 # (keep .terraform.lock.hcl committed)
+# CLI configuration, may hold API tokens
+.terraformrc
+terraform.rc
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -425,13 +509,22 @@ override.tf.json
 
 # ---- docker / local services ----
 docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
 compose.override.yaml
 pgdata/
 postgres-data/
+# redis started outside docker writes its snapshot and append-only file into
+# the directory it runs in
+*.rdb
+*.aof
 
 # ---- data / ml tooling ----
-# experiment and dataset folders, anchored to the repo root (like data/)
+# mlflow writes mlruns/ (and its server mlartifacts/) wherever it is started,
+# so they match at any depth
 mlruns/
+mlartifacts/
+# dataset folders, anchored to the repo root (like data/)
 /dataset/
 /exploration/
 /labels
@@ -452,6 +545,7 @@ mlruns/
 # *.csv
 wandb/
 lightning_logs/
+catboost_info/
 .dvc/cache
 # (.dvc/tmp is covered by tmp/, derby.log by *.log)
 .dvc/config.local
@@ -462,11 +556,21 @@ metastore_db/
 dbt_packages/
 dbt_modules/
 .user.yml
+# databricks asset bundles (local deployment state)
+.databricks/
+# hydra writes a run folder wherever it is started; uncomment if the project uses hydra
+# outputs/
+# multirun/
 
 # ---- ai assistants (local-only state) ----
 CLAUDE.local.md
 .aider*
 /.claude/settings.local.json
+# worktrees that claude code creates for parallel sessions
+/.claude/worktrees/
+# memory of subagents: agent-memory-local/ is the private scope;
+# agent-memory/ is the project scope, meant to be shared with the team:
+# delete its line to commit it
 /.claude/agent-memory/
 /.claude/agent-memory-local/
 
@@ -474,5 +578,5 @@ CLAUDE.local.md
 # package-lock.json, pnpm-lock.yaml, Pipfile.lock, composer.lock and uv.lock are NOT ignored:
 # applications should commit their lockfiles (npm ci / CI caches need them)
 
-# ---- keep git (must stay last, later rules would override it) ----
+# ---- .gitkeep (must stay last: a later rule would override it) ----
 !.gitkeep
