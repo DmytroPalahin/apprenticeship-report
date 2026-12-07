@@ -438,30 +438,63 @@ Rules:
 
 ## 📓 Changelog and releases
 
-[CHANGELOG.md](./CHANGELOG.md) records what changes for a reader of the report or a user of the
-repository. Add a line under `Unreleased` with your change.
+[CHANGELOG.md](./CHANGELOG.md) lists what changes for a reader of the report or a user of the
+repository: the content of the report, the commands and checks, the layout of the repository.
+Its format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Versions follow `vMAJOR.MINOR.PATCH`: a new part or a restructuring is a major version, a new
-mission or a new capability of the tooling a minor one, corrections a patch.
+- With each change, add a line under `## [Unreleased]`, in the group that fits: `Added`,
+  `Changed`, `Fixed` (or `Removed`).
+- Write the line for someone who did not follow the work: what changed and why, in a sentence.
+  The commits keep the details.
 
-To publish a release:
+### Versions
+
+Versions follow `vMAJOR.MINOR.PATCH`: `MAJOR` for a new part or a restructuring of the report,
+`MINOR` for a new mission or a new capability of the tooling, `PATCH` for corrections.
+
+### Make a release
 
 ```bash
-# 1. move the Unreleased entries into a new section "## [v1.1.0] - YYYY-MM-DD" of CHANGELOG.md
-# 2. commit
-git commit -am "🚀 chore(release): v1.1.0"
-
-# 3. tag and push
-git tag v1.1.0
-git push origin main --tags
-# -> GitHub Actions builds and checks both editions, then publishes the release with the PDFs
+# 1. both editions build and pass every check
+make check && make links
+# 2. on a branch: in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD"
+#    and open a new, empty "## [Unreleased]" above it
+git switch -c release/vX.Y.Z
+git add CHANGELOG.md
+git commit -m "🚀 chore(release): vX.Y.Z"
+git push -u origin release/vX.Y.Z
+# 3. the pull request; once CI is green, merge it
+gh pr create --fill
+gh pr merge --merge --delete-branch
+# 4. tag the merge commit on main and push the tag
+git switch main && git pull
+git tag vX.Y.Z
+git push origin vX.Y.Z
+# -> GitHub Actions builds both editions and publishes the release
 ```
 
-The download buttons of the README point to the latest release: nothing else has to be updated.
+- The notes of the release are the section of `CHANGELOG.md` whose heading matches the tag
+  exactly (`## [v1.0.0] - 2026-12-07` for `v1.0.0`); without one, the release only links to the
+  file.
+- The Release job publishes with `gh release create`, the GitHub CLI of the runner: no
+  third-party action runs in the only job that can write. It stops when the tag is not on
+  GitHub or when a PDF is missing; it uploads both files to a draft, then publishes it, so a
+  failed upload leaves no release. A release that exists is not overwritten.
+- The release holds `apprenticeship-report-fr.pdf` and `apprenticeship-report-en.pdf`, under
+  the same names from one release to the next: the download buttons of the READMEs point to
+  `releases/latest/download/...` and always give the newest edition.
+- A release tag cannot be moved or deleted afterwards
+  ([ruleset](#-branch-and-tag-rules)): check `git log -1` before `git tag`.
+- A change that touches no page of the report (documentation, tooling) can wait in
+  `[Unreleased]` for the next release.
+- When the layout of the report changed, `make preview` regenerates the pages shown in the
+  READMEs (`docs/img/`).
 
 ---
 
 ## 🩹 Troubleshooting
+
+### The report and its checks
 
 | Symptom | Cause and fix |
 | --- | --- |
@@ -472,3 +505,18 @@ The download buttons of the README point to the latest release: nothing else has
 | `make verify` reports an overfull line | The log line gives the file and the source lines. Rephrase, allow a break, or shorten the code line. |
 | `make lint` reports a difference between the editions | The message gives both file positions: the same heading, label, figure or citation must appear at the same place in `src/fr/` and `src/en/`. |
 | `uv` complains that the lockfile is out of date | `uv lock`, then commit `uv.lock`. |
+
+### GitHub
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#-branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request. |
+| `git push` is refused, and the message names a secret with its `commit` and its `path` | Push protection found a token or a key in the commits ([Security settings](#-security-settings)); nothing reached GitHub. Remove it from the file, then `git commit --amend --all` when it is in the last commit, and push again. |
+| A pull request waits on `CI`: "Expected — Waiting for status to be reported" | No job named `CI` reported: `ci.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem. |
+| `make test` fails: `... is pinned to 'v8', not to a commit hash` | An action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused. |
+| A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on. |
+| A pull request cannot be merged: "Commits must have verified signatures" | A commit of the branch is not signed, or GitHub does not know its key ([Signed commits](#signed-commits)): sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs. |
+| The **Release** job failed: the tag is on GitHub, without a release | The tag is not moved, and a fix of the workflow does not reach it: the run of a tag reads the workflow of its commit. After a network error, **Re-run failed jobs** is enough. Otherwise publish by hand, from the files of the run (kept 30 days): `gh run download <run-id> --dir dist`, write the notes in `notes.md`, then `gh release create vX.Y.Z dist/*/*.pdf --title "Apprenticeship report vX.Y.Z" --notes-file notes.md --verify-tag`. |
+| A release only says "See CHANGELOG.md" | No section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - ...` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**). |
+| A download button of the README gives a 404 | No release is published yet, or an edition was renamed: the release must hold `apprenticeship-report-fr.pdf` and `apprenticeship-report-en.pdf`. `make test` checks that the buttons name an edition of `src/`. |
+| The link check no longer runs | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml`. |
