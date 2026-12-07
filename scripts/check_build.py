@@ -37,7 +37,7 @@ import unicodedata
 
 from texsource import Finding, add_root_argument, plural, report
 
-POPPLER = ("pdfinfo", "pdffonts", "pdftotext")
+POPPLER: tuple[str, ...] = ("pdfinfo", "pdffonts", "pdftotext")
 # A command line of Poppler in, what it prints out: the tests replace it.
 Runner = Callable[[list[str]], str]
 
@@ -45,21 +45,28 @@ Runner = Callable[[list[str]], str]
 
 # TeX cuts the lines of its log at this width, in bytes: a longer message continues on the
 # next line.
-LOG_WIDTH = 79
+LOG_WIDTH: int = 79
 
 # LaTeX quotes a key as `key', biblatex as 'key'.
-UNDEFINED = re.compile(
+UNDEFINED: re.Pattern[str] = re.compile(
     r"Warning: (Hyper reference|Reference|Citation) [`'](.+?)' on page (\d+) undefined"
 )
-MULTIPLY_DEFINED = re.compile(r"Warning: Label [`'](.+?)' multiply defined")
-MISSING_CHARACTER = re.compile(r"Missing character: (.*)")
-OVERFULL_HBOX = re.compile(r"Overfull \\hbox \(([\d.]+)pt too wide\) (.*)")
-OVERFULL_VBOX = re.compile(r"Overfull \\vbox")
-WARNING = re.compile(
+MULTIPLY_DEFINED: re.Pattern[str] = re.compile(
+    r"Warning: Label [`'](.+?)' multiply defined"
+)
+MISSING_CHARACTER: re.Pattern[str] = re.compile(r"Missing character: (.*)")
+OVERFULL_HBOX: re.Pattern[str] = re.compile(
+    r"Overfull \\hbox \(([\d.]+)pt too wide\) (.*)"
+)
+OVERFULL_VBOX: re.Pattern[str] = re.compile(r"Overfull \\vbox")
+WARNING: re.Pattern[str] = re.compile(
     r"^(LaTeX(?: Font)? Warning|(?:Package|Class|Module) \S+ Warning):"
 )
 # The last lines of a log repeat what the warnings above already said one by one.
-SUMMARIES = ("There were undefined references", "There were multiply-defined labels")
+SUMMARIES: tuple[str, ...] = (
+    "There were undefined references",
+    "There were multiply-defined labels",
+)
 
 
 def log_lines(log: bytes) -> list[tuple[int, str]]:
@@ -68,8 +75,8 @@ def log_lines(log: bytes) -> list[tuple[int, str]]:
     A line of exactly ``LOG_WIDTH`` bytes was cut by TeX: it is joined to the next one.
     The cut may fall inside a character, so the bytes are joined before they are decoded.
     """
-    messages = []
-    start = 1  # number of the first line of the message being read
+    messages: list[tuple[int, str]] = []
+    start: int = 1  # number of the first line of the message being read
     parts: list[bytes] = []
     for number, line in enumerate(log.splitlines(), start=1):
         parts.append(line)
@@ -83,12 +90,12 @@ def log_lines(log: bytes) -> list[tuple[int, str]]:
 
 def check_log(log: Path, max_overfull: float) -> tuple[list[Finding], Counter[str]]:
     """Findings of a log, and the number of its other warnings by type."""
-    findings = []
+    findings: list[Finding] = []
     others: Counter[str] = Counter()
     for number, message in log_lines(log.read_bytes()):
         if found := UNDEFINED.search(message):
-            kind = "citation" if found[1] == "Citation" else "reference"
-            what = f"undefined {kind} '{found[2]}' (page {found[3]})"
+            kind: str = "citation" if found[1] == "Citation" else "reference"
+            what: str = f"undefined {kind} '{found[2]}' (page {found[3]})"
             findings.append(Finding(log, number, what))
         elif found := MULTIPLY_DEFINED.search(message):
             findings.append(
@@ -98,7 +105,7 @@ def check_log(log: Path, max_overfull: float) -> tuple[list[Finding], Counter[st
             findings.append(Finding(log, number, f"missing character: {found[1]}"))
         elif found := OVERFULL_HBOX.search(message):
             if float(found[1]) > max_overfull:
-                where = f"Overfull \\hbox, {found[1]}pt too wide {found[2]}"
+                where: str = f"Overfull \\hbox, {found[1]}pt too wide {found[2]}"
                 findings.append(Finding(log, number, where.rstrip()))
             else:
                 others[f"Overfull \\hbox, at most {max_overfull:g}pt"] += 1
@@ -124,19 +131,21 @@ def print_other_warnings(others: Counter[str]) -> None:
 
 # A row of pdffonts has at least: name, type, encoding, emb, sub, uni, and the two numbers
 # of the object ID; "emb" is the fifth column from the right.
-PDFFONTS_COLUMNS = 8
-PDFFONTS_EMBEDDED = -5
+PDFFONTS_COLUMNS: int = 8
+PDFFONTS_EMBEDDED: int = -5
 
 
 def run_poppler(command: list[str]) -> str:
     """Run a Poppler tool and return what it prints."""
-    done = subprocess.run(command, capture_output=True, check=True)
+    done: subprocess.CompletedProcess[bytes] = subprocess.run(
+        command, capture_output=True, check=True
+    )
     return done.stdout.decode("utf-8", errors="replace")
 
 
 def parse_pdfinfo(output: str) -> dict[str, str]:
     """Fields printed by ``pdfinfo``, one "Name:   value" per line."""
-    fields = {}
+    fields: dict[str, str] = {}
     for line in output.splitlines():
         name, separator, value = line.partition(":")
         if separator:
@@ -154,16 +163,16 @@ def fonts_not_embedded(output: str) -> list[str]:
 
     A type may be several words, so the columns are counted from the right.
     """
-    missing = []
+    missing: list[str] = []
     for line in output.splitlines()[2:]:
-        columns = line.split()
+        columns: list[str] = line.split()
         if len(columns) >= PDFFONTS_COLUMNS and columns[PDFFONTS_EMBEDDED] != "yes":
             missing.append(columns[0])
     return missing
 
 
 # The typographic apostrophe (U+2019), written as an escape: it looks like the straight one.
-APOSTROPHE = "\u2019"
+APOSTROPHE: str = "\u2019"
 
 
 def normalise(text: str) -> str:
@@ -177,8 +186,8 @@ def text_findings(pdf: Path, text: str, expected: Sequence[str]) -> list[Finding
     """Problems of the text that ``pdftotext`` extracts; pages are separated by form feeds."""
     if not any(char.isalnum() for char in text):
         return [Finding(pdf, 0, "no text can be extracted")]
-    plain = normalise(text)
-    findings = [
+    plain: str = normalise(text)
+    findings: list[Finding] = [
         Finding(pdf, 0, f"expected text not found: {phrase}")
         for phrase in expected
         if normalise(phrase) not in plain
@@ -196,14 +205,16 @@ def check_pdf(
 ) -> list[Finding]:
     """Findings of a PDF: pages, metadata, fonts and text."""
     try:
-        info = parse_pdfinfo(run(["pdfinfo", "-enc", "UTF-8", str(pdf)]))
-        fonts = run(["pdffonts", str(pdf)])
-        text = run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"])
+        info: dict[str, str] = parse_pdfinfo(
+            run(["pdfinfo", "-enc", "UTF-8", str(pdf)])
+        )
+        fonts: str = run(["pdffonts", str(pdf)])
+        text: str = run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"])
     except subprocess.CalledProcessError as error:
         return [Finding(pdf, 0, f"{error.cmd[0]} cannot read the file")]
 
-    findings = []
-    pages = int(info.get("Pages", "0"))
+    findings: list[Finding] = []
+    pages: int = int(info.get("Pages", "0"))
     if pages < min_pages:
         findings.append(
             Finding(pdf, 0, f"{plural(pages, 'page')}, at least {min_pages} expected")
@@ -224,7 +235,7 @@ def check_pdf(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Check the LaTeX log and the PDF of a built edition."
     )
     add_root_argument(parser)
@@ -249,15 +260,15 @@ def main(argv: list[str] | None = None) -> int:
         metavar="TEXT",
         help="text that the PDF must contain; may be repeated",
     )
-    args = parser.parse_args(argv)
+    args: argparse.Namespace = parser.parse_args(argv)
 
     for path in (args.log, args.pdf):
         if not path.is_file():
             print(f"error: {path} not found", file=sys.stderr)
             return 2
-    missing = [tool for tool in POPPLER if shutil.which(tool) is None]
+    missing: list[str] = [tool for tool in POPPLER if shutil.which(tool) is None]
     if missing:
-        tools = ", ".join(missing)
+        tools: str = ", ".join(missing)
         print(
             f"error: {tools} not found: install Poppler (brew install poppler)",
             file=sys.stderr,
