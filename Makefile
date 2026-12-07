@@ -38,12 +38,15 @@ PREVIEW_DIR   ?= docs/img
 PREVIEW_PAGES ?= 1 23 21 64 140 109
 PREVIEW_DPI   ?= 90
 
+# Social preview of the repository (social-preview/): themes to build.
+THEME         ?= dark light
+
 ifneq ($(filter /%,$(BUILD_DIR)),$(BUILD_DIR))
 $(error BUILD_DIR must be one absolute path without spaces, got '$(BUILD_DIR)')
 endif
 
 .DEFAULT_GOAL := all
-.PHONY: all build fr en draft watch lint verify check links test hooks stats preview install clean help
+.PHONY: all build fr en draft watch lint verify check links test hooks stats preview social install clean help
 
 # Shell functions shared by the recipes. Every recipe below is one shell script
 # that starts with $(SH); no comment may appear inside this block.
@@ -189,6 +192,11 @@ preview:
 	  echo "    $(PREVIEW_DIR)/preview-$$n.png (page $$page)"; \
 	done
 
+# Social preview of the repository: one PNG per theme (THEME).
+social:
+	@BUILD_DIR="$(BUILD_DIR)/social-preview" LATEXMK="$(LATEXMK)" \
+	  sh social-preview/build.sh "$(THEME)"
+
 # Python environment of the scripts and git hooks: once after cloning.
 install:
 	@$(SH); need "$(UV)" "$$uv"; \
@@ -212,6 +220,7 @@ help:
 	@echo "make hooks      install the pre-commit hooks, then run them on every file"
 	@echo "make stats      size of the report: missions, figures, listings, words"
 	@echo "make preview    regenerate the README previews in $(PREVIEW_DIR)/"
+	@echo "make social     build the social preview of the repository in social-preview/"
 	@echo "make install    create the Python environment and install the git hooks"
 	@echo "make clean      delete the build files in $(BUILD_DIR)"
 	@echo
@@ -221,4 +230,5 @@ help:
 	@echo "          MIN_PAGES=100       smallest page count accepted by verify"
 	@echo "          MAX_OVERFULL=2      widest overfull line accepted by verify, in points"
 	@echo "          PREVIEW_PAGES='1 5' pages rendered by preview (PREVIEW_DPI=90)"
+	@echo "          THEME=light         one theme of the social preview instead of both"
 	@echo "          V=1                 show the output of latexmk"
