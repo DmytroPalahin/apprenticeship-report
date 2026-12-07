@@ -1,4 +1,5 @@
 import re
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -14,9 +15,12 @@ from check_style import (
     people,
 )
 
-BOTH = ["fr", "en"]
-INTRODUCTION = "fr/context/introduction.tex"
-MISSION = "fr/year-1/s1/kedro.tex"
+if TYPE_CHECKING:
+    from texsource import Finding
+
+BOTH: list[str] = ["fr", "en"]
+INTRODUCTION: str = "fr/context/introduction.tex"
+MISSION: str = "fr/year-1/s1/kedro.tex"
 
 
 def errors(tree, languages=("fr",)) -> list[str]:
@@ -53,10 +57,12 @@ def test_a_layout_command_with_its_arguments(tree):
 
 
 def test_the_abstract_may_set_its_keywords_apart(tree, tmp_path):
-    code = (
+    code: str = (
         "Résumé.\n\n\\medskip\n\\noindent\\textbf{Mots-clés} : a, b.\n\\vspace{1cm}\n"
     )
-    found = layout_findings(tmp_path / "abstract.tex", code, ABSTRACT_COMMANDS)
+    found: list[Finding] = layout_findings(
+        tmp_path / "abstract.tex", code, ABSTRACT_COMMANDS
+    )
     assert [(finding.line, finding.message) for finding in found] == [
         (5, "manual layout: \\vspace")
     ]
@@ -76,7 +82,9 @@ def test_the_abstract_may_set_its_keywords_apart(tree, tmp_path):
     ]
 
 
-LINE_BREAK = "manual layout: \\\\ ends a line of text (a blank line ends a paragraph)"
+LINE_BREAK: str = (
+    "manual layout: \\\\ ends a line of text (a blank line ends a paragraph)"
+)
 
 
 def test_a_line_break_that_ends_a_paragraph(tree):
@@ -109,13 +117,13 @@ def test_a_line_break_where_it_is_not_a_paragraph_break(tmp_path, legal):
 
 
 def test_a_minipage_alone_does_not_make_a_line_break_legal(tmp_path):
-    code = "\\begin{minipage}{5cm}\n a \\\\ b\n\\end{minipage}\n\\begin{center} c \\\\ d \\end{center}"
-    found = line_break_findings(tmp_path / "a.tex", code)
+    code: str = "\\begin{minipage}{5cm}\n a \\\\ b\n\\end{minipage}\n\\begin{center} c \\\\ d \\end{center}"
+    found: list[Finding] = line_break_findings(tmp_path / "a.tex", code)
     assert [finding.line for finding in found] == [2, 4]
 
 
 def test_a_line_break_after_a_table_is_reported(tmp_path):
-    code = "\\begin{tabular}{l} a \\\\ \\end{tabular}\nTexte.\\\\\n"
+    code: str = "\\begin{tabular}{l} a \\\\ \\end{tabular}\nTexte.\\\\\n"
     assert [
         finding.line for finding in line_break_findings(tmp_path / "a.tex", code)
     ] == [2]
@@ -220,7 +228,7 @@ def test_people_are_read_from_the_acknowledgements_and_the_cover(tree):
 
 
 def test_a_name_is_one_to_three_capitalised_words(tree):
-    text = (
+    text: str = (
         "Merci à Monsieur Juan Garcia Lopez, à Madame Claire Martin-Dupré puis à\n"
         "Monsieur O'Brien pour son aide. Monsieur le directeur et Madame la présidente aussi ;\n"
         "enfin Madame Ada\nLovelace elle-même.\n"
@@ -242,7 +250,9 @@ def test_the_author_is_not_a_name_to_hide(tree):
 
 
 def test_a_long_family_name_is_searched_alone_and_a_short_one_with_the_first_name():
-    patterns = name_patterns(["Alan Turing", "Mei Li", "Jean-Paul DUPONT", "Cher"])
+    patterns: list[re.Pattern[str]] = name_patterns(
+        ["Alan Turing", "Mei Li", "Jean-Paul DUPONT", "Cher"]
+    )
     assert [pattern.pattern for pattern in patterns] == [
         r"(?<!\w)DUPONT(?!\w)",
         r"(?<!\w)Mei[\s~]+Li(?!\w)",
