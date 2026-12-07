@@ -87,6 +87,19 @@ sources.
 
 ---
 
+## 📥 Download
+
+| Edition | Language | Latest release |
+| :---: | --- | --- |
+| `en` | 🇬🇧 English | [apprenticeship-report-en.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-en.pdf) |
+| `fr` | 🇫🇷 Français | [apprenticeship-report-fr.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-fr.pdf) |
+
+A click downloads the PDF. Like the buttons at the top of this page, the table serves the files
+of the latest release, built by CI from its tag; each release keeps the two editions of its
+version. All versions: **[Releases](https://github.com/DmytroPalahin/apprenticeship-report/releases)**
+
+---
+
 ## ✨ What the repository itself shows
 
 The report is also an engineering project, and it is built like one.
@@ -215,8 +228,6 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 passing **CI** check on an up-to-date branch; release tags are never moved or deleted.
 [CONTRIBUTING.md](CONTRIBUTING.md#-branch-and-tag-rules) describes the rules, the security
 settings and the path of a change.
-
-The download buttons at the top point to the files of the latest release.
 
 ---
 
