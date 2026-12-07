@@ -1,73 +1,84 @@
-# git runs these hooks before every commit, on the staged files only;
-# `make install` sets that up, `make hooks` runs them on every file, like CI does
-minimum_pre_commit_version: "4.0.0"
-default_install_hook_types: [pre-commit]
+# Checks that git runs before each commit, on the files of the commit. `make hooks` installs
+# them once per clone; CI runs them on every file of the repository.
+#
+# A hook that repairs a file (Ruff, end of file, trailing spaces) stops the commit: look at
+# the change, `git add` it and commit again. `git commit --no-verify` skips the hooks.
+
+minimum_pre_commit_version: "4.7.0"
 
 repos:
-  # ---------------------------------------------------------------------------
-  # file hygiene
-  # ---------------------------------------------------------------------------
+  # General checks of the pre-commit project. Dependabot updates `rev`.
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: trailing-whitespace
-        # two trailing spaces are a line break in markdown
-        args: [--markdown-linebreak-ext=md]
-      - id: end-of-file-fixer
+      - id: check-yaml                     # workflows, dependabot.yml, this file
+      - id: check-toml                     # pyproject.toml
+      - id: check-json                     # the rulesets of .github/rulesets/
+      - id: check-merge-conflict           # <<<<<<< left in a file
+      - id: check-case-conflict            # Figure.tex and figure.tex: one file on macOS
+      - id: check-added-large-files
+        args: [--maxkb=1000]               # a screenshot or a chart of the report stays under 1 MB
+      - id: detect-private-key
+      - id: debug-statements               # a breakpoint() left in a script
       - id: mixed-line-ending
         args: [--fix=lf]
-      - id: check-merge-conflict
-      - id: check-case-conflict
-      - id: check-toml
-      - id: check-yaml
-      - id: check-added-large-files
-        # screenshots and charts of the report stay under 1 MB each
-        args: [--maxkb=1000]
-      - id: debug-statements
-      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
 
-  # ---------------------------------------------------------------------------
-  # github configuration, validated against the official schemas
-  # ---------------------------------------------------------------------------
-  - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.40.0
+  # actionlint: the syntax and the expressions of the workflows, and the shell of their `run`
+  # steps. pre-commit builds it with Go, and downloads Go when the machine has none;
+  # Dependabot updates `rev`. Started through `uv run`, it finds the shellcheck of uv.lock:
+  # the same version of shellcheck reads the `run` steps on this machine and in CI.
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
     hooks:
-      - id: check-github-workflows
-      - id: check-dependabot
+      - id: actionlint
+        name: actionlint (syntax, expressions and shell of the workflows)
+        entry: uv run --quiet actionlint
 
-  # ---------------------------------------------------------------------------
-  # project tools
-  # ---------------------------------------------------------------------------
-  # ruff, uv and the checks of the report run from the project environment, so a
-  # commit, `make` and CI all use the one version pinned in uv.lock
+  # Ruff, ty and pytest with the versions of uv.lock, as `make test` and CI run them; zizmor
+  # with the version of uv.lock too.
   - repo: local
     hooks:
       - id: ruff-check
-        name: ruff check
-        entry: uv run ruff check --fix
-        language: system
+        name: ruff check (fixes what is safe)
+        entry: uv run --quiet ruff check --fix
+        language: unsupported
         types_or: [python, pyi]
         require_serial: true
-
       - id: ruff-format
         name: ruff format
-        entry: uv run ruff format
-        language: system
+        entry: uv run --quiet ruff format
+        language: unsupported
         types_or: [python, pyi]
         require_serial: true
-
-      - id: uv-lock
-        name: uv lock
-        entry: uv lock
-        language: system
-        files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
+      - id: ty
+        name: ty check (types)
+        entry: uv run --quiet ty check
+        language: unsupported
+        files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$)
+        pass_filenames: false
+      - id: pytest
+        name: pytest (unit tests, links of the Markdown files, rulesets, workflows)
+        entry: uv run --quiet pytest -q
+        language: unsupported
+        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
+        pass_filenames: false
+      - id: zizmor
+        name: zizmor (security of the workflows, dependabot.yml and this file)
+        entry: uv run --quiet zizmor --no-progress .
+        language: unsupported
+        files: ^(\.github/(workflows/|dependabot\.yml$)|\.pre-commit-config\.yaml$|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
 
-      # the sources of the report: same files in both editions, every label,
-      # citation and glossary key resolved, no manual layout, nothing confidential
+  # The sources of the report, as `make lint` checks them: the same files in both editions,
+  # every label, citation and glossary key resolved, no manual layout, nothing confidential.
+  - repo: local
+    hooks:
       - id: report-sources
         name: report sources (structure, references, style)
         entry: make lint
-        language: system
+        language: unsupported
         files: ^src/.*\.(tex|bib|sty|cls)$
         pass_filenames: false

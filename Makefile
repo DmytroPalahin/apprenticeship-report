@@ -162,9 +162,11 @@ test:
 	$(UV) run --quiet ty check; \
 	$(UV) run --quiet pytest -q
 
-# The pre-commit hooks on every file, as CI runs them.
+# Git hooks of .pre-commit-config.yaml, run by git before each commit: installed once per
+# clone, then run on every file of the repository, as CI runs them.
 hooks:
 	@$(SH); need "$(UV)" "$$uv"; \
+	$(UV) run --quiet pre-commit install; \
 	$(UV) run --quiet pre-commit run --all-files
 
 # Size of the report, from the sources: missions, figures, listings, words.
@@ -207,7 +209,7 @@ help:
 	@echo "make check      lint, test, a fresh build and verify: what CI runs"
 	@echo "make links      check that every URL of the report still answers"
 	@echo "make test       lint, type-check and test the Python scripts of scripts/"
-	@echo "make hooks      run the pre-commit hooks on every file"
+	@echo "make hooks      install the pre-commit hooks, then run them on every file"
 	@echo "make stats      size of the report: missions, figures, listings, words"
 	@echo "make preview    regenerate the README previews in $(PREVIEW_DIR)/"
 	@echo "make install    create the Python environment and install the git hooks"
