@@ -153,12 +153,13 @@ links:
 	@$(SH); need "$(UV)" "$$uv"; \
 	$(UV) run --quiet scripts/check_links.py
 
-# The Python scripts themselves: lint, formatting and unit tests (settings in pyproject.toml).
-# --no-fix: report a problem instead of fixing it, as CI must.
+# The Python scripts themselves: lint, formatting, types and unit tests (settings in
+# pyproject.toml). Nothing is modified: a problem is reported, as in CI.
 test:
 	@$(SH); need "$(UV)" "$$uv"; \
-	$(UV) run --quiet ruff check --no-fix scripts tests; \
+	$(UV) run --quiet ruff check scripts tests; \
 	$(UV) run --quiet ruff format --check scripts tests; \
+	$(UV) run --quiet ty check; \
 	$(UV) run --quiet pytest -q
 
 # The pre-commit hooks on every file, as CI runs them.
@@ -205,7 +206,7 @@ help:
 	@echo "make verify     check the log and the PDF of the last build"
 	@echo "make check      lint, test, a fresh build and verify: what CI runs"
 	@echo "make links      check that every URL of the report still answers"
-	@echo "make test       lint and test the Python scripts of scripts/"
+	@echo "make test       lint, type-check and test the Python scripts of scripts/"
 	@echo "make hooks      run the pre-commit hooks on every file"
 	@echo "make stats      size of the report: missions, figures, listings, words"
 	@echo "make preview    regenerate the README previews in $(PREVIEW_DIR)/"
