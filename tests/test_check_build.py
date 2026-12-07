@@ -255,8 +255,10 @@ def test_main_prints_the_findings_and_the_other_warnings(build, tmp_path, capsys
         "report.log:7: undefined reference 'mis:y3s1-callbot-evaluation' (page 1)",
         "report.log:10: undefined citation 'kedro_docs' (page 3)",
         "report.log:12: label 'fig:twice' is defined several times",
-        "report.log:14: missing character: There is no → (U+2192) in font "
-        "[SourceSerif4-Regular]:+tlig;!",
+        (
+            "report.log:14: missing character: There is no → (U+2192) in font "
+            "[SourceSerif4-Regular]:+tlig;!"
+        ),
         "report.pdf: expected text not found: Synthèse",
         "error: 6 findings in 2 files",
     ]
@@ -290,8 +292,10 @@ def minimal_pdf(text: str) -> bytes:
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R"
-        b" /Resources << /Font << /F1 5 0 R >> >> >>",
+        (
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R"
+            b" /Resources << /Font << /F1 5 0 R >> >> >>"
+        ),
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Title (Report) /Author (Ada Lovelace) >>",

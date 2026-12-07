@@ -60,8 +60,10 @@ def test_a_file_is_listed_twice(tree):
 def test_a_file_that_main_does_not_list(tree):
     tree.write("fr/context/removed.tex", "\\chapter{Ancien chapitre}\n")
     assert tree.lines(check(tree.root, ["fr"])) == [
-        "src/fr/context/removed.tex: not listed in main.tex: "
-        "add a \\reportfile or delete the file"
+        (
+            "src/fr/context/removed.tex: not listed in main.tex: "
+            "add a \\reportfile or delete the file"
+        )
     ]
 
 
@@ -99,8 +101,10 @@ def test_a_heading_of_another_kind(tree):
         "en/year-1/s1/kedro.tex", r"\subsection{Context}", r"\subsubsection{Context}"
     )
     assert tree.lines(check(tree.root, BOTH)) == [
-        "src/fr/year-1/s1/kedro.tex:8: heading: \\subsection here, "
-        "\\subsubsection in src/en/year-1/s1/kedro.tex:8"
+        (
+            "src/fr/year-1/s1/kedro.tex:8: heading: \\subsection here, "
+            "\\subsubsection in src/en/year-1/s1/kedro.tex:8"
+        )
     ]
 
 
@@ -114,10 +118,14 @@ def test_a_heading_without_counterpart(tree):
     tree.append("fr/context/introduction.tex", "\n\\section{Plan}\n")
     tree.append("en/year-1/s1/kedro.tex", "\n\\subsection{Results}\n")
     assert tree.lines(check(tree.root, BOTH)) == [
-        "src/en/year-1/s1/kedro.tex:44: heading: \\subsection has no counterpart "
-        "in src/fr/year-1/s1/kedro.tex",
-        "src/fr/context/introduction.tex:5: heading: \\section has no counterpart "
-        "in src/en/context/introduction.tex",
+        (
+            "src/en/year-1/s1/kedro.tex:44: heading: \\subsection has no counterpart "
+            "in src/fr/year-1/s1/kedro.tex"
+        ),
+        (
+            "src/fr/context/introduction.tex:5: heading: \\section has no counterpart "
+            "in src/en/context/introduction.tex"
+        ),
     ]
 
 
@@ -126,8 +134,10 @@ def test_labels_are_the_same_in_the_same_order(tree):
         "en/year-1/s1/kedro.tex", "sec:y1s1-kedro-context", "sec:y1s1-kedro-background"
     )
     assert tree.lines(check(tree.root, BOTH)) == [
-        "src/fr/year-1/s1/kedro.tex:8: label: sec:y1s1-kedro-context here, "
-        "sec:y1s1-kedro-background in src/en/year-1/s1/kedro.tex:8"
+        (
+            "src/fr/year-1/s1/kedro.tex:8: label: sec:y1s1-kedro-context here, "
+            "sec:y1s1-kedro-background in src/en/year-1/s1/kedro.tex:8"
+        )
     ]
 
 
@@ -150,16 +160,20 @@ def test_only_the_first_difference_of_a_kind_is_reported(tree):
 def test_figures_and_images_come_in_the_same_order(tree):
     tree.replace("en/year-1/s1/kedro.tex", "{y1s1/catalog}", "{y1s1/catalog-en}")
     assert tree.lines(check(tree.root, BOTH)) == [
-        "src/fr/year-1/s1/kedro.tex:20: figure: y1s1/catalog here, "
-        "y1s1/catalog-en in src/en/year-1/s1/kedro.tex:21"
+        (
+            "src/fr/year-1/s1/kedro.tex:20: figure: y1s1/catalog here, "
+            "y1s1/catalog-en in src/en/year-1/s1/kedro.tex:21"
+        )
     ]
 
 
 def test_listings_have_the_same_language_and_label(tree):
     tree.replace("en/year-1/s1/kedro.tex", "{codeblock}{python}", "{codeblock}{sas}")
     assert tree.lines(check(tree.root, BOTH)) == [
-        "src/fr/year-1/s1/kedro.tex:32: listing: python lst:y1s1-node here, "
-        "sas lst:y1s1-node in src/en/year-1/s1/kedro.tex:33"
+        (
+            "src/fr/year-1/s1/kedro.tex:32: listing: python lst:y1s1-node here, "
+            "sas lst:y1s1-node in src/en/year-1/s1/kedro.tex:33"
+        )
     ]
 
 
@@ -173,10 +187,14 @@ def test_citations_are_compared_as_a_set(tree):
         r"\cite{flask, kedro, mlops}",
     )
     assert tree.lines(check(tree.root, BOTH)) == [
-        "src/en/year-1/s1/kedro.tex:10: citation: pipelines "
-        "not cited in src/fr/year-1/s1/kedro.tex",
-        "src/fr/year-1/s1/kedro.tex:10: citation: flask, mlops "
-        "not cited in src/en/year-1/s1/kedro.tex",
+        (
+            "src/en/year-1/s1/kedro.tex:10: citation: pipelines "
+            "not cited in src/fr/year-1/s1/kedro.tex"
+        ),
+        (
+            "src/fr/year-1/s1/kedro.tex:10: citation: flask, mlops "
+            "not cited in src/en/year-1/s1/kedro.tex"
+        ),
     ]
 
 
