@@ -3,7 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
+  pull_request: # every pull request, without path filters: the ruleset of
+    branches: [main] # main requires the CI job below, which must report on each one
   workflow_dispatch:
   # release.yml runs the same jobs before it publishes the PDFs
   workflow_call:
@@ -40,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -105,7 +106,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -145,3 +146,26 @@ jobs:
           path: ${{ env.BUILD_DIR }}/${{ matrix.lang }}/*.log
           retention-days: 7
           if-no-files-found: ignore
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # JOB 3 — one result for the whole run: the check required to merge into main
+  # ───────────────────────────────────────────────────────────────────────────
+  ci:
+    name: "CI" # named in .github/rulesets/main.json: both change together
+    needs: [lint, build]
+    if: always() # also when a job above failed or was cancelled
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Every job above passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::a job of this run did not pass: $result"
+              exit 1
+            fi
+          done
