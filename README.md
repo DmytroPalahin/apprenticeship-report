@@ -211,7 +211,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 | [`check_links.py`](scripts/check_links.py) | every URL of the bibliography and of the text still answers |
 | Ruff, ty, pytest | the scripts themselves: formatted, linted, type-checked, and covered by more than 200 unit tests |
 | actionlint, zizmor | the workflows: their syntax, the shell of their steps, their security (permissions, pinned actions and images, no cache in a release build) |
-| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens |
+| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens, each README thanks the people the report thanks |
 
 ---
 
@@ -250,7 +250,8 @@ acknowledgements, which this page [repeats](#-acknowledgements). Evaluation shee
 remarks and signatures are not reproduced. Organisation charts are redrawn by role. Charts and
 figures are those the original reports already presented in an anonymised form, and code
 samples are simplified examples without real data, table names or paths. A script enforces the
-rule on names at every commit.
+rule on names at every commit, and a test keeps the people this page thanks those of the
+report.
 
 ---
 

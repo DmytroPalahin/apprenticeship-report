@@ -171,7 +171,8 @@ d'évaluation, les avis des tuteurs et les signatures ne sont pas reproduits. Le
 sont redessinés par rôles. Les graphiques et les chiffres sont ceux que les rapports d'origine
 présentaient déjà sous une forme anonymisée, et les extraits de code sont des exemples
 simplifiés, sans donnée, nom de table ni chemin réels. Un script vérifie la règle sur les noms
-à chaque commit.
+à chaque commit, et un test s'assure que cette page remercie les mêmes personnes que le
+rapport.
 
 ---
 
