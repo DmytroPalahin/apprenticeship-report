@@ -4,6 +4,7 @@ import shutil
 import pytest
 
 from texsource import (
+    Command,
     Finding,
     Occurrence,
     SourceError,
@@ -47,7 +48,7 @@ def values(found: list[Occurrence]) -> list[str]:
 
 
 def test_a_comment_runs_to_the_end_of_its_line():
-    text = "one % two\n% three\nfour"
+    text: str = "one % two\n% three\nfour"
     assert strip_comments(text) == "one \n\nfour"
 
 
@@ -62,12 +63,12 @@ def test_a_percent_sign_after_a_line_break_is_a_comment():
 
 
 def test_every_line_keeps_its_number():
-    text = "a % x\n% y\n\nb % z\n"
+    text: str = "a % x\n% y\n\nb % z\n"
     assert strip_comments(text).count("\n") == text.count("\n")
     assert line_of(strip_comments(text), strip_comments(text).index("b")) == 4
 
 
-LISTING = r"""Before % comment
+LISTING: str = r"""Before % comment
 \begin{codeblock}{sas}{A macro.}{lst:macro}
 %macro load(table);  /* 100% SAS */
 %mend;
@@ -77,7 +78,7 @@ After \label{sec:after}"""
 
 
 def test_a_percent_sign_in_a_listing_is_not_a_comment():
-    lines = strip_comments(LISTING).split("\n")
+    lines: list[str] = strip_comments(LISTING).split("\n")
     assert lines[0] == "Before "
     assert lines[2] == "%macro load(table);  /* 100% SAS */"
     assert lines[4] == r"\end{codeblock} "
@@ -86,7 +87,7 @@ def test_a_percent_sign_in_a_listing_is_not_a_comment():
 
 
 def test_the_code_has_no_comment_and_no_listing_body():
-    lines = tex_code(LISTING).split("\n")
+    lines: list[str] = tex_code(LISTING).split("\n")
     assert lines[1] == r"\begin{codeblock}{sas}{A macro.}{lst:macro}"
     assert lines[2:4] == ["", ""]
     assert lines[6] == r"After \label{sec:after}"
@@ -94,14 +95,14 @@ def test_the_code_has_no_comment_and_no_listing_body():
 
 
 def test_blank_verbatim_keeps_the_comments():
-    lines = blank_verbatim(LISTING).split("\n")
+    lines: list[str] = blank_verbatim(LISTING).split("\n")
     assert lines[0] == "Before % comment"
     assert lines[2:4] == ["", ""]
     assert lines[5].startswith("% \\begin{codeblock}")
 
 
 def test_a_listing_on_one_line_does_not_swallow_the_rest():
-    text = "\\begin{verbatim}a % b\\end{verbatim}\nnext % comment"
+    text: str = "\\begin{verbatim}a % b\\end{verbatim}\nnext % comment"
     assert tex_code(text).split("\n")[1] == "next "
 
 
@@ -155,7 +156,7 @@ def test_a_bracket_after_the_last_argument_is_text():
 
 
 def test_arguments_on_several_lines():
-    text = "\\reportpart{neutral}{Contexte}\n  {Sous-titre}\n  {Un chapeau\nsur deux lignes.}\n"
+    text: str = "\\reportpart{neutral}{Contexte}\n  {Sous-titre}\n  {Un chapeau\nsur deux lignes.}\n"
     (part,) = find_commands(text, "reportpart", 4)
     assert part.arguments == (
         "neutral",
@@ -171,7 +172,9 @@ def test_a_blank_line_ends_the_search_for_an_argument():
 
 
 def test_an_argument_may_contain_other_commands():
-    text = r"\caption{Voir la~\cref{fig:a} et \textbf{le \gls{kedro}}.}\label{fig:b}"
+    text: str = (
+        r"\caption{Voir la~\cref{fig:a} et \textbf{le \gls{kedro}}.}\label{fig:b}"
+    )
     (caption,) = find_commands(text, "caption")
     assert caption.arguments == (r"Voir la~\cref{fig:a} et \textbf{le \gls{kedro}}.",)
     assert values(references(text)) == ["fig:a"]
@@ -180,7 +183,7 @@ def test_an_argument_may_contain_other_commands():
 
 
 def test_a_name_is_matched_whole():
-    text = r"\gls{a} \glspl{b} \glslink{c}{text} \Gls{d}"
+    text: str = r"\gls{a} \glspl{b} \glslink{c}{text} \Gls{d}"
     assert [command.arguments[0] for command in find_commands(text, "gls")] == ["a"]
     assert find_commands(r"\labelsep{x}", "label") == []
 
@@ -210,12 +213,12 @@ def test_a_command_without_argument():
 
 
 def test_line_numbers_of_commands():
-    text = "\n\n\\label{a}\ntext \\label{b}\n"
+    text: str = "\n\n\\label{a}\ntext \\label{b}\n"
     assert [command.line for command in find_commands(text, "label")] == [3, 4]
 
 
 def test_an_environment_and_its_arguments():
-    text = "\\begin{codeblock}[numbers=none]{python}{Un {nœud}.}{lst:node}\ncode\n\\end{codeblock}"
+    text: str = "\\begin{codeblock}[numbers=none]{python}{Un {nœud}.}{lst:node}\ncode\n\\end{codeblock}"
     (block,) = find_environments(text, "codeblock", 3)
     assert block.options == ("numbers=none",)
     assert block.arguments == ("python", "Un {nœud}.", "lst:node")
@@ -224,8 +227,8 @@ def test_an_environment_and_its_arguments():
 
 
 def test_find_all_follows_the_order_of_the_text():
-    text = r"\section{A}\chapter{B}\subsection{C}\section*{D}"
-    found = find_all(text, {"chapter": 1, "section": 1, "subsection": 1})
+    text: str = r"\section{A}\chapter{B}\subsection{C}\section*{D}"
+    found: list[Command] = find_all(text, {"chapter": 1, "section": 1, "subsection": 1})
     assert [command.name for command in found] == [
         "section",
         "chapter",
@@ -241,12 +244,12 @@ def test_find_all_follows_the_order_of_the_text():
 
 
 def test_environment_spans():
-    text = (
+    text: str = (
         r"a \begin{tabular}{l} b \begin{tabular}{l} c \end{tabular} d \end{tabular} e"
     )
     assert environment_spans(text, "tabular") == [(2, len(text) - 2)]
     assert environment_spans(r"\begin{tabularx}{l}\end{tabularx}", "tabular") == []
-    open_ended = r"x \begin{tikzpicture} y"
+    open_ended: str = r"x \begin{tikzpicture} y"
     assert environment_spans(open_ended, "tikzpicture") == [(2, len(open_ended))]
 
 
@@ -254,7 +257,7 @@ def test_environment_spans():
 
 
 def test_labels_come_from_three_commands():
-    text = (
+    text: str = (
         "\\mission[Court]{Kedro}{y1s1-kedro}\n"
         "\\label{sec:a}\\label[mission]{mis:other}\n"
         "\\begin{codeblock}{python}{Légende}{lst:node}\n"
@@ -272,7 +275,7 @@ def test_labels_come_from_three_commands():
 
 
 def test_references_and_citations_split_their_lists():
-    text = "\\cref{fig:a, tab:b}\n\\Cref{mis:c} \\ref{chap:d} \\pageref{sec:e}\n\\cite[p.~3]{one,two}"
+    text: str = "\\cref{fig:a, tab:b}\n\\Cref{mis:c} \\ref{chap:d} \\pageref{sec:e}\n\\cite[p.~3]{one,two}"
     assert references(text) == [
         Occurrence("fig:a", 1),
         Occurrence("tab:b", 1),
@@ -284,13 +287,15 @@ def test_references_and_citations_split_their_lists():
 
 
 def test_glossary_uses():
-    text = r"\gls{a} \glspl{b} \Gls{c} \Glspl{d} \glslink{e}{texte} \glsentryname{f}"
+    text: str = (
+        r"\gls{a} \glspl{b} \Gls{c} \Glspl{d} \glslink{e}{texte} \glsentryname{f}"
+    )
     text += r" \Glslink{g}{Texte} \GLS{h} \glsdisp{i}{texte}"
     assert values(glossary_uses(text)) == ["a", "b", "c", "d", "e", "g", "h", "i"]
 
 
 def test_graphics_are_diagrams_and_images():
-    text = (
+    text: str = (
         "\\input{common/figures/y1s1-pipeline}\n"
         "\\input{common/metadata}\n"
         "\\screenshot[width=.8\\linewidth]{y1s1/catalog}\n"
@@ -304,12 +309,12 @@ def test_graphics_are_diagrams_and_images():
 
 
 def test_logos_of_the_cover():
-    text = "\\reportlogos{\n  logos/a.jpg|12mm,\n  logos/b.jpg|6.5mm,\n}"
+    text: str = "\\reportlogos{\n  logos/a.jpg|12mm,\n  logos/b.jpg|6.5mm,\n}"
     assert values(logos(text)) == ["logos/a.jpg", "logos/b.jpg"]
 
 
 def test_glossary_entries():
-    text = (
+    text: str = (
         "\\term{kedro}{Kedro}{Framework de \\glspl{pipeline}.}\n"
         "\\acronym[sort=gpu]{gpu}{GPU}{Graphics Processing Unit}{Processeur\n graphique.}\n"
     )
@@ -322,7 +327,7 @@ def test_glossary_entries():
 
 # ---------- Bibliography ----------
 
-BIB = r"""% a comment that names @online{not_an_entry, and `ids`
+BIB: str = r"""% a comment that names @online{not_an_entry, and `ids`
 @string{pub = "Springer"}
 
 @online{code_server_docs,
@@ -387,7 +392,7 @@ def test_report_paths_are_read_from_main(tree):
 
 def test_content_files_are_those_that_exist(tree):
     tree.remove("en/context/opening.tex")
-    names = [
+    names: list[str] = [
         path.relative_to(tree.path("en")).as_posix()
         for path in content_files(tree.root, "en")
     ]
@@ -400,7 +405,7 @@ def test_content_files_are_those_that_exist(tree):
 
 def test_glossary_files_are_the_terms_and_the_acronyms(tree):
     tree.write("fr/glossary/notes.tex", "")
-    names = [path.name for path in glossary_files(tree.root, "fr")]
+    names: list[str] = [path.name for path in glossary_files(tree.root, "fr")]
     assert names == ["terms.tex", "acronyms.tex"]
 
 
@@ -427,7 +432,7 @@ def test_a_folder_without_report_is_an_error(tmp_path):
 
 
 def test_images_are_found_with_or_without_extension(tree):
-    catalog = tree.path("common/img/y1s1/catalog.png")
+    catalog: Path = tree.path("common/img/y1s1/catalog.png")
     assert resolve_image(tree.root, "y1s1/catalog") == catalog
     assert resolve_image(tree.root, "y1s1/catalog.png") == catalog
     assert resolve_image(tree.root, "common/img/y1s1/catalog") == catalog
@@ -438,12 +443,12 @@ def test_images_are_found_with_or_without_extension(tree):
 def test_image_files_are_the_images_only(tree):
     tree.write("common/img/y1s1/.DS_Store", b"")
     tree.write("common/img/y1s1/PLOT.PDF", b"pdf")
-    names = [path.name for path in image_files(tree.root)]
+    names: list[str] = [path.name for path in image_files(tree.root)]
     assert names == ["school.jpg", "PLOT.PDF", "catalog.png"]
 
 
 def test_a_diagram_is_a_tex_file(tree):
-    expected = tree.path("common/figures/y1s1-pipeline.tex")
+    expected: Path = tree.path("common/figures/y1s1-pipeline.tex")
     assert resolve_figure(tree.root, "common/figures/y1s1-pipeline") == expected
     assert resolve_figure(tree.root, "common/figures/y1s1-pipeline.tex") == expected
 
@@ -452,7 +457,7 @@ def test_a_diagram_is_a_tex_file(tree):
 
 
 def test_a_finding_is_printed_relative_to_the_root(tmp_path):
-    file = tmp_path / "src" / "fr" / "a.tex"
+    file: Path = tmp_path / "src" / "fr" / "a.tex"
     assert (
         format_finding(Finding(file, 42, "message"), tmp_path)
         == "src/fr/a.tex:42: message"
@@ -464,13 +469,13 @@ def test_a_finding_is_printed_relative_to_the_root(tmp_path):
 
 
 def test_a_file_outside_the_root_keeps_its_path(tmp_path):
-    outside = Path("/elsewhere/build/report.log")
+    outside: Path = Path("/elsewhere/build/report.log")
     assert display_path(outside, tmp_path) == "/elsewhere/build/report.log"
 
 
 def test_findings_are_ordered_by_file_and_line(tmp_path):
     a, b = tmp_path / "a.tex", tmp_path / "b.tex"
-    findings = [
+    findings: list[Finding] = [
         Finding(b, 1, "x"),
         Finding(a, 7, "second of the line"),
         Finding(a, 7, "first of the line"),
@@ -486,7 +491,7 @@ def test_findings_are_ordered_by_file_and_line(tmp_path):
 
 
 def test_report_prints_the_findings_and_fails(tmp_path, capsys):
-    findings = [
+    findings: list[Finding] = [
         Finding(tmp_path / "b.tex", 3, "two"),
         Finding(tmp_path / "a.tex", 1, "one"),
     ]

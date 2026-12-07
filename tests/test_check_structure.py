@@ -6,13 +6,13 @@ import check_structure
 from check_structure import check, first_difference
 from texsource import Occurrence
 
-BOTH = ["fr", "en"]
+BOTH: list[str] = ["fr", "en"]
 
 
 def test_the_fixture_has_two_editions_with_the_same_skeleton(tree, capsys):
     assert check(tree.root, BOTH) == []
     assert check_structure.main(["--root", str(tree.root)]) == 0
-    expected = "ok: structure of fr and en (4 content files, same skeleton)\n"
+    expected: str = "ok: structure of fr and en (4 content files, same skeleton)\n"
     assert capsys.readouterr().out == expected
 
 
@@ -152,7 +152,7 @@ def test_only_the_first_difference_of_a_kind_is_reported(tree):
     tree.replace(
         "en/year-1/s1/kedro.tex", "\\label{tab:y1s1-tools}", "\\label{tab:y1s1-list}"
     )
-    lines = tree.lines(check(tree.root, BOTH))
+    lines: list[str] = tree.lines(check(tree.root, BOTH))
     assert len(lines) == 1
     assert "label: fig:y1s1-pipeline here, fig:y1s1-flow in" in lines[0]
 

@@ -10,7 +10,7 @@ import pytest
 
 from texsource import Finding, format_finding, ordered
 
-MAIN = r"""% structure of the fixture
+MAIN: str = r"""% structure of the fixture
 \documentclass[\reportlang]{apprenticeship-report}
 \input{common/metadata}
 \input{\reportlang/metadata}
@@ -23,7 +23,7 @@ MAIN = r"""% structure of the fixture
 \end{document}
 """
 
-METADATA = r"""\reportauthor{Ada Lovelace}
+METADATA: str = r"""\reportauthor{Ada Lovelace}
 \reporttutor{Alan Turing}
 \reportmentor{Grace Hopper}
 \reportlogos{
@@ -31,7 +31,7 @@ METADATA = r"""\reportauthor{Ada Lovelace}
 }
 """
 
-BIBLIOGRAPHY = r"""% bibliography of the fixture: `ids` lists the former keys of an entry
+BIBLIOGRAPHY: str = r"""% bibliography of the fixture: `ids` lists the former keys of an entry
 @online{kedro_docs,
   author = {{Kedro}},
   title  = {Kedro documentation},
@@ -46,13 +46,13 @@ BIBLIOGRAPHY = r"""% bibliography of the fixture: `ids` lists the former keys of
 }
 """
 
-FIGURE = r"""% Pipeline of the mission.
+FIGURE: str = r"""% Pipeline of the mission.
 \begin{tikzpicture}[apr]
   \node[box] (raw) {\bi{Données\\brutes}{Raw\\data}};
 \end{tikzpicture}
 """
 
-FRENCH = {
+FRENCH: dict[str, str] = {
     "metadata.tex": r"\reporttitle{Rapport d'alternance}" + "\n",
     "glossary/terms.tex": r"""% termes
 \term{kedro}{Kedro}{Framework Python qui organise un projet en \glspl{pipeline}.}
@@ -116,7 +116,7 @@ def node(rate):
 """,
 }
 
-ENGLISH = {
+ENGLISH: dict[str, str] = {
     "metadata.tex": r"\reporttitle{Apprenticeship report}" + "\n",
     "glossary/terms.tex": r"""% terms
 \term{kedro}{Kedro}{Python framework that organises a project as \glspl{pipeline}.}
@@ -186,13 +186,13 @@ class Tree:
     """The fixture report: ``root`` is the repository, the other paths are under src/."""
 
     def __init__(self, root: Path) -> None:
-        self.root = root
+        self.root: Path = root
 
     def path(self, name: str) -> Path:
         return self.root / "src" / name
 
     def write(self, name: str, content: str | bytes) -> Path:
-        path = self.path(name)
+        path: Path = self.path(name)
         path.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(content, bytes):
             path.write_bytes(content)
@@ -205,7 +205,7 @@ class Tree:
 
     def replace(self, name: str, old: str, new: str) -> None:
         """Replace ``old``, which must be there, by ``new`` in a file."""
-        text = self.read(name)
+        text: str = self.read(name)
         assert old in text, f"{old!r} is not in {name}"
         self.write(name, text.replace(old, new))
 
@@ -222,7 +222,7 @@ class Tree:
 
 @pytest.fixture
 def tree(tmp_path: Path) -> Tree:
-    report = Tree(tmp_path)
+    report: Tree = Tree(tmp_path)
     report.write("main.tex", MAIN)
     report.write("common/metadata.tex", METADATA)
     report.write("common/bibliography/references.bib", BIBLIOGRAPHY)
