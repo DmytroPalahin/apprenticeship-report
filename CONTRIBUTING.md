@@ -7,7 +7,7 @@ also the checklist I use myself.
 
 - [Quick start](#-quick-start)
 - [Command reference](#-command-reference)
-- [Changing the report](#-changing-the-report)
+- [Changing the report](#%EF%B8%8F-changing-the-report)
 - [Automation](#-automation)
 - [Branch and tag rules](#-branch-and-tag-rules)
 - [Security settings](#-security-settings)
