@@ -7,6 +7,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Changed
+
+- **Git files**: `.gitattributes` and `.gitignore` follow the current default files; the
+  `.gitignore` ends with the rules of this project (the PDFs and the makeglossaries style file
+  that an editor writes in `src/`)
+
 ---
 
 ## [v1.0.0] - 2026-11-30
