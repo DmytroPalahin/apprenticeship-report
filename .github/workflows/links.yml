@@ -9,10 +9,15 @@ on:
     - cron: "0 6 1,15 * *"        # 06:00 UTC on the 1st and the 15th of each month
   workflow_dispatch:
 
+# no permissions by default: the job asks for exactly what it needs
 permissions: {}
 
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
 env:
-  UV_LOCKED: "1"
+  UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
 
 jobs:
   links:
@@ -20,12 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: read # reads the sources of the report; publishes nothing
+
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: false # the token of the run does not stay in .git/config
 
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
