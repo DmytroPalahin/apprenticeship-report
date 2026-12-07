@@ -246,10 +246,47 @@ settings and the path of a change.
 
 The original semester reports were written for the school and the company; this edition is
 public. Colleagues are named by role, and names appear only on the cover and in the
-acknowledgements. Evaluation sheets, tutors' remarks and signatures are not reproduced.
-Organisation charts are redrawn by role. Charts and figures are those the original reports
-already presented in an anonymised form, and code samples are simplified examples without real
-data, table names or paths. A script enforces the rule on names at every commit.
+acknowledgements, which this page [repeats](#-acknowledgements). Evaluation sheets, tutors'
+remarks and signatures are not reproduced. Organisation charts are redrawn by role. Charts and
+figures are those the original reports already presented in an anonymised form, and code
+samples are simplified examples without real data, table names or paths. A script enforces the
+rule on names at every commit.
+
+---
+
+## 🙏 Acknowledgements
+
+I would first like to express my sincere gratitude to Mr Taki Eddine Kadiri, my company mentor,
+for welcoming me into the team, for his constant support and for the advice he gave me
+throughout these three years. Having such a capable mentor was a stroke of luck.
+
+My warm thanks go to Ms Déborah Manenti for her availability, her patience and the precision of
+her reviews and of her advice on the projects we carried out together, and to
+Mr Yolan Honoré-Rougé for his constant support in my professional development.
+
+I thank the whole Data Lab team for the working atmosphere and for the openness and frankness
+that prevail there on every professional matter. Working in such a team is a great source of
+satisfaction.
+
+I am deeply grateful to Mr Thierry Hamon, my academic tutor, for his knowledge, his advice and
+his attentive supervision during these three years.
+
+Thank you to Ms Saïname Alibay for her help in finding the work-study position, and to the
+whole team of the apprentice training centre (CFA).
+
+I thank the lecturers of the engineering programme for the knowledge they passed on to me and
+for the fields of computer science they introduced me to, in particular the heads of year,
+Ms Gladys Diaz and Mr Carlos Olarte, as well as Ms Céline Rouveirol, Mr John Chaussard,
+Ms Sophie Toulouse, Mr Virgile Mogbil, Mr Matthieu Rocher, Mr Joseph Le Roux,
+Ms Manel Zarrouk, Mr Lucas Létocart, Mr Marwen Abdennebi, Mr Jaime Arias Almeida,
+Mr Jean-Paul Cardinal and Mr David Hébert.
+
+Finally, I thank my lecturers of the integrated preparatory programme (CP2I), in particular
+Mr Sébastien Guérif, Mr Julien Ducoulombier, Ms Sylvie Borne, Mr Frédéric Clerc,
+Mr Emmanuel Schenck and Mr Olivier Bodini, for the solid foundations they gave me in analysis,
+algebra and programming.
+
+<sub>The acknowledgements that open the report, in [English](src/en/front/acknowledgements.tex) and in [French](src/fr/front/acknowledgements.tex).</sub>
 
 ---
 
