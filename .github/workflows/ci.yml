@@ -91,8 +91,11 @@ jobs:
           - lang: en
             label: "🇬🇧 EN"
 
+    # the values of the matrix reach the steps as variables, never as text pasted into a script
     env:
       EDITION: apprenticeship-report-${{ matrix.lang }}
+      EDITION_LANG: ${{ matrix.lang }}
+      LABEL: ${{ matrix.label }}
       BUILD_DIR: /tmp/apprenticeship-report-build
 
     steps:
@@ -112,10 +115,10 @@ jobs:
           enable-cache: false # a release is built here: nothing comes from a cache
 
       - name: Compile LaTeX → PDF
-        run: make build L=${{ matrix.lang }}
+        run: make build L="$EDITION_LANG"
 
       - name: Check the log and the PDF
-        run: make verify L=${{ matrix.lang }}
+        run: make verify L="$EDITION_LANG"
 
       - name: Add the size of the edition to the run summary
         if: ${{ !cancelled() }}
@@ -123,7 +126,7 @@ jobs:
           pdf="dist/$EDITION.pdf"
           [ -f "$pdf" ] || exit 0
           {
-            echo "## ${{ matrix.label }}"
+            echo "## $LABEL"
             echo
             echo "| | |"
             echo "| --- | --- |"
