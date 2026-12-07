@@ -1,0 +1,55 @@
+\section{Semester review}\label{sec:y1s2-review}
+
+In two company periods, that is two months, this semester introduced me to two fields I did not know: the development of VS~Code extensions and the construction of dashboards with Apache Superset. Two tools came out of it, one to create projects, the other to observe a service.
+
+\subsection{What was delivered}
+
+The first mission resulted in the \enquote{Python Analytics Project} extension, deployed on the internal platform with its user guide: a right-click in the VS~Code explorer replaced the terminal commands that had until then created a standard Python analysis project (\cref{mis:y1s2-vscode-extension}). I completed it with internal documentation on extension development.
+
+The second produced a dynamic dashboard of more than ten indicators on the Zaion callbot, fed by SQL queries on JSONB data (\cref{mis:y1s2-callbot-dashboard}).
+
+\subsection{Skills used}
+
+\Cref{tab:y1s2-skills} relates the activities of the semester to the skills of the framework of the Computer Science specialisation of Sup Galilée, as I had declared them in the liaison sheets of the two periods.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Activities of the semester and skills of the Sup Galilée framework.}\label{tab:y1s2-skills}
+  \begin{tabularx}{\linewidth}{@{}LP{47mm}P{27mm}@{}}
+    \toprule
+    \hd{Activity} & \hd{Skill} & \hd{Duration} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\hd{Period from 12 February to 8 March 2024}} \\
+    VS~Code extension: command that creates a Python analysis project
+      & C4.3 Software integration & 1 to 1.5 weeks \\
+    Structure and recording of logs, discovery of Elasticsearch
+      & C3.2 Information processing & 1 week \\
+    Search for anomalous identifiers in the logs (clustering, decision tree)
+      & C7.3 Text data processing & 1.5 to 2 weeks \\
+    \addlinespace
+    \multicolumn{3}{@{}l}{\hd{Period from 8 April to 7 May 2024}} \\
+    Exploration of the VS~Code API: menus and interface of the extension
+      & C4.3 Software integration & 3 to 4 days \\
+    Apache Superset and PostgreSQL: datasets of the callbot
+      & C4.3 Software integration & 1.5 to 2 weeks \\
+    Charts, filters and dashboard of the callbot
+      & C3.2 Information processing & 1.5 to 2 weeks \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+This table brings out an activity that belongs to neither of the two missions. During the first period, I studied how logs were recorded and structured, with \glslink{elasticsearch}{Elasticsearch}, then I searched them for anomalous identifiers by clustering and with a decision tree, in a Jupyter notebook with pandas, NumPy and scikit-learn. The report of that semester did not detail its results: I mention it here for the skills it exercised.
+
+The two missions, for their part, fitted well with the first-year curriculum. The web programming course had given me the basics of JavaScript, to which TypeScript is very close. The database course had taught me SQL, and the courses in statistics, probability and data analysis had prepared me to read indicators. The company had me apply this knowledge to a real code editor and to real data.
+
+\subsection{Difficulties and lessons learned}
+
+Not everything worked the first time. Creating and testing the extension took a lot of time, because of access and compilation errors that were hard to understand, and because some commands were not available on the internal platform. I took two habits from it: asking my colleagues for help as soon as a blocker comes from the environment and not from the code, and documenting what I have learned for those who come after.
+
+The dashboard taught me something else: before data is visualised, it has to be prepared and understood. Half of the work was done in the SQL queries and in the discussions with the teams, before the first chart.
+
+\subsection{Towards the second year}
+
+At the end of the semester, two follow-ups were taking shape. The first concerned the callbot: the dashboard made it possible to detect the problems and to form hypotheses, but not to identify their exact causes. My company mentor and I therefore wanted to carry out a deeper analysis, probably in Python. It took place in the second year (\cref{mis:y2s1-callbot-performance}) and continued in the third (\cref{mis:y3s1-callbot-evaluation}).
+
+The second concerned the editor itself. From the summer period, from 21~June to 30~August 2024, I worked on the upgrade of VS~Code and its extensions on the platform, then on the SAS connection in the editor (\cref{mis:y2s1-platform-upgrade,mis:y2s1-sas-connection}). This semester had also confirmed my wish to continue in data engineering.

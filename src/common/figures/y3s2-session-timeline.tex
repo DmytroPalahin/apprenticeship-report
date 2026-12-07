@@ -1,0 +1,56 @@
+% How the extension computes the next automatic cleanup, with the default settings:
+% lifespan of 48 h, cleanup at 4 a.m., notification threshold of 20 h. One unit of x is one hour.
+\begin{tikzpicture}[apr, x=2.3276mm, y=1mm]
+  % --- guide lines (drawn first: the labels cover them) ---------------------------
+  \draw[link, dashed] (20, -2.5) -- (20, -17);
+  \draw[link, dashed] (38, -2.5) -- (38, -24);
+  \draw[link, dashed] (58, -2.5) -- (58, -24);
+
+  % --- calendar strip ----------------------------------------------------------
+  \foreach \from/\to/\fillcolor/\day in {
+    0/6/aprsurface/{\bi{lundi}{Monday}},
+    6/30/white/{\bi{mardi}{Tuesday}},
+    30/54/aprsurface/{\bi{mercredi}{Wednesday}},
+    54/61/white/{\bi{jeudi}{Thursday}}} {
+    \draw[draw=aprline, fill=\fillcolor, line width=0.5pt] (\from, -2.5) rectangle (\to, 2.5);
+    \node[note text] at ({(\from+\to)/2}, 0) {\day};
+  }
+
+  % --- events ------------------------------------------------------------------
+  \draw[link] (0, 2.5) -- (0, 7);
+  \fill[aprtheme] (0, 2.5) circle[radius=1.1mm];
+  \node[anchor=south west, align=left, inner sep=1pt] at (-0.6, 7.5)
+    {\textbf{\bi{Démarrage du serveur}{Server start}}\\ {\scriptsize\color{aprmuted}\bi{lundi, 18~h}{Monday, 6~p.m.}}};
+
+  \draw[link] (20, 2.5) -- (20, 7);
+  \fill[aprink!75] (20, 2.5) circle[radius=1.1mm];
+  \node[anchor=south, align=center, inner sep=1pt] at (20, 7.5)
+    {\textbf{\bi{Maintenant}{Now}}\\ {\scriptsize\color{aprmuted}\bi{mardi, 14~h}{Tuesday, 2~p.m.}}};
+
+  \draw[link] (38, 2.5) -- (38, 7);
+  \fill[apraccent] (38, 2.5) circle[radius=1.1mm];
+  \node[anchor=south, align=center, inner sep=1pt] at (38, 7.5)
+    {\textbf{Notification}\\ {\scriptsize\color{aprmuted}\bi{mercredi, 8~h}{Wednesday, 8~a.m.}}};
+
+  \draw[draw=aprtheme, fill=white, line width=0.8pt] (48, 2.5) circle[radius=1mm];
+
+  \draw[link] (58, 2.5) -- (58, 7);
+  \fill[aprbad] (58, 2.5) circle[radius=1.1mm];
+  \node[anchor=south east, align=right, inner sep=1pt] at (60.8, 7.5)
+    {\textbf{\bi{Nettoyage}{Cleanup}}\\ {\scriptsize\color{aprmuted}\bi{jeudi, 4~h}{Thursday, 4~a.m.}}};
+
+  % --- how the deadline is built -------------------------------------------------
+  \draw[link, decorate, decoration={brace, mirror, amplitude=4pt}] (0.2, -4.5) -- (47.8, -4.5)
+    node[midway, below=5pt, note text, fill=white, inner sep=1.5pt]
+      {\bi{durée de vie du serveur : 48~h}{server lifespan: 48~h}};
+  \draw[link, decorate, decoration={brace, mirror, amplitude=4pt}] (48.2, -4.5) -- (57.8, -4.5)
+    node[midway, below=5pt, note text, fill=white, inner sep=1.5pt]
+      {\bi{report à 4~h : + 10~h}{moved to 4~a.m.: + 10~h}};
+
+  % --- what the user is told -----------------------------------------------------
+  \draw[flow strong, <->] (20, -17) -- (58, -17)
+    node[midway, edge label, text=aprink] {\bi{temps restant affiché :}{time left displayed:} {\ttfamily 1d 14h}};
+  \draw[draw=apraccent, line width=2.4pt, line cap=butt] (38, -24) -- (58, -24);
+  \node[note text, anchor=east] at (37.3, -24)
+    {\bi{seuil de notification : 20~h avant le nettoyage}{notification threshold: 20~h before the cleanup}};
+\end{tikzpicture}

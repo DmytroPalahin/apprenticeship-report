@@ -1,0 +1,53 @@
+% Prioritisation logic of the SAS inventory: how the six criteria turn into a proposed
+% migration order or into an archiving candidate.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    every node/.append style={execute at begin node={\hyphenpenalty10000 \exhyphenpenalty10000 }},
+    criterion/.style={box, text width=36mm, minimum height=13.5mm},
+  }
+
+  % --- criteria that raise the priority --------------------------------------------
+  \node[criterion] (activity) at (-55, 0)
+    {\textbf{\bi{Activité récente}{Recent activity}}\\[1pt]
+     {\scriptsize\bi{modifié et exécuté depuis 6 mois}{changed and run in the last 6 months}}};
+  \node[criterion] (frequency) at (-13, 0)
+    {\textbf{\bi{Fréquence d'exécution}{Execution frequency}}\\[1pt]
+     {\scriptsize\bi{mensuelle, trimestrielle, annuelle}{monthly, quarterly, yearly}}};
+  \node[criterion] (contributors) at (-55, -16.5)
+    {\textbf{\bi{Contributeurs}{Contributors}}\\[1pt]
+     {\scriptsize\bi{maintenu par plusieurs personnes}{maintained by several people}}};
+  \node[criterion] (dependencies) at (-13, -16.5)
+    {\textbf{\bi{Dépendances}{Dependencies}}\\[1pt]
+     {\scriptsize\bi{source d'autres programmes}{feeds other programs}}};
+
+  % --- the two other criteria ------------------------------------------------------
+  \node[criterion, box bad] (obsolete) at (-55, -43)
+    {\textbf{\bi{Obsolescence}{Obsolescence}}\\[1pt]
+     {\scriptsize\bi{aucun run depuis 12 mois, aucun commit récent}{no run for 12 months, no recent commit}}};
+  \node[criterion, box muted] (complexity) at (-13, -43)
+    {\textbf{\bi{Complexité du code}{Code complexity}}\\[1pt]
+     {\scriptsize\bi{volume de code à réécrire}{amount of code to rewrite}}};
+
+  % --- what they produce -----------------------------------------------------------
+  \node[box accent, text width=20mm, minimum height=13.5mm] (score) at (26, -8.25)
+    {\textbf{\bi{Score de priorité}{Priority score}}};
+  \node[box muted, text width=20mm, minimum height=13.5mm] (effort) at (26, -43)
+    {\textbf{\bi{Effort de migration}{Migration effort}}};
+  \node[box good, text width=28mm, minimum height=13.5mm] (order) at (59, -25.6)
+    {\textbf{\bi{Ordre de migration proposé}{Proposed migration order}}};
+  \node[box bad, text width=28mm, minimum height=13.5mm] (archive) at (59, -62)
+    {\textbf{\bi{Candidat à l'archivage}{Archiving candidate}}};
+
+  \begin{scope}[on background layer]
+    \node[group, fit=(activity) (frequency) (contributors) (dependencies)] (importance) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (importance.north west)
+    {\bi{QUATRE CRITÈRES QUI ÉLÈVENT LA PRIORITÉ}{FOUR CRITERIA THAT RAISE THE PRIORITY}};
+
+  % --- flows -----------------------------------------------------------------------
+  \draw[flow strong] (importance.east |- score) -- (score.west);
+  \draw[flow] (complexity) -- (effort);
+  \draw[flow strong] (score.east) -| node[edge label, pos=0.25, above] {\bi{priorité}{priority}} (order.north);
+  \draw[flow] (effort.east) -| node[edge label, pos=0.22, below] {\bi{mise en regard}{set against}} (order.south);
+  \draw[flow dashed] (obsolete.south) |- node[edge label, pos=0.75, above] {\bi{score faible}{low score}} (archive.west);
+\end{tikzpicture}

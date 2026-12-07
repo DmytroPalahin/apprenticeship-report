@@ -1,0 +1,40 @@
+% First semester at a glance: the two company periods and what each one was used for.
+% Horizontal unit: one day, day 0 = 1 October 2023.
+\begin{tikzpicture}[apr, x=1.2mm, y=1mm]
+  % months
+  \foreach \pos/\lbl in {
+    0/{\bi{octobre 2023}{October 2023}}, 31/{\bi{novembre}{November}},
+    61/{\bi{décembre}{December}}, 92/{\bi{janvier 2024}{January 2024}}%
+  } {
+    \draw[link] (\pos, 8) -- (\pos, 13.5);
+    \node[note text, anchor=south west, inner sep=1.5pt] at (\pos, 9.2) {\lbl};
+  }
+  \draw[link] (123, 8) -- (123, 13.5);
+
+  % school and company periods
+  \path[fill=aprsurface, draw=aprline, line width=0.6pt] (0, 0) rectangle (123, 8);
+  \path[fill=aprtheme] (1, 0) rectangle (34, 8);
+  \path[fill=aprtheme] (71, 0) rectangle (97, 8);
+  \node[font=\aprheadfont\scriptsize\bfseries, text=white] at (17.5, 4) {\bi{Entreprise}{Company}};
+  \node[note text] at (52.5, 4) {\bi{École}{School}};
+  \node[font=\aprheadfont\scriptsize\bfseries, text=white] at (88.5, 4) {\bi{Entreprise}{Company}};
+  \node[note text] at (110, 4) {\bi{École}{School}};
+  % SAS training, 18 and 19 December
+  \path[fill=apraccent] (78, 0) rectangle (80, 8);
+
+  % what each period was used for
+  \node[box, anchor=north west, align=left, text width=66mm, inner ysep=6pt] (first) at (0, -8) {%
+    \textbf{\bi{Période 1}{Period 1}}\enspace
+    \bi{2 octobre -- 3 novembre 2023}{2 October -- 3 November 2023}\\[3pt]
+    \textbullet\ \bi{Intégration dans l'entreprise et dans l'équipe}{Onboarding in the company and the team}\\
+    \textbullet\ \bi{Étude de Kedro et de MLflow}{Study of Kedro and MLflow}\\
+    \textbullet\ \bi{Comparaison de tables : début}{Table comparison: start}};
+  \node[box, anchor=north east, align=left, text width=66mm, inner ysep=6pt] (second) at (123, -8) {%
+    \textbf{\bi{Période 2}{Period 2}}\enspace
+    \bi{11 décembre 2023 -- 5 janvier 2024}{11 December 2023 -- 5 January 2024}\\[3pt]
+    \textbullet\ \bi{Comparaison de tables : fin et restitution}{Table comparison: end and hand-over}\\
+    \textcolor{apraccent}{\rule[0.1ex]{1.5mm}{1.5mm}}\ \bi{Formation SAS, 18 et 19 décembre}{SAS training, 18 and 19 December}\\
+    \textbullet\ \bi{Extension VS Code : premiers essais}{VS Code extension: first attempts}};
+  \draw[link] (17.5, 0) -- (17.5, -8);
+  \draw[link] (84, 0) -- (84, -8);
+\end{tikzpicture}

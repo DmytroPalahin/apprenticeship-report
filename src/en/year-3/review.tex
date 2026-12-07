@@ -1,0 +1,46 @@
+\chapter{Third-year review}\label{chap:y3-review}
+
+\chapterlead{The year in which the work changed scale: tools used every day by the whole team, an evaluation presented to the business teams, and a system designed to be carried on by others.}
+
+\section{What the year produced}\label{sec:y3-review-results}
+
+The third year runs from the summer of 2025 to the end of the work-study programme, in August 2026. It comprises seven missions, and each of the three stories of the report reaches its conclusion in it.
+
+\textbf{The callbot: from observation to evaluation.} Opened in the first year by a dashboard and continued in the second year by a partial analysis, the study of the callbot concluded with a full evaluation (\cref{mis:y3s1-callbot-evaluation}). Over one year of calls, the bot's detections were compared with the advisors' entries, although no call identifier linked the two sources. A matching method based on the customer and on proximity in time made it possible to build a comparable sample, on which the call reason recognised by the callbot agrees with the advisor's in about 80\% of cases. The study was presented to the business and technical teams, with its limits and three recommendations.
+
+\textbf{The platform: tools in the status bar.} The credential management interface was taken up again and strengthened: access log, time-limited sessions, search and filters (\cref{mis:y3s1-credentials-evolution}). A VS Code extension began to display the active server and the time remaining before the automatic cleanup of processes (\cref{mis:y3s1-remote-servers-extension}); taken up and developed further in the following semester, it became \code{session-management} (\cref{mis:y3s2-session-management}). A second extension, \code{user-resource-monitoring}, designed from end to end, displays the resource consumption of each user and of the server (\cref{mis:y3s2-resource-monitoring}). Both are deployed for the whole team.
+
+\textbf{SAS: preparing the exit.} The inventory of more than 500 SAS programs, cross-referenced with their history in GitLab, gave the managers a basis for deciding what to migrate and in what order (\cref{mis:y3s2-sas-inventory}). The migration system assisted by GitHub Copilot is its continuation: persistent instructions, six specialised \emph{Skills}, a module that replaces the SAS macros and two-level tests (\cref{mis:y3s2-sas-migration}). It was delivered to the team, which used it to continue the migration.
+
+\begin{keyfigures}[4]
+  \keyfigure{7}{missions}
+  \keyfigure{$\approx$ 80\%}{of call reasons recognised on the matched calls}
+  \keyfigure{500+}{SAS programs inventoried}
+  \keyfigure{30+}{daily users of the extensions}
+\end{keyfigures}
+
+\section{What changed in my way of working}\label{sec:y3-review-lessons}
+
+\subsection{Designing for those who will use, and for those who will take over}
+
+The two extensions are permanently open in front of their users: a wrong piece of information or one notification too many is noticed immediately. I therefore gave as much attention to the degraded cases as to the nominal case: what to show when the API does not respond, when the server has no GPU, when the threshold has already been reported.
+
+The migration system sets the same requirement in another way. It has value only if people other than me can use it: its conventions are therefore written down, its decisions documented, and its tests say by themselves whether a migrated script follows the rules. It was the first time that I designed not a tool but a way of working.
+
+\subsection{Presenting a result with its scope}
+
+The evaluation of the callbot taught me never to give a rate without saying what it applies to. The agreement rate holds for the calls that the method was able to match, and this share varies strongly from one scope to another. Saying this clearly to a business audience, without drowning the result in reservations, was the hardest communication exercise of the three years. The SAS inventory called for the same effort: producing, for managers, tables that help to decide rather than raw measurements.
+
+\subsection{Working with generative AI}
+
+The Copilot-assisted migration was my first extended experience of a generative AI tool in a professional setting. What I take from it is that the tool clearly speeds up repetitive translations, but that the quality of the result depends first on what it is given: precise instructions, examples, and tests that frame what it produces. Complex macros and specific business logic remain the job of a developer, and every migrated script is validated by a person.
+
+\section{The limits of the year}\label{sec:y3-review-limits}
+
+Several results of this year are qualitative. The drop in interruptions of long-running jobs, since the remaining time has been displayed, is observed by the users but was not measured. The matching of calls leaves aside a large share of one of the two scopes studied: this is a limit of the method, which the presentation stated as such. Finally, at the end of the work-study programme, the migration system had proved itself on the first programs; extending it to the whole estate is the work of the team that took it over.
+
+On the skills framework (appendix~\ref{chap:skills}), the liaison sheets of the year consolidate information processing (C3.2) and software integration (C4.3) at the \enquote{working knowledge} level, and add the interactions between software and hardware (C5.1), with the resource monitoring extension.
+
+\section{At the end of the three years}\label{sec:y3-review-next}
+
+This year closes the programme. The three threads announced in chapter~\ref{chap:roadmap} have each reached a point where the work can continue without me: tools in service, a study presented, a system handed over. The last part of the report steps back to look at the whole.

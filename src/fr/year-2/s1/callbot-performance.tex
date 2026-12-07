@@ -1,0 +1,88 @@
+\mission{Analyse des performances du callbot Zaion}{y2s1-callbot-performance}
+
+\missioncard{
+  period       = {Décembre 2024 -- janvier 2025 (une semaine et demie à deux semaines)},
+  context      = {Suite du travail de première année sur le callbot : il restait à comprendre pourquoi certains clients n'étaient pas détectés ou bien servis.},
+  objective    = {Rapprocher deux tables de données liées au callbot pour repérer ses échecs, en chercher les causes et proposer des pistes d'amélioration.},
+  role         = {Préparation des données, jointures et filtres, analyse par segment de clients, visualisations et recommandations.},
+  team         = {Mon maître d'apprentissage.},
+  stack        = {Python, pandas, Matplotlib, Jupyter, GitLab},
+  deliverables = {Table consolidée, analyse des cas d'échec par segment de clients, recommandations.},
+  skills       = {C3.2 Traitement de l'information},
+  status       = {Première analyse livrée ; évaluation approfondie menée par la suite.},
+}
+
+\subsection{Contexte et objectifs}
+
+Le \glslink{callbot}{callbot} de \gls{zaion}~\cite{zaion} prend en charge les appels téléphoniques entrants. Il s'appuie sur le traitement automatique du langage (\gls{nlp}) pour comprendre la demande, y répondre lorsque c'est possible et, sinon, transférer l'appel à un conseiller. Trois bénéfices en sont attendus : une meilleure expérience pour le client, une attente plus courte et l'automatisation de tâches répétitives.
+
+J'avais découvert ce système en première année, en construisant le tableau de bord qui en suit les indicateurs (\cref{mis:y1s2-callbot-dashboard}). Cette mission en est la suite, avec une question différente. Il ne s'agissait plus de montrer ce que fait le callbot, mais d'évaluer ses performances et de comprendre ses échecs : pourquoi certains clients ne sont pas détectés, pourquoi certaines demandes ne reçoivent pas la réponse attendue.
+
+La matière première était faite de deux ensembles de données distincts. C'est leur rapprochement qui devait faire apparaître les cas d'échec et leurs raisons. Trois résultats étaient attendus : mieux connaître les limites du callbot, proposer des pistes d'amélioration et, à terme, le rendre plus efficace.
+
+\subsection{Démarche}
+
+L'analyse a suivi quatre étapes (\cref{fig:y2s1-callbot-pipeline}). Je l'ai menée en Python, dans des notebooks \gls{jupyter}, avec \gls{pandas}~\cite{pandas_docs} pour manipuler les données et \gls{matplotlib}~\cite{matplotlib_docs} pour représenter les résultats.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-callbot-pipeline}
+  \caption{Les quatre étapes de l'analyse, des deux tables de départ aux recommandations.}\label{fig:y2s1-callbot-pipeline}
+\end{figure}
+
+\subsubsection{Explorer et préparer les données}
+
+J'ai d'abord étudié la structure des deux tables et repéré les attributs nécessaires à l'analyse. Je les ai ensuite rendues comparables : nettoyage, traitement des valeurs manquantes, harmonisation des formats.
+
+Cette étape conditionne toutes les autres, comme dans tout \glslink{appariement}{rapprochement de données}~\cite{data_matching}. Une \glslink{jointure}{jointure} compare des valeurs à l'identique : une même information écrite de deux façons dans les deux tables ne se retrouve pas, et l'enregistrement concerné est alors rangé, à tort, parmi ceux qui n'ont pas de correspondance. Sans cette harmonisation, l'analyse aurait mesuré les défauts des données autant que ceux du callbot.
+
+\subsubsection{Fusionner les deux tables}
+
+J'ai combiné les tables par des jointures internes et externes, deux opérations qui ne répondent pas à la même question (\cref{fig:y2s1-callbot-joins}). La jointure interne ne garde que les enregistrements présents des deux côtés, ceux pour lesquels une comparaison est possible. La jointure externe conserve aussi ceux qui n'ont pas de correspondance, et qu'il faut pouvoir examiner plutôt que perdre en route.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-callbot-joins}
+  \caption{Ce que conservent une jointure interne et une jointure externe lors du rapprochement de deux tables.}\label{fig:y2s1-callbot-joins}
+\end{figure}
+
+Des filtres ont ensuite écarté les enregistrements sans intérêt pour l'étude, selon les critères fixés pour le projet, afin de concentrer l'analyse sur les cas critiques pour le callbot.
+
+\subsubsection{Analyser les performances}
+
+Sur la table ainsi consolidée, j'ai comparé les performances du callbot d'un segment de clients à l'autre. J'ai isolé les cas où il échouait et cherché leurs causes possibles : attributs manquants, mauvaise catégorisation du client, complexité de la demande. Les graphiques ont servi à rendre ces écarts lisibles.
+
+\subsubsection{Formuler des recommandations}
+
+J'ai enfin traduit ces constats en recommandations, pour améliorer la détection des clients et la réponse apportée à leurs besoins.
+
+\subsection{Résultats}
+
+L'analyse a dégagé trois enseignements.
+
+\begin{itemize}
+  \item \textbf{Des lacunes localisées.} Le callbot rencontrait des difficultés sur certains segments de clients, souvent en raison d'attributs mal définis ou de données incomplètes.
+  \item \textbf{Des critères à ajuster.} En modifiant certains critères de filtrage et en enrichissant les données d'entrée, le callbot pourrait améliorer nettement ses performances.
+  \item \textbf{Le poids des données.} Disposer de données complètes et fiables est la première condition pour améliorer un système d'intelligence artificielle comme le callbot.
+\end{itemize}
+
+\begin{confidentiality}
+  Les tables analysées, leurs attributs et les résultats chiffrés sont confidentiels : le rapport d'origine ne les présentait pas, et ils ne figurent pas davantage ici. Les schémas de cette section décrivent la méthode, sans nom de table ni donnée réelle.
+\end{confidentiality}
+
+\subsection{Difficultés et enseignements}
+
+La difficulté de cette mission tenait moins aux outils qu'aux données. Les deux tables étaient distinctes, et il a fallu harmoniser leurs formats avant de pouvoir les rapprocher, puis choisir les jointures et les filtres qui respectaient les critères du projet. J'y ai mis en pratique la programmation en Python et les notions du cours de probabilités et statistiques, sur des données complexes.
+
+J'en retiens surtout une règle de méthode : avant de juger un système à partir de ses données, il faut juger les données elles-mêmes. Une gestion rigoureuse des données n'est pas un préalable administratif, c'est la condition pour que les conclusions tiennent.
+
+Cette analyse restait une première étape. À la fin du semestre, nous avions prévu, avec mon maître d'apprentissage, de l'approfondir pour identifier précisément l'origine des problèmes : nouveaux indicateurs de performance, analyses statistiques plus poussées, recherche de corrélations entre variables et, si nécessaire, apprentissage automatique (\gls{ml}). Cette évaluation approfondie est présentée avec la troisième année (\cref{mis:y3s1-callbot-evaluation}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{Pour l'équipe} : une première explication des échecs du callbot, par segment de clients, et des recommandations pour améliorer la détection des clients et la réponse à leurs besoins.
+    \item \textbf{La méthode} : préparer et harmoniser les deux tables, les fusionner par jointures internes et externes, filtrer les cas critiques, puis analyser.
+    \item \textbf{Ce que j'ai appris} : la manipulation de données avec pandas, la visualisation avec Matplotlib et, surtout, l'importance de données complètes et fiables.
+    \item \textbf{La suite} : une évaluation plus approfondie du callbot, présentée avec la troisième année.
+  \end{itemize}
+\end{takeaways}

@@ -1,0 +1,16 @@
+% Milestones of the Société Générale group, 1864-2020.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \draw[aprline, line width=1.2pt] (2, 0) -- (150, 0);
+  \foreach \pos/\when/\txtfr/\txten in {
+    15/1864/{Création par décret impérial}/{Founded by imperial decree},
+    45.5/{1870--1940}/{Le réseau passe de 46 à 1\,500 guichets}/{The network grows from 46 to 1,500 branches},
+    76/1945/{Nationalisation et financement de la reconstruction}/{Nationalisation and financing of the reconstruction},
+    106.5/1987/{Privatisation et introduction en Bourse}/{Privatisation and stock market listing},
+    137/2020/{Formulation de la raison d'être du Groupe}/{The Group states its purpose}%
+  } {
+    \fill[aprtheme] (\pos, 0) circle[radius=1.5];
+    \fill[white] (\pos, 0) circle[radius=0.6];
+    \node[anchor=south, font=\aprheadfont\small\bfseries, text=aprtheme] at (\pos, 3) {\when};
+    \node[note text, anchor=north, text width=27mm] at (\pos, -3.5) {\bi{\txtfr}{\txten}};
+  }
+\end{tikzpicture}

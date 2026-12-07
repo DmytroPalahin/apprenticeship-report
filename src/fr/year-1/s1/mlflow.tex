@@ -1,0 +1,109 @@
+% Première année, premier semestre : étude du framework MLflow.
+\mission{MLflow : suivi du cycle de vie des modèles}{y1s1-mlflow}
+
+\missioncard{
+  period       = {Octobre -- novembre 2023, première période en entreprise},
+  context      = {MLflow est l'outil de suivi des modèles du Data Lab, où il est utilisé avec Kedro.},
+  objective    = {Comprendre comment data scientists et data engineers s'en servent, puis le pratiquer sur des cas concrets.},
+  role         = {Étude de la documentation, puis réalisation de projets de test dont chaque exécution était suivie dans MLflow.},
+  stack        = {Python, MLflow, kedro-mlflow, Kedro, scikit-learn, XGBoost},
+  deliverables = {Quatre expériences de test suivies dans MLflow, sans mise en production : une étude d'outil.},
+  skills       = {C4.3 Intégration de logiciels},
+}
+
+\subsection{Contexte et objectifs}
+
+Entraîner un modèle, c'est le plus souvent en entraîner des dizaines : on change un paramètre, une variable, un algorithme, puis on compare. Sans outil, la mémoire de ces essais se perd dans des noms de fichiers et des cellules de notebook, et il devient impossible de dire quel réglage a produit quel résultat. \gls{mlflow} répond à ce problème. Cette plateforme libre, créée chez Databricks et présentée en 2018~\cite{mlflow_paper}, est née d'un besoin de standardisation, à un moment où les flux de travail de l'apprentissage automatique se compliquaient et où les outils se multipliaient. Elle couvre tout le cycle de vie d'un modèle, de l'expérimentation au déploiement et au suivi en production~\cite{mlflow_docs}.
+
+Comme Kedro, MLflow était largement utilisé au Data Lab. Pendant ma première période en entreprise, j'ai donc cherché à comprendre non seulement ce que fait l'outil, mais aussi comment data scientists et data engineers s'en servent au quotidien, avant de l'appliquer moi-même à des cas pratiques.
+
+\subsection{Ce que couvre MLflow}
+
+MLflow se compose de quatre briques, qui peuvent s'utiliser séparément (\cref{tab:y1s1-mlflow-components}). Il s'intègre aux principales bibliothèques d'apprentissage automatique, parmi lesquelles scikit-learn, TensorFlow, PyTorch et Apache Spark.
+
+L'outil ne s'adresse pas qu'aux data scientists ; chaque métier y trouve un usage au fil du projet :
+
+\begin{itemize}
+  \item les \textbf{data scientists} y suivent leurs expérimentations, structurent leur code pour le rendre reproductible, comparent les modèles entraînés et choisissent celui qui sera déployé ;
+  \item les spécialistes du \textbf{\gls{mlops}} s'en servent pour déployer les modèles de manière sûre, les auditer et gérer les dépendances de leur déploiement ;
+  \item les \textbf{responsables} d'équipe y examinent les résultats des expérimentations et vérifient que la modélisation sert bien les objectifs du métier.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les quatre composants de MLflow.}\label{tab:y1s1-mlflow-components}
+  \begin{tabularx}{\linewidth}{@{}P{32mm}L@{}}
+    \toprule
+    \hd{Composant} & \hd{Rôle} \\
+    \midrule
+    MLflow Tracking & Enregistre, pour chaque exécution, les paramètres, les métriques et les artefacts produits ; permet ensuite de comparer et de visualiser les résultats. \\
+    \addlinespace[2pt]
+    MLflow Projects & Standardise la façon de lancer un code d'entraînement, pour que d'autres puissent le reproduire. \\
+    \addlinespace[2pt]
+    MLflow Models & Empaquette un modèle dans un format standard, afin de le déployer dans des environnements différents. \\
+    \addlinespace[2pt]
+    Model Registry & Dépôt centralisé des modèles : versions successives, état de chacune, origine du modèle. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le suivi des expériences est le composant que j'ai le plus pratiqué. Il fonctionne en boucle (\cref{fig:y1s1-mlflow-tracking}) : chaque lancement du code d'entraînement crée une exécution, à laquelle MLflow rattache ce qui permet de la comprendre et de la reproduire ; l'interface web met ces exécutions côte à côte ; le modèle retenu est versionné dans le registre, et les autres essais orientent le réglage suivant.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-mlflow-tracking}
+  \caption{La boucle de suivi des expériences avec MLflow.}\label{fig:y1s1-mlflow-tracking}
+\end{figure}
+
+\subsection{Mise en pratique}
+
+J'ai pratiqué MLflow sur plusieurs projets de test, en le branchant sur Kedro. Le plugin \gls{kedro_mlflow}~\cite{kedro_mlflow_docs} fait le lien entre les deux outils : chaque lancement d'un pipeline Kedro devient une exécution MLflow, et il suffit de déclarer une sortie du pipeline (un modèle, des métriques) avec un type fourni par le plugin pour qu'elle soit enregistrée dans MLflow. Le code des nœuds, lui, ne change pas (\cref{lst:y1s1-mlflow-catalog}).
+
+\begin{codeblock}{yaml}{Deux entrées de catalogue typées par kedro-mlflow (exemple d'illustration).}{lst:y1s1-mlflow-catalog}
+# conf/base/catalog.yml
+regressor:                  # sortie du noeud train_model
+  type: kedro_mlflow.io.models.MlflowModelLoggerDataSet
+  flavor: mlflow.sklearn
+
+metrics:                    # sortie du noeud evaluate_model
+  type: kedro_mlflow.io.metrics.MlflowMetricsDataSet
+\end{codeblock}
+
+À la fin du semestre, l'interface de MLflow conservait quatre expériences : ma copie du projet \emph{spaceflights} de la mission précédente, \code{iris\_kedro\_mlflow}, \code{driver\_accident} et \code{house-prices}. Le~\cref{tab:y1s1-mlflow-runs} résume les dix exécutions de cette dernière, une régression sur des prix de maisons, telles que l'interface les présentait. Toutes avaient été lancées depuis Kedro, à partir de deux versions du code, que MLflow identifie par leur \emph{commit} Git.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les dix exécutions de l'expérience \texttt{house-prices}, regroupées par modèle enregistré : durée, erreur quadratique, moyenne et écart-type du score, tels que l'interface de MLflow les affichait.}\label{tab:y1s1-mlflow-runs}
+  \begin{tabularx}{\linewidth}{@{}Lccccc@{}}
+    \toprule
+    \leavevmode\hd{Modèle enregistré} & \hd{Exécutions} & \hd{Durée} & \hd{Erreur} & \hd{Score} & \hd{Écart-type} \\
+    \midrule
+    XGBoost, versions 2, 5 et 6 du registre & 3 & 1,4 à 1,6 min & 0,079 & 0,926 & 0,006 \\
+    XGBoost, version 3 du registre & 1 & 42,4 s & 0,086 & 0,915 & 0,006 \\
+    Moyenne de deux modèles, Lasso et KernelRidge & 2 & 2,1 à 2,3 min & 0,069 & 0,926 & 0,007 \\
+    Aucun modèle enregistré & 3 & 1,3 à 1,4 min & 0,079 & 0,926 & 0,006 \\
+    Aucun modèle enregistré & 1 & 1,5 min & 0,087 & 0,917 & 0,007 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ce tableau illustre ce que le suivi apporte. Les essais y sont comparables d'un regard : le modèle qui fait la moyenne d'un Lasso et d'un KernelRidge obtient l'erreur la plus faible (0,069, contre 0,079 pour XGBoost) pour un score moyen identique. Ses réglages n'ont pas à être retrouvés dans le code, puisque MLflow les a enregistrés comme paramètres de l'exécution : les coefficients de régularisation des deux modèles (0,0005 et 0,6) et un noyau polynomial de degré~3. Enfin, le registre garde la trace des versions successives d'un même modèle : XGBoost en était à sa sixième.
+
+\begin{confidentiality}
+  La capture d'écran de l'interface de MLflow qui figurait dans le rapport d'origine n'est pas reproduite, car elle affichait un identifiant d'utilisateur. Ses valeurs sont reprises dans le~\cref{tab:y1s1-mlflow-runs}.
+\end{confidentiality}
+
+\subsection{Enseignements}
+
+Kedro et MLflow se complètent : le premier dit \textbf{comment} un résultat est produit, le second se souvient de \textbf{ce qui} a été produit, avec quels paramètres et quelle version du code. Les brancher l'un sur l'autre rend le suivi presque gratuit, puisqu'il ne demande aucune ligne supplémentaire dans les traitements. On comprend ainsi leur usage conjoint dans l'équipe.
+
+J'en ai aussi tiré une habitude de travail. Un résultat que l'on ne peut ni retrouver ni reproduire ne vaut pas grand-chose ; enregistrer systématiquement paramètres, métriques et modèles libère du temps pour ce qui compte, améliorer le modèle, au lieu de le consacrer à la gestion des essais. Cette étude a enfin été mon premier contact avec le \gls{mlops}, domaine vers lequel la suite de mon alternance s'est orientée.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item MLflow garde la mémoire des entraînements : paramètres, métriques, artefacts et version du code de chaque exécution, puis versions des modèles dans un registre.
+    \item Je l'ai pratiqué sur quatre expériences de test lancées depuis Kedro grâce au plugin kedro-mlflow, sans modifier le code des traitements.
+    \item Sur l'expérience \code{house-prices}, dix exécutions ont suffi à comparer deux familles de modèles et à retrouver leurs réglages sans relire le code.
+    \item Avec Kedro, cette étude m'a donné le vocabulaire commun de l'équipe et un premier aperçu du MLOps.
+  \end{itemize}
+\end{takeaways}

@@ -1,0 +1,124 @@
+\mission{Intégration de Ruff et BasedPyright sur la plateforme}{y2s2-ruff-basedpyright}
+
+\missioncard{
+  period       = {Février -- avril 2025, environ trois semaines},
+  context      = {Évolution de la plateforme de développement : l'analyse du code Python y reposait sur Flake8 et Pyright.},
+  objective    = {Remplacer ces outils par Ruff et BasedPyright dans VS Code, avec une configuration partagée et une documentation qui facilite leur adoption.},
+  role         = {Comparaison des outils, installation et configuration, rédaction du guide, démonstration à l'équipe.},
+  team         = {L'équipe DevOps pour les essais de configuration ; les développeurs de l'équipe, premiers utilisateurs.},
+  stack        = {VS Code, Ruff, BasedPyright, pyproject.toml, settings.json, Markdown, GitLab},
+  deliverables = {Extensions déployées et configurées sur la plateforme ; configuration centralisée dans \file{pyproject.toml} ; guide utilisateur illustré ; démonstration à l'équipe.},
+  skills       = {C4.1 Administration des systèmes et des réseaux informatiques},
+}
+
+\subsection{Contexte et objectifs}
+
+Cette mission a prolongé la mise à jour de VS Code et de ses extensions menée au semestre précédent (\cref{mis:y2s1-platform-upgrade}). L'éditeur remis à niveau, restait à moderniser ce qui juge le code que l'on y écrit.
+
+Deux familles d'outils se partagent ce rôle, et toutes deux lisent le code sans l'exécuter. Le \glslink{linter}{\emph{linter}} repère les erreurs probables, le code inutile et les écarts aux conventions de style. Le vérificateur de types contrôle que les valeurs manipulées correspondent aux types annoncés par les annotations. Sur la plateforme, ces rôles étaient tenus par \gls{flake8} et par \gls{pyright}. Le~\cref{tab:y2s2-static-analysis} donne une idée de ce que chacun signale.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Deux analyses statiques complémentaires du code Python.}\label{tab:y2s2-static-analysis}
+  \begin{tabularx}{\linewidth}{@{}P{34mm}LL@{}}
+    \toprule
+    \hd{} & \hd{Linter} & \hd{Vérificateur de types} \\
+    \midrule
+    Question posée & Le code est-il propre et sans erreur évidente ? & Les types sont-ils cohérents d'un bout à l'autre ? \\
+    Exemples de signalements & Import ou variable inutilisés, nom non défini, ligne trop longue, imports en désordre. & Argument d'un type inattendu, attribut inexistant, valeur \code{None} oubliée. \\
+    Avant la mission & Flake8~\cite{flake8_docs} & Pyright~\cite{pyright_docs} \\
+    Après la mission & \gls{ruff}~\cite{ruff_docs} & \gls{basedpyright}~\cite{basedpyright} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La mission s'inscrivait dans une démarche d'amélioration continue : élever la qualité du code, rendre l'environnement plus agréable pour les développeurs et uniformiser les pratiques d'un projet à l'autre. Elle poursuivait trois objectifs :
+
+\begin{itemize}
+  \item déployer sur la plateforme les extensions Ruff et BasedPyright de \glslink{vscode}{VS Code} ;
+  \item adapter leur configuration, au moyen des fichiers \file{settings.json}, \file{pyproject.toml} et des autres fichiers de réglage des linters ;
+  \item rédiger une documentation technique claire, pour que les autres développeurs les adoptent facilement.
+\end{itemize}
+
+Elle a duré environ trois semaines et a demandé autant de communication que de technique.
+
+\subsection{Deux outils pour en remplacer deux}
+
+\textbf{Ruff} est un linter écrit en Rust. Il réimplémente dans un seul programme les règles de Flake8 et de ses greffons les plus courants, sait corriger automatiquement une partie des défauts qu'il signale et garde en cache les fichiers déjà analysés~\cite{ruff_docs}. Sa vitesse change l'usage : l'analyse peut tourner à chaque frappe sans que l'éditeur ralentisse.
+
+\textbf{BasedPyright} est un \emph{fork} de Pyright. Il en reprend le moteur, lui ajoute des vérifications et réimplémente, sous licence libre, des fonctions que Microsoft réserve à son extension propriétaire Pylance, laquelle ne peut pas être utilisée en dehors de l'édition officielle de VS Code~\cite{basedpyright}. Ce point compte sur une plateforme où l'éditeur est servi dans le navigateur par \gls{code_server}.
+
+Le troisième changement concerne la configuration. Flake8 se règle dans des fichiers qui lui sont propres~\cite{flake8_docs} et ne lit pas \glslink{pyproject}{\file{pyproject.toml}}, le fichier standard qui décrit un projet Python et les réglages de ses outils~\cite{pyproject_spec}. Ruff et BasedPyright le lisent tous les deux : les règles vivent alors à un seul endroit, versionné avec le code (\cref{fig:y2s2-linting-before-after}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s2-linting-before-after}
+  \caption{L'analyse statique du code Python dans VS Code, avant et après la mission.}\label{fig:y2s2-linting-before-after}
+\end{figure}
+
+\subsection{Mise en œuvre}
+
+L'intégration s'est faite en trois étapes.
+
+\subsubsection{Étudier le besoin et comparer}
+
+J'ai commencé par analyser les limites de Flake8 et de Pyright tels qu'ils étaient utilisés jusque-là, puis j'ai comparé leurs performances et leurs fonctionnalités à celles de Ruff et de BasedPyright. Cette comparaison a fourni les arguments de la suite : sans gain mesurable, changer les habitudes d'une équipe ne se justifie pas.
+
+\subsubsection{Installer et configurer}
+
+J'ai ajouté Ruff comme dépendance de développement dans plusieurs projets, puis créé et ajusté leurs fichiers \file{pyproject.toml} pour affiner les règles du linter. BasedPyright a été intégré par son extension VS Code, avec une configuration avancée des chemins dans lesquels l'analyseur cherche les modules et leurs types. Les configurations ont été éprouvées avec l'équipe DevOps, dans un environnement d'intégration continue.
+
+Le travail a consisté à placer chaque réglage au bon niveau (\cref{tab:y2s2-configuration-levels}). Une règle de qualité appartient au projet : elle doit donner le même verdict à tous ses contributeurs. Le comportement de l'éditeur appartient à l'environnement de travail.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les deux niveaux de configuration des outils.}\label{tab:y2s2-configuration-levels}
+  \begin{tabularx}{\linewidth}{@{}P{30mm}P{46mm}L@{}}
+    \toprule
+    \hd{Fichier} & \hd{Portée} & \hd{Ce que l'on y règle} \\
+    \midrule
+    \file{pyproject.toml} & Le projet : le fichier est versionné avec le code et s'applique à tous.
+      & Les règles du linter : celles qui sont activées, celles qui sont exclues. \\
+    \file{settings.json} & L'éditeur VS Code.
+      & Le comportement des deux extensions dans l'éditeur. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Documenter et former}
+
+Un outil de qualité que personne n'active ne sert à rien. J'ai donc rédigé en Markdown un guide utilisateur illustré, puis présenté les deux outils à l'équipe technique, avec une démonstration de leurs bénéfices.
+
+\subsection{Résultats}
+
+\begin{keyfigures}
+  \keyfigure{≈ ×10}{vitesse d'analyse de Ruff par rapport à Flake8}
+  \keyfigure{1}{fichier de configuration partagé, \file{pyproject.toml}}
+  \keyfigure{3 semaines}{environ, de l'étude du besoin à la démonstration}
+\end{keyfigures}
+
+La mission a eu quatre effets sur le travail de l'équipe.
+
+\begin{itemize}
+  \item \textbf{Des analyses plus rapides.} Ruff s'est révélé environ dix fois plus rapide que Flake8, ce qui a nettement réduit le temps d'analyse.
+  \item \textbf{Une détection plus fine.} BasedPyright a mis au jour des incohérences de typage que l'outil précédent ne signalait pas.
+  \item \textbf{Une configuration plus simple.} Le format \file{pyproject.toml} a permis une configuration centralisée, claire et partagée.
+  \item \textbf{Une adoption rapide.} Les développeurs qui ont essayé la solution se sont dits satisfaits de la rapidité et de la pertinence des retours.
+\end{itemize}
+
+\subsection{Difficultés et enseignements}
+
+Tous les projets ne se sont pas rangés d'emblée sous la même configuration. Certains ont demandé des ajustements propres, comme l'exclusion de quelques règles ou la prise en compte de leur environnement virtuel. À la fin de la mission, une phase d'harmonisation restait donc à mener, avant de généraliser les deux outils à l'ensemble des projets Python avec des règles communes dans \file{pyproject.toml}.
+
+J'en retiens qu'une base commune ne s'impose pas d'un bloc. Elle se construit projet par projet, en acceptant des exceptions explicites plutôt qu'en désactivant l'outil là où il gêne.
+
+Sur le plan personnel, la mission m'a fait progresser sur les linters modernes, l'écosystème Python et les outils DevOps. Elle m'a aussi appris à vulgariser : le guide et la démonstration ont compté autant que la configuration dans l'adoption des outils.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Ruff et BasedPyright ont remplacé Flake8 et Pyright dans VS Code, avec une analyse environ dix fois plus rapide et des erreurs de typage jusque-là invisibles.
+    \item Les règles ont été centralisées dans \file{pyproject.toml}, versionné avec chaque projet.
+    \item Un guide utilisateur illustré et une démonstration ont accompagné le déploiement : l'adoption a été rapide.
+    \item L'harmonisation des règles entre tous les projets Python restait à conduire.
+  \end{itemize}
+\end{takeaways}

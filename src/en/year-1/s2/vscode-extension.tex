@@ -1,0 +1,141 @@
+\mission{Creation of a VS Code extension}{y1s2-vscode-extension}
+
+\missioncard{
+  period       = {February--April 2024},
+  context      = {Data analysts and actuaries started their Python analysis projects with commands typed in a terminal.},
+  objective    = {Create a standard analysis project with a right-click in VS~Code, without going through the terminal.},
+  role         = {Study of the VS~Code API, development of the extension in TypeScript, tests on the internal platform, writing of the user guide and of internal documentation.},
+  team         = {My company mentor, who deployed the extension on the platform; my Data Lab colleagues for the blockers specific to the platform.},
+  stack        = {TypeScript, VS Code API, Yeoman, generator-code, npm, JSON},
+  deliverables = {\enquote{Python Analytics Project} extension packaged in the \code{.vsix} format, its user guide and internal documentation on extension development.},
+  skills       = {C4.3 Software integration},
+}
+
+\subsection{Context and objectives}
+
+The Data Lab worked exclusively with the \glslink{vscode}{VS~Code} code editor~\cite{vscode}, which the internal platform made available to its users in their browser (\cref{sec:data-lab-platform}). Among them, many data analysts and \glslink{actuariat}{actuaries} of Société Générale Assurances analysed their data and built their models in \glslink{jupyter}{Jupyter} notebooks.
+
+A notebook alone, however, does not make a project. It also needs the files that give access to the data: \glslink{sas}{SAS} tables~\cite{sas}, \glslink{aws_s3}{AWS S3} storage~\cite{s3}, SQL databases. Ready-made commands therefore already created a predefined project that brought all of this together, the same for everyone.
+
+One obstacle remained: these commands were run in a terminal. My objective was to spare every user from it, by reducing the creation of a project to a gesture that everyone knows in an editor, the right-click. The expected flow had four stages:
+
+\begin{enumerate}
+  \item in the file explorer, a right-click brings up the \enquote{Create Python Analytics Project} entry;
+  \item a menu opens at the top of the screen and asks where to create the project;
+  \item the creation commands run by themselves in the terminal;
+  \item the project, ready to use, opens in a new browser window.
+\end{enumerate}
+
+The editor already offered a model of the intended result: a button of the same kind made it possible to create a Java project. The aim was to obtain the equivalent for Python analysis projects.
+
+I had first approached extension development at the end of 2023, around an interface meant to handle the \code{yml} files that describe datasets and models. This mission made me take the subject up again with a precise need and identified users.
+
+\subsection{Anatomy of an extension}
+
+An \glslink{vscode_extension}{extension} is a component installed in VS~Code to add a feature to it or to improve one; it can be written by a third party or by the users themselves. The uses fall into five families:
+
+\begin{itemize}
+  \item \textbf{language support}: syntax highlighting, autocompletion, link with a compiler or an interpreter;
+  \item \textbf{debugging}: breakpoints, inspection of variables during execution, external debuggers;
+  \item \textbf{version control}: integration of \glslink{git}{Git}, GitHub or GitLab to track, review and merge changes;
+  \item \textbf{productivity}: automatic code formatting, automation of repetitive tasks;
+  \item \textbf{appearance}: themes and customisation of the interface.
+\end{itemize}
+
+The extension to be written belonged to the fourth: automating a repetitive task, the creation of a project.
+
+Before writing a single line, I set out to understand how an extension fits into the editor~\cite{vscode_api,vscode_extension_anatomy}. Everything rests on a clear separation between what the extension \textbf{declares} and what it \textbf{does} (\cref{fig:y1s2-extension-anatomy}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-extension-anatomy}
+  \caption{Anatomy of a VS~Code extension: the manifest declares, the code defines, and the editor links the two.}\label{fig:y1s2-extension-anatomy}
+\end{figure}
+
+The \glslink{manifeste_extension}{manifest}, \file{package.json}, carries the metadata of the extension and its \glslink{contribution_point}{contribution points}~\cite{vscode_contribution_points}: it tells VS~Code that a command exists, under which label it is displayed and in which menu it appears. It is a purely descriptive \glslink{json}{JSON} file.
+
+The code, \file{src/extension.ts}, contains the logic. It defines the commands, the event handlers and the other functions: each command declared in the manifest is associated there with the function that carries it out, and this function acts on the editor through its \glslink{api}{API}, for example to create a button or display a menu.
+
+This separation has a practical consequence. VS~Code can display the menu entry by reading the manifest alone, and load the code only when the user uses it for the first time: an extension that is installed but unused costs it almost nothing.
+
+\subsection{Implementation}
+
+\subsubsection{Generating the skeleton}
+
+An extension is not started in an empty folder. The editor's documentation recommends starting from a skeleton produced by \glslink{yeoman}{Yeoman}~\cite{yeoman}, a project generation tool, and by its generator dedicated to VS~Code extensions, \code{generator-code}~\cite{vscode_generator_code}. Two commands are enough (\cref{lst:y1s2-yo-code}): the first installs the two tools, the second launches the generator, which asks a few questions, including the name and description of the extension, then creates the structure of the project.
+
+\begin{codeblock}{bash}{Generating the skeleton of an extension with Yeoman.}{lst:y1s2-yo-code}
+# install Yeoman and the VS Code extension generator
+npm install -g yo generator-code
+
+# generate the skeleton of a new extension
+yo code
+\end{codeblock}
+
+I wrote the extension in \glslink{typescript}{TypeScript}~\cite{typescript_docs}. The language was new to me, but it is very close to the \glslink{javascript}{JavaScript} studied in the first year at Sup Galilée, which gave me a foothold.
+
+\subsubsection{Declaring the command, then defining it}
+
+In the manifest, I declared the \enquote{Create Python Analytics Project} command and attached it to the context menu of the file explorer. In the code, the associated function chained the steps of~\cref{fig:y1s2-project-creation-flow}: it asked for the name of the project while suggesting a default name, had the user choose the parent folder in the standard folder selection dialog, then opened an integrated terminal and ran the creation commands in it. These commands built the \glslink{conda}{Conda} environment and all the files of the project, which then opened in a new window.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-project-creation-flow}
+  \caption{Creation of a Python analysis project: the four steps guided by the extension, the terminal route they replace, and the content of the resulting project.}\label{fig:y1s2-project-creation-flow}
+\end{figure}
+
+The extension therefore did not rewrite the generation of the project: it ran, in the user's place, the commands that already existed. The standard project thus kept a single definition, whether it was created from the terminal or from the menu.
+
+In April, during the following period, I spent a few days exploring further what the API allows for modifying and enriching the menus, in order to make the interface more intuitive.
+
+\subsubsection{Packaging and deploying}
+
+As long as it stays in its developer's folder, an extension is of use only to that developer. To distribute it, it is packaged into a \glslink{vsix}{VSIX} file~\cite{vscode_publishing}, an archive that can be installed in any instance of VS~Code. My company mentor then added this file to the internal platform, which made the extension visible to and usable by all users.
+
+\subsection{Results}
+
+The \enquote{Python Analytics Project} extension was deployed on the platform, where it was installed by default: users had nothing to install themselves. In April 2024, it had reached version 0.0.5. It offered five features:
+
+\begin{itemize}
+  \item the creation of a Python analysis project in a few clicks, from the explorer;
+  \item a customisable folder name, with a default name;
+  \item the choice of the parent folder in the standard dialog;
+  \item the automatic opening of an integrated terminal, ready to use;
+  \item the automatic installation of the project's dependencies.
+\end{itemize}
+
+So that the extension could do without a spoken explanation, I supplied it with a user guide, displayed on its presentation page within the editor (\cref{fig:y1s2-extension-readme}): an overview, the list of features and instructions in four steps.
+
+\begin{figure}[htbp]
+  \centering
+  \screenshot[width=.82\linewidth]{y1s2/python-analytics-project-readme}
+  \caption{User guide of the \enquote{Python Analytics Project} extension, as displayed in VS~Code.}\label{fig:y1s2-extension-readme}
+\end{figure}
+
+Finally, I wrote internal documentation on the creation of an extension, to make the development of the next features easier and faster.
+
+\begin{confidentiality}
+  The screenshot of~\cref{fig:y1s2-extension-readme} is cropped to the user guide. The rest of the original screen, which showed the environment of the internal platform, has been removed.
+\end{confidentiality}
+
+\subsection{Difficulties and lessons learned}
+
+Creating and above all testing the extension took a lot of time. The access and compilation errors were hard to understand for someone who was discovering both the language and its tooling, and some commands or actions were not available on the internal platform. It was by talking with my colleagues that I cleared these blockers.
+
+I retain three lessons from it:
+
+\begin{itemize}
+  \item \textbf{ask early}: a corporate environment has constraints that the public documentation of a tool cannot know, and that colleagues do know;
+  \item \textbf{write down what has been understood}: the internal documentation written at the end of the mission saves the next person from retracing the same path;
+  \item \textbf{start from the user}: the extension brought no new processing, it removed an obstacle, and that is what made it useful.
+\end{itemize}
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{For the users}: creating a standard Python analysis project (notebooks, access to SAS, S3 and SQL, Conda environment) no longer required a series of commands in a terminal, but a right-click in the VS~Code explorer.
+    \item \textbf{For the team}: an extension deployed on the platform and installed by default, with its user guide, and internal documentation for developing the next ones.
+    \item \textbf{What I learned}: the anatomy of an extension, made of a declarative manifest and of \mbox{TypeScript} code that drives the editor through its API, and its complete cycle, from the Yeoman skeleton to the \code{.vsix} file.
+    \item \textbf{What was difficult}: access and compilation errors, and commands unavailable on the internal platform, resolved by talking with my colleagues.
+    \item \textbf{What followed}: the development of VS~Code extensions became a thread of the work-study programme, from the following summer with the SAS connection in the editor (\cref{mis:y2s1-sas-connection}), then in the third year with the extensions of the platform (\cref{mis:y3s2-session-management,mis:y3s2-resource-monitoring}).
+  \end{itemize}
+\end{takeaways}

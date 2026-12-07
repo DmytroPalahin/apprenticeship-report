@@ -1,0 +1,105 @@
+\chapter{Three-year review}\label{chap:synthesis-review}
+
+\chapterlead{Three years in the same team, twelve company periods, nineteen missions. This chapter does not summarise them one by one: it says what they built together, what remains of them, and what I take from them.}
+
+\section{Three threads, three results}\label{sec:synthesis-threads}
+
+Chapter~\ref{chap:roadmap} announced three stories. Here is where each one ended up.
+
+\subsection{A better-equipped development platform}
+
+The first thread began with an extension that created an analysis project in one click. It ended with two extensions permanently displayed in the editor of the whole team, one for the active server and the time remaining before the cleanup of sessions, the other for the resources consumed. In between, the editor was upgraded, connected to SAS and given code analysis tools ten times faster than the previous ones, and the management of credentials went from scattered files to an interface that is encrypted, logged and used without training.
+
+This thread taught me a trade I did not know when I arrived: that of toolmaker. The users are colleagues, the feedback is immediate, and quality is measured by what one no longer hears: no more confusion between servers, no more jobs lost for want of seeing the cleanup coming.
+
+\subsection{An evaluation of the callbot, from end to end}
+
+The second thread is a single study, carried out in three stages over nearly two years. A dashboard first made the working of the callbot visible. A first analysis then looked for where it failed. Finally, a full evaluation compared its detections with the advisors' entries, which required inventing a way of bringing together two sources that nothing linked.
+
+This thread taught me the rigour of analysis: defining what is measured, saying on which sample, checking that this sample resembles the whole, and presenting a figure with its limits.
+
+\subsection{A path laid out from SAS to Python}
+
+The third thread links my first month to my last. In October 2023, I was comparing a SAS table with its copy in the DataLake. In 2025, I was automating the transfer of SAS files to AWS S3. In 2026, I took an inventory of more than 500 SAS programs, then designed the system that helps to rewrite them in Python, with its conventions and its tests. Each step made the next one possible: being able to read SAS, knowing the discrepancies that a copy produces, being able to move the data, knowing what exists, and finally tooling the migration.
+
+This thread taught me to think at the scale of an estate rather than of a script, and to prepare a decision that was not mine to make.
+
+\begin{keyfigures}[4]
+  \keyfigure{3}{years in the same team}
+  \keyfigure{12}{company periods}
+  \keyfigure{19}{missions}
+  \keyfigure{3}{VS Code extensions in service}
+\end{keyfigures}
+
+\begin{keyfigures}[4]
+  \keyfigure{30+}{daily users}
+  \keyfigure{1 year}{of calls evaluated}
+  \keyfigure{500+ GB}{of data transferred to AWS S3}
+  \keyfigure{500+}{SAS programs inventoried}
+\end{keyfigures}
+
+\section{A progression in three stages}\label{sec:synthesis-progression}
+
+From one year to the next, it was not only the technical difficulty that increased: my place in the work changed, as \cref{fig:synthesis-progression} summarises.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/synthesis-progression}
+  \caption{From one year to the next: learn, deliver on my own, design for the team.}\label{fig:synthesis-progression}
+\end{figure}
+
+The liaison sheets keep a record of this (appendix~\ref{chap:skills}). Of the thirty-one activities they describe, ten start from the \enquote{none} level, all before November 2024; nineteen end at the \enquote{working knowledge} level. None claims \enquote{mastery}, and I believe this caution is right: three years give a solid working knowledge of several subjects, not yet the perspective of someone who has practised them for ten years.
+
+\section{The skills built}\label{sec:synthesis-skills}
+
+The skills acquired fall into three groups, which correspond to the three threads without being reduced to them (\cref{tab:synthesis-skills}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The skills built during the work-study programme.}\label{tab:synthesis-skills}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}LP{40mm}@{}}
+    \toprule
+    \hd{Area} & \hd{What I can do} & \hd{Technologies} \\
+    \midrule
+    Data engineering and MLOps &
+      Structure a data project into pipelines, track experiments, move and check data at volume, analyse a system from its data and report the results &
+      Python, pandas, SQL, Kedro, MLflow, AWS S3, PostgreSQL, Apache Superset \\
+    \addlinespace
+    Development tools and platforms &
+      Design, test, document and deploy a tool for a team: editor extension, secure web interface, code analysis toolchain &
+      TypeScript, VS Code API, JupyterHub, Flask, Ruff, BasedPyright, GitLab CI \\
+    \addlinespace
+    Migration and technological transformation &
+      Take an inventory of a software estate, propose priorities, design a migration infrastructure assisted by generative AI, with its conventions and its test strategy &
+      SAS, Polars, DuckDB, pytest, GitHub Copilot \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+To these technical skills are added those that are not cited in a list of technologies: working autonomously on a long subject, presenting a result to people who are not developers, writing documentation that people want to follow, and asking for help at the right moment.
+
+\section{What I learned about the profession}\label{sec:synthesis-lessons}
+
+Five convictions were born of these three years; each comes from a specific mission.
+
+\begin{description}
+  \item[Measure before choosing.] The most direct transfer method was the slowest, by far. Without timing it, I would have chosen it (\cref{mis:y2s2-smb-to-s3}).
+  \item[A tool exists only if it is adopted.] Ruff and BasedPyright were installed in a few days; it was the guide, the demonstration and the shared configuration that made them part of the team's habits (\cref{mis:y2s2-ruff-basedpyright}).
+  \item[Stating the limits is part of the result.] An agreement rate without its scope would have misled its readers; with it, it was useful (\cref{mis:y3s1-callbot-evaluation}).
+  \item[Useful information is the information in front of you.] The time remaining before the cleanup of sessions could already be computed; it changed practices only on the day it was displayed in the status bar (\cref{mis:y3s2-session-management}).
+  \item[Generative AI speeds up what is framed.] Copilot translates a program quickly once it has been given conventions, examples and tests; without them, it produces inconsistent migrations (\cref{mis:y3s2-sas-migration}).
+\end{description}
+
+\section{What remains}\label{sec:synthesis-legacy}
+
+A work-study programme ends, its deliverables remain. When I left, the team had:
+
+\begin{itemize}
+  \item three VS Code extensions installed on the platform and the integration of Ruff and BasedPyright;
+  \item an encrypted and logged credential management interface;
+  \item a transfer script to AWS S3, documented and reusable;
+  \item a method and results for the evaluation of the callbot, presented to the teams concerned;
+  \item an inventory of the SAS estate and a migration system to Python, with its documentation.
+\end{itemize}
+
+What I take away myself fits in one sentence: I learned to build tools that others depend on, and to answer for them.

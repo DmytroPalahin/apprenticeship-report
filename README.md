@@ -1,0 +1,242 @@
+<div align="center">
+
+# 📘 Apprenticeship Report 2023 – 2026
+
+**Three years of data engineering and MLOps at the Sogécap Data Lab, Société Générale Assurances**
+
+Sup Galilée engineering degree (2026) · nineteen missions · one LaTeX structure, two editions (FR / EN) · built and checked by GitHub Actions
+
+[![CI](https://img.shields.io/github/actions/workflow/status/DmytroPalahin/apprenticeship-report/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/DmytroPalahin/apprenticeship-report/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/DmytroPalahin/apprenticeship-report?label=latest%20edition&color=008080)](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest)
+[![Last commit](https://img.shields.io/github/last-commit/DmytroPalahin/apprenticeship-report?color=008080)](https://github.com/DmytroPalahin/apprenticeship-report/commits/main)
+[![Built with LuaLaTeX](https://img.shields.io/badge/built%20with-LuaLaTeX-008080?logo=latex&logoColor=white)](https://www.luatex.org/)
+![Editions](https://img.shields.io/badge/editions-FR%20%7C%20EN-blue)
+![Pages](https://img.shields.io/badge/pages-190-informational)
+
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![Tooling: MIT](https://img.shields.io/badge/tooling-MIT-blue)](LICENSE)
+[![Report: CC BY-NC-ND 4.0](https://img.shields.io/badge/report-CC%20BY--NC--ND%204.0-lightgrey)](LICENSE-CONTENT.md)
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-dmytro--palahin-0A66C2)](https://www.linkedin.com/in/dmytro-palahin/)
+[![GitHub](https://img.shields.io/badge/GitHub-DmytroPalahin-181717?logo=github&logoColor=white)](https://github.com/DmytroPalahin)
+
+[![Télécharger le rapport - Français](https://img.shields.io/badge/T%C3%A9l%C3%A9charger%20le%20rapport-Fran%C3%A7ais-008080?style=for-the-badge)](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-fr.pdf)
+[![Download the report - English](https://img.shields.io/badge/Download%20the%20report-English-008080?style=for-the-badge)](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-en.pdf)
+
+🇬🇧 English · [🇫🇷 Français](README.fr.md)
+
+</div>
+
+---
+
+## 🖼️ Preview
+
+<table>
+  <tr>
+    <td><img src="docs/img/preview-1.png" alt="Cover" width="270"></td>
+    <td><img src="docs/img/preview-2.png" alt="Opener of the first year" width="270"></td>
+    <td><img src="docs/img/preview-3.png" alt="Map of the nineteen missions" width="270"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/preview-4.png" alt="A mission with its mission sheet" width="270"></td>
+    <td><img src="docs/img/preview-5.png" alt="Architecture diagram of the migration system" width="270"></td>
+    <td><img src="docs/img/preview-6.png" alt="End of a mission with its takeaways" width="270"></td>
+  </tr>
+</table>
+
+<sub>Pages of the French edition. Every diagram is drawn in code and shared by both editions.</sub>
+
+---
+
+## 📖 What this is
+
+From October 2023 to August 2026 I was an apprentice **Data Engineer / MLOps** in the Data Lab of
+Sogécap, the life insurance company of Société Générale Assurances, while studying for the
+computer science engineering degree of Sup Galilée (Université Sorbonne Paris Nord). Each
+semester ended with an activity report.
+
+This repository consolidates those **six semester reports into one**: the company is presented
+once, every mission follows the same structure, and a review closes each mission, each semester,
+each year and the whole programme. It exists in French and in English, built from the same
+sources.
+
+| | |
+| --- | --- |
+| 📄&nbsp;**Size** | about 190 pages per edition · 19 missions · 53 figures · 50 tables · 13 code listings |
+| 🧭&nbsp;**Structure** | context · three years, two semesters each · synthesis · timeline and skills appendices · glossary · references |
+| 🌍&nbsp;**Editions** | French and English, same structure, same labels, same diagrams |
+| 🔒&nbsp;**Public by design** | no names outside the acknowledgements, no evaluation sheets, anonymised figures and code only |
+
+---
+
+## 🗺️ Nineteen missions, three threads
+
+| Thread | Missions | Stack |
+| --- | --- | --- |
+| 🛠️&nbsp;**Tooling the development platform** (browser-based VS Code on JupyterHub, 40+ users) | "Python analytics project" extension · upgrade of VS Code and 35+ in-house extensions · SAS connection in VS Code · Ruff and BasedPyright · secure credentials interface and its evolution · `session-management` and `user-resource-monitoring` extensions | TypeScript · VS Code API · JupyterHub · code-server · SASPy · Flask · Ruff · BasedPyright · psutil |
+| 📞&nbsp;**Analysing the callbot** that answers customer calls | Apache Superset dashboard · first performance analysis · full evaluation against the advisors' records: matching without a common identifier, confusion matrix, recommendations | SQL · PostgreSQL JSONB · Apache Superset · Python · pandas · scikit-learn · Matplotlib |
+| 🚚&nbsp;**Mastering the data, then migrating from SAS to Python** | Kedro and MLflow · SAS macro language · consistency check between a SAS table and its DataLake copy · automated transfer of 500+ GB to AWS S3 · inventory of 500+ SAS programs · migration system assisted by GitHub Copilot, with its conventions, shared module and two-level tests | Python · pandas · Polars · DuckDB · pytest · AWS S3 · boto3 · Kedro · MLflow · SAS · GitHub Copilot |
+
+---
+
+## ✨ What the repository itself shows
+
+The report is also an engineering project, and it is built like one.
+
+- **One structure, two editions.** [`src/main.tex`](src/main.tex) lists the parts, chapters and
+  missions once; `src/fr/` and `src/en/` fill the same slots. A script fails the build when
+  headings, labels, figures, listings or citations differ between the two.
+- **A document class in nine small packages**, one per concern (fonts, colours with a theme per
+  year, layout, boxes, listings, references, cover), each readable on its own.
+- **Diagrams as code.** 51 TikZ diagrams in the fonts and colours of the report, bilingual
+  through one macro, reviewable in a diff.
+- **Checks instead of proofreading.** Unresolved references, unused glossary entries, overfull
+  lines, a missing translation, a name that should not be published: each fails a command,
+  locally and in CI.
+- **Reproducible builds.** Fonts come from TeX Live, Python tools are pinned in `uv.lock`,
+  GitHub Actions are pinned by commit and kept up to date by Dependabot.
+- **Sources, not products.** PDFs are built by CI and published as release assets; nothing
+  generated is committed.
+
+---
+
+## 🚀 Quick start
+
+Requirements: TeX Live 2025 or later (full scheme, or MacTeX), [uv](https://docs.astral.sh/uv/),
+Poppler, `make`.
+
+```bash
+git clone https://github.com/DmytroPalahin/apprenticeship-report.git
+cd apprenticeship-report
+
+make install     # Python environment of the checks, git hooks
+make             # both editions, written to dist/
+make check       # everything CI runs
+```
+
+Working on one chapter takes a few seconds:
+
+```bash
+make draft ONLY=year-2/s1          # one chapter of the French edition
+make draft ONLY=year-2/s1 L=en     # the same chapter in English
+```
+
+---
+
+## 🧰 Commands
+
+| Command | What it does |
+| --- | --- |
+| `make` | builds both editions into `dist/` |
+| `make fr`, `make en` | builds one edition |
+| `make draft ONLY=year-2/s1` | builds one chapter, outside the repository |
+| `make watch` | rebuilds on every save |
+| `make lint` | checks the sources: structure, references, style, confidentiality |
+| `make verify` | checks the log and the PDF of the last build |
+| `make check` | `lint`, `test`, a fresh `build` and `verify`: what CI runs |
+| `make links` | requests every URL of the report |
+| `make test` | lints and tests the Python scripts |
+| `make hooks` | runs the pre-commit hooks on every file |
+| `make stats` | size of the report: missions, figures, listings, words |
+| `make preview` | regenerates the page previews of this README |
+| `make help` | lists the commands and their options |
+
+---
+
+## 🏗️ Project structure
+
+```text
+.
+├── src/
+│   ├── main.tex                        structure of the report, shared by both editions
+│   ├── apprenticeship-report-fr.tex    French edition  (selects the language, reads main.tex)
+│   ├── apprenticeship-report-en.tex    English edition (selects the language, reads main.tex)
+│   ├── .latexmkrc                      LuaLaTeX, biber, makeglossaries
+│   ├── common/
+│   │   ├── apprenticeship-report.cls   document class
+│   │   ├── packages/                   apr-*.sty, one package per concern
+│   │   ├── figures/                    TikZ diagrams, bilingual
+│   │   ├── img/                        logos, screenshots, charts
+│   │   └── bibliography/               references.bib
+│   ├── fr/                             French text
+│   │   ├── front/ context/ synthesis/ appendices/ glossary/
+│   │   └── year-1/ year-2/ year-3/     one folder per semester, one file per mission
+│   └── en/                             English text, the same files
+├── scripts/                            checks of the sources and of the PDFs (Python)
+├── tests/                              unit tests of the scripts
+├── docs/                               architecture, authoring guide, previews
+├── .github/                            CI, release and link workflows, Dependabot, templates
+├── Makefile                            every command, the same locally and in CI
+└── pyproject.toml, uv.lock             Python tools and their pinned versions
+```
+
+---
+
+## ✅ Quality checks
+
+| Check | What it guarantees |
+| --- | --- |
+| [`check_structure.py`](scripts/check_structure.py) | every file listed in `main.tex` exists in each edition; both editions have the same headings, labels, figures, listings and citations, in the same order; both glossaries define the same keys |
+| [`check_references.py`](scripts/check_references.py) | labels are unique and well named; every reference, citation and glossary key resolves; no bibliography entry, glossary entry, diagram or image is left unused |
+| [`check_style.py`](scripts/check_style.py) | no manual layout, no leftover marker; no person's name outside the acknowledgements, no e-mail address, no internal URL |
+| [`check_build.py`](scripts/check_build.py) | no undefined reference, missing character or overfull line in the log; metadata, embedded fonts and extractable text in the PDF |
+| [`check_links.py`](scripts/check_links.py) | every URL of the bibliography and of the text still answers |
+| Ruff, pytest | the scripts themselves: formatted, linted, and covered by more than 200 unit tests |
+
+---
+
+## 🤖 CI/CD
+
+| Workflow | When | What |
+| --- | --- | --- |
+| [CI](.github/workflows/ci.yml) | every push to `main`, every pull request | sources and scripts (`make lint`, `make test`, `make hooks`), then one build per edition in the TeX Live image (`make build`, `make verify`), with the PDF attached to the run |
+| [Release](.github/workflows/release.yml) | a tag `vX.Y.Z` | the jobs of CI, then a GitHub release with both PDFs and the notes of that version |
+| [Links](.github/workflows/links.yml) | twice a month | `make links` |
+| [Dependabot](.github/dependabot.yml) | weekly | grouped updates of the Python packages, the GitHub Actions and the pre-commit hooks |
+
+The download buttons at the top point to the files of the latest release.
+
+---
+
+## 📚 Documentation
+
+| Document | Content |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | how sources become two checked PDFs, the document class, the design decisions |
+| [docs/authoring-guide.md](docs/authoring-guide.md) | structure of a mission, commands of the class, figures, glossary, writing and confidentiality rules |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | setup, commands, automation, commit messages, releases, troubleshooting |
+| [CHANGELOG.md](CHANGELOG.md) | what changed, version by version |
+
+---
+
+## 🔒 Confidentiality
+
+The original semester reports were written for the school and the company; this edition is
+public. Colleagues are named by role, and names appear only on the cover and in the
+acknowledgements. Evaluation sheets, tutors' remarks and signatures are not reproduced.
+Organisation charts are redrawn by role. Charts and figures are those the original reports
+already presented in an anonymised form, and code samples are simplified examples without real
+data, table names or paths. A script enforces the rule on names at every commit.
+
+---
+
+## 📄 Licence
+
+- The **tooling** (document class, packages, build files, scripts, tests, workflows) is under
+  the [MIT licence](LICENSE): reuse it for a report of your own.
+- The **report** (text, diagrams, charts, PDFs) is under
+  [CC BY-NC-ND 4.0](LICENSE-CONTENT.md).
+- Logos and trademarks belong to their owners and appear only to identify the school and the
+  company.
+
+---
+
+<div align="center">
+
+**Dmytro Palahin** · Data Engineer / MLOps · Paris, France
+
+[LinkedIn](https://www.linkedin.com/in/dmytro-palahin/) · [GitHub](https://github.com/DmytroPalahin) · [CV](https://github.com/DmytroPalahin/cv-latex)
+
+</div>

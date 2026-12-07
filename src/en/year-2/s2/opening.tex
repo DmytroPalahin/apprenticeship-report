@@ -1,0 +1,37 @@
+\chapter{Second semester: automating, tooling, securing}\label{chap:y2s2}
+
+\chapterlead{From February to September 2025, I carried out three short missions, of two to three weeks each, in the service of the users of the Data Lab's platform: moving large files from a network share to the cloud, modernising the analysis of Python code in VS Code, and giving the team an interface to manage its credentials instead of scattering them across files.}
+
+The first semester of this second year (\cref{chap:y2s1}) had brought the platform's editor and its extensions up to date. The second continued this tooling effort and extended it to data and security: the three missions that follow share one objective, \textbf{improving the team's development tools and data management processes}. Each started from a concrete need and ended with a tool that others could reuse, as~\cref{fig:y2s2-semester-overview} summarises.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s2-semester-overview}
+  \caption{The three missions of the semester, from their starting point to their result.}\label{fig:y2s2-semester-overview}
+\end{figure}
+
+These missions differed from the previous ones in their format. None lasted more than three weeks, and all were entrusted to me from end to end: understanding the need, comparing the solutions, delivering, then documenting or presenting the result. They also belonged to three different trades: data engineering, developer tooling and secure web development. \Cref{tab:y2s2-missions} gives the overview.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions of the second semester of the second year.}\label{tab:y2s2-missions}
+  \begin{tabularx}{\linewidth}{@{}P{58mm}P{30mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Period} & \hd{Main tools} \\
+    \midrule
+    Automating file transfers from SMB to AWS S3 (\cref{mis:y2s2-smb-to-s3})
+      & February -- April 2025, about 2~weeks
+      & Python, boto3, fsspec, s3fs, smbprotocol \\
+    Integrating Ruff and BasedPyright on the platform (\cref{mis:y2s2-ruff-basedpyright})
+      & February -- April 2025, about 3~weeks
+      & VS Code, Ruff, BasedPyright, \file{pyproject.toml}, Markdown \\
+    Secure interface for managing credentials (\cref{mis:y2s2-credentials-interface})
+      & February -- April 2025, about 2~weeks
+      & Flask, HTML, CSS, JavaScript, encrypted CSV files \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The semester had two company periods. The three missions of this chapter belong to the first, from 17~February to 25~April 2025. The second, from 26~June to 19~September 2025, was devoted to evaluating the performance of the \glslink{callbot}{callbot}: this work is presented with the third year (\cref{mis:y3s1-callbot-evaluation}).
+
+The missions are presented in the order of the table. The semester review (\cref{sec:y2s2-review}) then comes back to what links them, to the skills they advanced and to the avenues they left open.

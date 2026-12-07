@@ -1,0 +1,37 @@
+\chapter{Premier semestre : mettre à niveau, connecter, mesurer}\label{chap:y2s1}
+
+\chapterlead{De l'été 2024 à janvier 2025, je suis passé de l'écriture d'une extension à l'entretien de l'éditeur lui-même : la version de VS Code que toute l'équipe utilise, son catalogue d'extensions, puis un accès à SAS depuis ce même éditeur. Le semestre s'est terminé du côté des données, avec une analyse des échecs du callbot.}
+
+Ce chapitre couvre trois périodes en entreprise, séparées par les cours à Sup Galilée : l'été 2024, du 21~juin au 30~août ; le mois d'octobre 2024, du 7 au 31 ; et la fin de l'année, du 9~décembre 2024 au 3~janvier 2025. La première est, pour l'école, la dernière période de la première année. Je la rattache à ce semestre parce qu'elle en a lancé les deux premières missions, comme le montre la~\cref{fig:y2s1-timeline}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y2s1-timeline}
+  \caption{Les trois périodes en entreprise du semestre et le temps que chaque mission y a occupé. La dernière ligne est une première intervention sur la page de gestion des identifiants, sujet du semestre suivant.}\label{fig:y2s1-timeline}
+\end{figure}
+
+Deux des trois missions portent sur la plateforme de développement du Data Lab, présentée à la~\cref{sec:data-lab-platform} : un VS Code servi dans le navigateur par code-server. En première année, j'y avais ajouté une extension (\cref{mis:y1s2-vscode-extension}). Cette fois, j'ai travaillé un étage plus bas. Il a d'abord fallu porter l'éditeur et l'ensemble de ses extensions à une version récente sans rien casser (\cref{mis:y2s1-platform-upgrade}). J'ai ensuite repris une extension existante, celle de SAS, pour lui donner un mode de connexion adapté à notre environnement (\cref{mis:y2s1-sas-connection}).
+
+La troisième mission revient aux données. Le tableau de bord construit en première année permettait de suivre les indicateurs du callbot (\cref{mis:y1s2-callbot-dashboard}) ; il restait à comprendre pourquoi celui-ci échouait sur certains appels. J'ai rapproché pour cela deux tables de données (\cref{mis:y2s1-callbot-performance}), première étape d'une évaluation achevée en troisième année (\cref{mis:y3s1-callbot-evaluation}). Le~\cref{tab:y2s1-missions} réunit les trois missions.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions du premier semestre de la deuxième année.}\label{tab:y2s1-missions}
+  \begin{tabularx}{\linewidth}{@{}P{58mm}P{36mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Période} & \hd{Outils principaux} \\
+    \midrule
+    Mise à jour de VS Code et de ses extensions sur la plateforme (\cref{mis:y2s1-platform-upgrade})
+      & Été 2024, puis octobre 2024
+      & code-server, VS Code, JupyterLab, scripts d'installation \\
+    Connexion SAS dans VS Code (\cref{mis:y2s1-sas-connection})
+      & Été 2024 ; documentation et démonstration en octobre 2024
+      & TypeScript, API de VS Code, extension SAS, SASPy, JSON \\
+    Analyse des performances du callbot Zaion (\cref{mis:y2s1-callbot-performance})
+      & Décembre 2024 -- janvier 2025
+      & Python, pandas, Matplotlib, Jupyter \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Ces trois missions ont un point commun : aucune ne partait d'une page blanche. Il y avait chaque fois un existant à comprendre avant d'y toucher, qu'il s'agisse d'un catalogue d'extensions, du code d'une extension publique ou de deux tables de données distinctes. C'est ce qui distingue ce semestre de la première année, où j'apprenais des outils ; ici, j'ai appris à intervenir sur des systèmes que d'autres utilisent.

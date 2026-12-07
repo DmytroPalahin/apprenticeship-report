@@ -1,0 +1,30 @@
+\chapter{Second semester: first tools delivered}\label{chap:y1s2}
+
+\chapterlead{From February to May 2024, I built my first two tools intended for other people: a VS~Code extension that creates a standard Python analysis project in one click, then an Apache Superset dashboard that tracks the performance of the Zaion callbot.}
+
+The first semester had introduced me to the environment of the Data Lab, its tools and its data sources (\cref{mis:y1s1-kedro,mis:y1s1-mlflow,mis:y1s1-sas-training,mis:y1s1-table-comparison}). The second gave me two subjects of a different nature (\cref{tab:y1s2-missions}), whose result had to serve users other than myself.
+
+The first mission was a \textbf{tooling} subject: making available through a simple right-click, from the editor, the creation of the Python analysis projects that data analysts and actuaries had until then launched in a terminal. It brought me into the development of VS~Code extensions, in TypeScript.
+
+The second was an \textbf{analysis} subject: understanding the data of the Zaion callbot, which identified customers on the phone before an advisor took their call, and deriving a monitoring dashboard from it. It had me write SQL on JSONB data in PostgreSQL, then build charts and filters in Apache Superset.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions of the second semester of the first year.}\label{tab:y1s2-missions}
+  \begin{tabularx}{\linewidth}{@{}P{66mm}P{30mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Period} & \hd{Main tools} \\
+    \midrule
+    Creation of a VS~Code extension (\cref{mis:y1s2-vscode-extension})
+      & February--April 2024
+      & TypeScript, VS~Code API, Yeoman \\
+    Analysis of the Zaion callbot data and Apache Superset dashboard (\cref{mis:y1s2-callbot-dashboard})
+      & April--May 2024
+      & Apache Superset, PostgreSQL, JSONB, SQL \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The semester had three company periods: from 12~February to 8~March 2024, from 8~April to 7~May 2024, then from 21~June to 30~August 2024. The two missions of this chapter belong to the first two, that is two months on site. The summer period was devoted to the upgrade of VS~Code on the platform and to the SAS connection in the editor: this work is presented with that of the second year (\cref{mis:y2s1-platform-upgrade,mis:y2s1-sas-connection}).
+
+Alongside these two missions, I also carried out an exploration of logs during the first period, which did not give rise to a mission in its own right: the semester review mentions it with the skills it exercised (\cref{sec:y1s2-review}).

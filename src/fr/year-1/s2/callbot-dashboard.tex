@@ -1,0 +1,108 @@
+\mission{Analyse des données du callbot Zaion et tableau de bord Apache Superset}{y1s2-callbot-dashboard}
+
+\missioncard{
+  period       = {Avril -- mai 2024},
+  context      = {Société Générale Assurances utilisait le callbot Zaion, sur un périmètre d'appels donné, pour identifier automatiquement les clients au téléphone.},
+  objective    = {Comprendre les données produites par le callbot et construire un tableau de bord dynamique qui suit son activité et ses performances.},
+  role         = {Exploration des données, requêtes SQL des jeux de données, choix des indicateurs, construction des graphiques, des filtres et du tableau de bord.},
+  team         = {Mon maître d'apprentissage ; plusieurs équipes de Société Générale Assurances pour le sens des données.},
+  stack        = {Apache Superset, PostgreSQL, JSONB, SQL},
+  deliverables = {Jeux de données virtuels en SQL et tableau de bord Superset de plus de dix indicateurs, avec ses filtres.},
+  skills       = {C3.2 Traitement de l'information ; C4.3 Intégration de logiciels},
+}
+
+\subsection{Contexte et objectifs}
+
+Quand un client appelle son assureur, le conseiller commence par l'identifier, ce qui prend en général une minute, parfois plus. Pour gagner ce temps, Société Générale Assurances avait confié cette étape, sur un périmètre d'appels donné, à un \glslink{callbot}{callbot} de la société \gls{zaion}~\cite{zaion} : avant la prise en charge par un conseiller, le robot demandait au client sa date de naissance et son code postal, et s'en servait pour le reconnaître.
+
+Encore fallait-il savoir si le robot y parvenait. Ma mission consistait à analyser ses données et à construire un \glslink{dashboard}{tableau de bord} informatif, doté de nombreux filtres, pour comprendre et suivre ses résultats. Deux questions la résumaient : quelles données manipulions-nous, et comment les analyser ?
+
+L'outil de restitution était \gls{apache_superset}, que je ne connaissais pas. La mission a donc commencé par sa prise en main.
+
+\subsection{Apache Superset en quatre notions}
+
+Apache Superset~\cite{superset_docs} est une plateforme libre d'exploration et de visualisation de données. Elle se connecte à de nombreuses bases de données, dont PostgreSQL, MySQL, Oracle et SQL Server. Elle permet d'interroger les données en SQL et de les représenter par des courbes, des histogrammes, des diagrammes circulaires ou des cartes de chaleur. Elle gère enfin les utilisateurs et leurs rôles, donc l'accès de chacun aux tableaux de bord et aux données.
+
+Construire un tableau de bord revient à y enchaîner quatre objets, que l'on retrouve dans la partie basse de la~\cref{fig:y1s2-callbot-data-flow} :
+
+\begin{itemize}
+  \item une \textbf{connexion} à une base de données ;
+  \item un \textbf{jeu de données} (\emph{dataset}), qui est soit une table de cette base, soit le résultat d'une requête SQL : on parle alors de \glslink{dataset_virtuel}{dataset virtuel} ;
+  \item des \textbf{graphiques}, chacun construit sur un jeu de données dont il agrège les colonnes ;
+  \item le \textbf{tableau de bord}, qui dispose les graphiques et leur applique des filtres communs, que l'utilisateur règle lui-même.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-callbot-data-flow}
+  \caption{De l'appel au tableau de bord : en haut, le parcours d'un appel ; en bas, celui des données, de PostgreSQL aux graphiques d'Apache Superset.}\label{fig:y1s2-callbot-data-flow}
+\end{figure}
+
+\subsection{Démarche}
+
+\subsubsection{Comprendre les données}
+
+J'ai d'abord cherché à savoir ce que contenaient les données et ce qu'elles signifiaient, en m'appuyant sur la documentation fournie par Zaion et sur des échanges avec plusieurs équipes de Société Générale Assurances.
+
+Les données d'appels étaient stockées dans une base \gls{postgresql}~\cite{postgresql_docs}, au format \gls{jsonb}~\cite{postgresql_json_types} : non pas des colonnes, mais un document à la structure libre, comparable à un dictionnaire. Ce format convient à un système qui enregistre des informations de forme variable. Il convient mal à un outil de visualisation, qui attend des colonnes typées sur lesquelles filtrer, regrouper et agréger.
+
+\subsubsection{Préparer un jeu de données exploitable}
+
+Plutôt que de travailler sur les documents bruts, j'ai défini dans Superset une table virtuelle : une requête SQL qui extrait du document les attributs utiles et les présente comme les colonnes d'une table ordinaire. PostgreSQL fournit pour cela des opérateurs dédiés~\cite{postgresql_json_functions} : \code{->} descend dans le document, \code{->>} en extrait une valeur sous forme de texte, qu'il reste à convertir dans le bon type. La requête n'était pas exécutée une fois pour toutes : Superset la rejouait à la demande, comme une vue, de sorte que les graphiques suivaient les données sans autre traitement.
+
+Ce jeu de données n'a pas été juste du premier coup. Je l'ai repris à plusieurs reprises, à mesure que je comprenais mieux les attributs, pour qu'il reflète plus fidèlement les données.
+
+\subsubsection{Choisir les indicateurs}
+
+Les indicateurs découlaient directement de ce que faisait le callbot. Puisqu'il posait deux questions, quatre indicateurs principaux s'imposaient : la date de naissance a-t-elle été correctement reconnue, le code postal l'a-t-il été, et avec quelle probabilité dans chacun des deux cas. S'y ajoutait la décision d'ensemble du robot, client identifié ou non, qui donnait le taux d'identification. D'autres attributs décrivaient le contexte de l'appel : sa durée, le fait que le client ait déjà appelé auparavant, le périmètre de l'appel, et d'autres paramètres présents dans les données.
+
+Au total, le tableau de bord réunissait plus de dix indicateurs opérationnels, les \glspl{kpi} du callbot.
+
+\subsubsection{Construire un tableau de bord dynamique}
+
+Le tableau de bord devait être dynamique. Ses filtres allaient du plus général au plus fin : la période observée, la granularité des résultats, par jour, par heure ou par minute, puis des filtres internes, pensés pour chercher comment augmenter la part globale des clients correctement identifiés. La~\cref{fig:y1s2-dashboard-structure} en restitue l'organisation, sans ses valeurs.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-dashboard-structure}
+  \caption{Structure du tableau de bord du callbot : les filtres, puis trois familles d'indicateurs (vue schématique, sans valeur réelle).}\label{fig:y1s2-dashboard-structure}
+\end{figure}
+
+\begin{confidentiality}
+  Le tableau de bord lui-même ne peut pas être reproduit : il contient des informations confidentielles pour l'entreprise et pour ses clients. La~\cref{fig:y1s2-dashboard-structure} n'en montre que la structure, et aucune valeur réelle n'apparaît dans ce chapitre.
+\end{confidentiality}
+
+\subsection{Résultats}
+
+\begin{keyfigures}
+  \keyfigure{> 10}{indicateurs opérationnels suivis}
+  \keyfigure{4}{indicateurs principaux de reconnaissance}
+  \keyfigure{3}{granularités temporelles : jour, heure, minute}
+\end{keyfigures}
+
+Le tableau de bord permettait de suivre l'activité et les performances du callbot, de repérer les \enquote{symptômes} de problèmes sous-jacents et de formuler des hypothèses sur les erreurs.
+
+Il avait aussi une limite, relevée dès la fin du semestre : il signalait les problèmes sans en donner les causes exactes. Les trouver demandait une analyse plus approfondie, que nous envisagions de mener en Python. Elle a fait l'objet de la~\cref{mis:y2s1-callbot-performance}, puis de la~\cref{mis:y3s1-callbot-evaluation}.
+
+\subsection{Difficultés et enseignements}
+
+La difficulté principale n'était pas de dessiner des graphiques, mais de comprendre les données : leur forme, des documents JSONB qu'il fallait d'abord mettre à plat, et leur sens, que seuls la documentation de Zaion et les échanges avec les équipes pouvaient donner.
+
+J'en retiens trois enseignements :
+
+\begin{itemize}
+  \item \textbf{la préparation des données décide du reste} : elle s'est faite ici dans PostgreSQL, et elle a occupé autant de temps que la construction des graphiques et du tableau de bord, soit une semaine et demie à deux semaines pour chacune ;
+  \item \textbf{un indicateur se déduit du processus qu'il mesure} : il fallait comprendre à quoi servait le callbot et comment il procédait avant de savoir quels attributs retenir ;
+  \item \textbf{un tableau de bord détecte, il n'explique pas} : il dit où regarder, mais trouver la cause d'une erreur demande une analyse d'une autre nature.
+\end{itemize}
+
+La mission a prolongé deux enseignements de la première année à Sup Galilée : le cours de bases de données, où j'avais appris SQL, et celui d'analyse de données.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{Pour l'équipe} : un tableau de bord dynamique de plus de dix indicateurs (identification des clients, durée des appels, rappels) pour suivre le callbot Zaion.
+    \item \textbf{Ce que j'ai fait} : des données JSONB de PostgreSQL mises à plat par des requêtes SQL en jeux de données virtuels, puis des graphiques et des filtres dans Apache Superset.
+    \item \textbf{Ce que j'ai appris} : Apache Superset, le SQL sur des données semi-structurées, et la manière de déduire des indicateurs d'un processus métier.
+    \item \textbf{Ce qui restait ouvert} : le tableau de bord montrait les symptômes, pas les causes. L'analyse approfondie en Python a suivi en deuxième, puis en troisième année.
+  \end{itemize}
+\end{takeaways}

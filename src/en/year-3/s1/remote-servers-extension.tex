@@ -1,0 +1,113 @@
+\mission{VS Code extension for managing remote servers}{y3s1-remote-servers-extension}
+
+\missioncard{
+  period       = {December 2025 to January 2026},
+  context      = {The platform has several remote servers. Nothing in the editor indicated which one a session was running on, or when the next automatic cleanup of processes would take place.},
+  objective    = {Display in VS Code the server in use and the time left before the cleanup, and warn the user before the deadline.},
+  role         = {Needs analysis, design, development, tests, documentation and deployment, working autonomously.},
+  team         = {My company mentor and my manager for the follow-up; several users of the team for the validation.},
+  stack        = {TypeScript, VS Code API, JSON, GitLab},
+  deliverables = {Extension deployed on the internal extension registry, installation guide, and usage, configuration and contribution documentation.},
+  skills       = {C4.3 Software integration; C0.3 Communicating within a team},
+}
+
+\subsection{Context and objectives}
+
+The members of the team work in \glslink{vscode}{VS Code} on remote servers, and often on several at once. Two pieces of information were missing, which the editor did not provide.
+
+\textbf{Which server am I on?} From one window to the next, nothing distinguished one session from another. It was common to switch from one environment to another without knowing exactly which server the active session was running on, with the risk of a handling error.
+
+\textbf{How much time do I have?} An \glslink{cleanup}{automatic cleanup} mechanism regularly terminates the processes of the servers to free their resources. It is necessary for the performance of the whole, but it strikes without warning. If a cleanup is scheduled in four hours and a developer starts a model training run or an analysis that lasts six to eight hours, all the work is lost at the moment of the interruption: time, computing resources, and an understandable frustration. Without visibility of the deadline, nobody could plan their long-running jobs (\cref{fig:y3s1-extension-cleanup-timeline}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-extension-cleanup-timeline}
+  \caption{A long-running job started four hours before the automatic cleanup, without and with the extension.}\label{fig:y3s1-extension-cleanup-timeline}
+\end{figure}
+
+The mission was to develop a \glslink{vscode_extension}{VS Code extension} that displays these two pieces of information directly in the editor. I had written a first extension in the first year (\cref{mis:y1s2-vscode-extension}); here I returned to TypeScript and the VS Code API for a very different need, related to the infrastructure rather than to the code.
+
+\subsection{Architecture}
+
+The extension is written in \glslink{typescript}{TypeScript}~\cite{typescript_docs}, the language of VS Code extensions: its static typing makes the code safer and easier to maintain. It relies on the official \glslink{api}{APIs} of the editor~\cite{vscode_api} and declares its settings and its metadata in a manifest in \glslink{json}{JSON} format. Its architecture is modular: each function reads a piece of information from the server, formats it and hands it to an element of the interface (\cref{fig:y3s1-extension-architecture}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s1-extension-architecture}
+  \caption{Architecture of the first version of the extension: from the information of the remote server to the VS Code interface.}\label{fig:y3s1-extension-architecture}
+\end{figure}
+
+\Cref{tab:y3s1-extension-features} details what each module shows.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Features of the extension and elements of the VS Code interface used.}\label{tab:y3s1-extension-features}
+  \begin{tabularx}{\linewidth}{@{}P{30mm}LP{31mm}@{}}
+    \toprule
+    \hd{Feature} & \hd{What the user sees} & \hd{VS Code element} \\
+    \midrule
+    Active server
+      & The name of the server of the session, detected automatically from the information of the \glslink{ssh}{SSH} connection.
+      & Status bar \\
+    Time left
+      & The time before the next automatic cleanup, kept up to date.
+      & Status bar \\
+    Alerts
+      & A warning when the time left becomes critical: for example two hours before the deadline, then a reminder thirty minutes before it.
+      & Notifications \\
+    GPU memory
+      & The memory usage of the \glslink{gpu}{GPUs} on the servers that have them, with colours and icons that change with the state of the resources.
+      & Status bar \\
+    Refresh
+      & Information that follows the user when they change environment.
+      & Status bar \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The choice of the \glslink{status_bar}{status bar} is deliberate. This area, at the bottom of the window, stays visible whatever file is open, and it is where one already looks for the Git branch or the Python interpreter. Placing the server and the time left there gives the information permanently without ever interrupting the work, which is what the guidelines of the editor recommend for this kind of content~\cite{vscode_statusbar}. The notification, more intrusive, is reserved for the one moment when the user really has to react.
+
+\subsection{Implementation}
+
+The project followed an iterative approach in five phases.
+
+\begin{enumerate}
+  \item \textbf{Needs analysis.} I consulted the intended users to understand their expectations and their constraints, listed the use cases, and studied the scenarios in which jobs were interrupted and their consequences.
+  \item \textbf{Design.} I defined the modular structure, chose the appropriate VS Code APIs, designed the detection of the server, then the logic that computes the time left and the alert thresholds.
+  \item \textbf{Incremental development.} The features were added one by one: the detection of the active server, its display in the status bar, the counter of the time left, the notifications, the monitoring of the GPU memory, and finally the display differentiated by colours and icons.
+  \item \textbf{Tests and validation.} Unit tests covered various connection scenarios. I also simulated the critical situations, such as starting a long-running job shortly before a cleanup. Several users of the team then tried the extension, and their feedback led to usability adjustments.
+  \item \textbf{Documentation and deployment.} I wrote an installation guide, a usage documentation that recalls the good practices for planning jobs, and the configuration and contribution documentation. The extension was then deployed on the internal extension registry.
+\end{enumerate}
+
+Throughout the period, regular check-ins with my company mentor and my manager made it possible to follow the progress of the project.
+
+\begin{confidentiality}
+  The technical infrastructure of the company is confidential. As in the original report, this mission shows neither a screenshot of the extension nor any server name; the diagrams describe its principle without any real data.
+\end{confidentiality}
+
+\subsection{Results}
+
+The deployment changed the day-to-day management of the working environments in several respects.
+
+\begin{itemize}
+  \item \textbf{Immediate visibility.} Everyone identifies at a glance the server they are working on, without having to do anything, which reduces handling errors.
+  \item \textbf{Safer long-running jobs.} The time left makes it possible to decide, with full knowledge of the facts, whether to start a job or to postpone it. After the deployment, the unexpected interruptions of long-running jobs fell markedly, and with them the computing hours lost.
+  \item \textbf{Alerts that arrive in time.} The notifications warn early enough to save work or to reschedule a task.
+  \item \textbf{Better use of the GPUs.} The user checks the availability of the GPU memory before starting an intensive task, which avoids saturation and allocation conflicts.
+\end{itemize}
+
+\subsection{Difficulties and lessons learned}
+
+The difficulty of this mission lay less in the code than in striking the right balance. An extension that alerts too early or too often gets disabled; an extension that alerts too late is useless. Hence the choice of two thresholds, a warning then a reminder, and of a display whose colour changes with the state of the resources; the trials with the users served to tune the whole. The lesson I took from it is that an information tool is judged by what it lets people decide, not by what it displays.
+
+On the technical side, the mission deepened my knowledge of TypeScript and of the VS Code API, and introduced me to the monitoring of a remote system, from the processes to the memory of the GPUs. I carried it out autonomously, from the need to the deployment.
+
+Several further developments were being considered at the end of the mission: extending a session or postponing a cleanup, estimating the duration of a job, gathering the state of all the servers in a dashboard, monitoring the processor and the disk space, booking computing slots. The following semester delivered some of them. The extension was taken up and developed further under the name \code{session-management}, built on the JupyterHub sessions of the platform (\cref{mis:y3s2-session-management}), and the resource monitoring, extended to the processor and the memory, became a separate extension (\cref{mis:y3s2-resource-monitoring}).
+
+\begin{takeaways}
+  \begin{itemize}
+    \item The extension displays in the VS Code status bar the remote server in use, the time left before the next automatic cleanup and the GPU memory of the servers that have GPUs; threshold-based notifications warn before the deadline.
+    \item The unexpected interruptions of long-running jobs fell markedly after the deployment on the internal registry; I ran the project autonomously, from the need to the documentation.
+    \item This first version was taken up in the following semester (\cref{mis:y3s2-session-management}), and its monitoring of the GPU memory foreshadowed the extension dedicated to resources (\cref{mis:y3s2-resource-monitoring}).
+  \end{itemize}
+\end{takeaways}

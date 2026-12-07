@@ -1,0 +1,148 @@
+\mission{Inventaire et analyse des programmes SAS}{y3s2-sas-inventory}
+
+\missioncard{
+  period       = {Février -- juin 2026},
+  context      = {Sogécap avait décidé d'abandonner progressivement SAS au profit de Python. Migrer tout le parc de programmes n'était ni réaliste ni nécessaire : il fallait d'abord savoir ce qu'il contenait.},
+  objective    = {Recenser tous les programmes \file{.sas}, mesurer leur activité réelle et proposer aux décideurs un ordre de migration.},
+  role         = {Collecte automatisée des métadonnées, calcul des indicateurs, proposition d'un score de priorité, production des livrables et présentation aux managers.},
+  team         = {Managers et responsables des projets métier ; équipe Data Lab.},
+  stack        = {Python, pandas, GitPython, openpyxl, Matplotlib, Seaborn, Git, GitLab, SAS Enterprise Guide, Excel},
+  deliverables = {Tableau de bord global, tableaux détaillés par projet métier, visualisations analytiques et cartographie des dépendances, livrés sous forme de classeurs Excel.},
+  skills       = {C3.2 Traitement de l'information},
+}
+
+\subsection{Contexte et objectifs}
+
+\Gls{sas}~\cite{sas} est un logiciel de traitement statistique et de gestion de données, édité par SAS Institute depuis plus de cinquante ans. Il s'est imposé dans l'assurance, la finance et l'\glslink{actuariat}{actuariat}~\cite{sas_actuarial}, des métiers qui produisent de très grands volumes de données structurées (contrats, sinistres, cotisations, tables de mortalité, réserves techniques) et qui doivent les traiter de façon fiable, reproductible et auditable. Le \cref{tab:y3s2-inventory-sas-python} met en regard ce qui a fait ce succès et ce qui pousse aujourd'hui les mêmes organisations à en sortir.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{SAS dans l'assurance : les raisons d'un succès, les raisons d'en sortir.}\label{tab:y3s2-inventory-sas-python}
+  \begin{tabularx}{\linewidth}{@{}LL@{}}
+    \toprule
+    \hd{Ce qui a installé SAS dans l'assurance} & \hd{Ce qui pousse aujourd'hui vers Python} \\
+    \midrule
+    \textbf{Robustesse.} Des tables de plusieurs millions de lignes, traitées avec une gestion fine de la mémoire : la base des calculs actuariels (provisionnement, tarification, modèles de risque). &
+    \textbf{Coût.} Les licences SAS représentent une charge annuelle significative, qu'un langage \glslink{open_source}{open source} fait disparaître. \\
+    \addlinespace
+    \textbf{Conformité.} Un environnement auditable et un historique traçable des traitements, dans un secteur soumis à \gls{solvabilite2} et à \gls{ifrs17}. &
+    \textbf{Écosystème.} pandas, NumPy, scikit-learn ou Polars offrent des fonctions comparables, voire supérieures, pour de nombreux usages. \\
+    \addlinespace
+    \textbf{Maturité.} Une base de code stable et une documentation exhaustive, dans lesquelles les équipes ont investi pendant des décennies. &
+    \textbf{Recrutement.} Le marché de la donnée valorise Python ; les profils qui maîtrisent SAS se raréfient, surtout parmi les jeunes diplômés. \\
+    \addlinespace
+    \textbf{Accessibilité.} Avec \gls{sas_eguide}, des actuaires et des analystes créent et exécutent leurs programmes sans compétences avancées en programmation. &
+    \textbf{Intégration.} Python s'insère nativement dans le cloud, les outils \gls{mlops} et \gls{jupyterhub}, là où SAS s'intègre plus difficilement à une architecture moderne. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Chez Sogécap, de nombreux départements métier, notamment les actuariats, la gestion des risques et les équipes de reporting, développaient, exécutaient et maintenaient chaque jour des programmes \file{.sas} dans SAS Enterprise Guide : calculs de provisions techniques, rapports réglementaires, transformations de données, analyses statistiques. Dans le cadre de la modernisation de sa plateforme technique, l'entreprise a décidé d'abandonner progressivement SAS et de porter ces traitements vers Python.
+
+Migrer l'intégralité du parc n'était pourtant ni réaliste ni nécessaire. Une \glslink{migration}{migration} coûte du temps et des ressources, et une partie des programmes était sans doute obsolète, non maintenue ou peu utilisée. \textbf{L'enjeu était donc de prioriser} : savoir quels programmes migrer d'abord, et lesquels archiver ou abandonner. Ma mission a consisté à construire la base qui manquait pour en décider : un inventaire exhaustif des programmes SAS, enrichi de \glslink{metadata}{métadonnées} techniques et d'indicateurs d'activité, lisible par des managers.
+
+Ce chantier prolongeait deux travaux antérieurs. Dès la première année, la comparaison d'une table SAS avec son équivalent du DataLake S3 (\cref{mis:y1s1-table-comparison}) m'avait confronté à la question que pose toute sortie de SAS : deux chaînes de traitement produisent-elles bien les mêmes données ? En deuxième année, l'automatisation du transfert de jeux de données SAS d'un partage réseau vers \gls{aws_s3} (\cref{mis:y2s2-smb-to-s3}) avait porté sur l'autre versant du même mouvement : amener les données là où les programmes migrés les lisent désormais. L'inventaire a ouvert la dernière étape : il constitue la première phase du chantier de migration, dont la seconde, l'automatisation de la migration elle-même, fait l'objet de la \cref{mis:y3s2-sas-migration}.
+
+\subsection{Sources et périmètre}
+
+Les fichiers \file{.sas} vivaient à deux endroits, et aucun ne suffisait à lui seul. Le premier est \textbf{SAS Enterprise Guide}, l'environnement de développement des équipes métier : on y trouve les programmes, leurs métadonnées d'exécution (date du dernier \emph{run}, utilisateur, durée) et les tables SAS qu'ils lisent et qu'ils écrivent. Le second est \textbf{GitLab}~\cite{gitlab_docs}, où une partie des programmes est versionnée : l'historique complet des modifications y est disponible, avec ses \glslink{commit}{commits}, ses auteurs, ses dates et son rythme.
+
+Ces deux sources sont complémentaires. La première dit \emph{qui utilise} un programme et \emph{quand il tourne} ; la seconde dit \emph{qui le modifie}, à quelle fréquence et depuis combien de temps. Un programme peut être exécuté tous les mois sans jamais être modifié, ou l'inverse : seul le croisement des deux informations permet de juger s'il est encore vivant.
+
+L'analyse a été découpée par \textbf{projet métier}, chaque projet correspondant à un périmètre fonctionnel distinct (provisionnement, tarification ou reporting réglementaire, par exemple). Chaque responsable pouvait ainsi lire directement les résultats de son domaine.
+
+\subsection{Démarche : une collecte automatisée}
+
+Le parc comptait plus de 500~programmes. Pour que le recensement soit complet et qu'il puisse être rejoué, j'ai automatisé la collecte en Python, selon la chaîne de la \cref{fig:y3s2-inventory-pipeline} : extraction des fichiers et de leurs métadonnées dans les deux sources, enrichissement par des indicateurs calculés, puis attribution d'un score de priorité. pandas~\cite{pandas_docs} a servi au nettoyage et à la structuration des données, \gls{gitpython}~\cite{gitpython_docs} à la lecture de l'historique des dépôts, et \gls{openpyxl}~\cite{openpyxl_docs} à la production des classeurs \gls{excel} remis aux décideurs.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-inventory-pipeline}
+  \caption{Chaîne de collecte de l'inventaire : des deux sources aux livrables remis aux décideurs.}\label{fig:y3s2-inventory-pipeline}
+\end{figure}
+
+Pour chaque fichier \file{.sas}, la collecte a rassemblé les informations du \cref{tab:y3s2-inventory-indicators}. Trois dates y jouent un rôle central : la création, la dernière modification et le dernier \emph{run}. Ensemble, elles suffisent souvent à dire si un programme est actif.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Informations collectées pour chaque programme SAS.}\label{tab:y3s2-inventory-indicators}
+  \begin{tabularx}{\linewidth}{@{}P{27mm}LL@{}}
+    \toprule
+    \hd{Famille} & \hd{Informations collectées} & \hd{Ce qu'elles permettent} \\
+    \midrule
+    Identification & Nom du fichier, chemin complet, source (SAS Enterprise Guide ou GitLab), projet métier & Rattacher chaque programme à un périmètre fonctionnel \\
+    Auteurs & Auteur initial, contributeurs relevés dans l'historique GitLab et dans les métadonnées SAS & Savoir qui a écrit le programme et qui le maintient \\
+    Volume de code & Nombre de lignes & Estimer la complexité et l'effort de migration \\
+    Tables SAS & Tables lues en entrée, tables écrites en sortie & Cartographier les dépendances entre programmes et l'effet d'une migration sur la chaîne de traitements \\
+    Chronologie & Dates de création, de dernière modification et de dernier \emph{run} & Mesurer l'activité récente \\
+    Exécution & Fréquence (mensuelle, trimestrielle, annuelle), durée moyenne, utilisateurs & Distinguer les traitements récurrents des usages ponctuels \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Pour les programmes versionnés, l'historique \gls{git} ajoute une mesure fine de la maintenance. J'en ai tiré six indicateurs :
+
+\begin{itemize}
+  \item le \textbf{nombre total de commits}, indicateur direct de la fréquence de maintenance ;
+  \item le \textbf{nombre de contributeurs distincts}, un programme maintenu par plusieurs personnes étant en général plus critique ;
+  \item la \textbf{distribution mensuelle des commits}, qui fait apparaître les mois de forte activité, liés aux clôtures comptables ou aux campagnes de reporting ;
+  \item la \textbf{durée de vie active}, c'est-à-dire le nombre de mois comptant au moins un commit ;
+  \item l'\textbf{ancienneté}, donnée par les dates du premier et du dernier commit, qui sépare les programmes abandonnés des programmes actifs ;
+  \item la \textbf{vélocité récente}, qui compare les commits des six derniers mois à ceux des six mois précédents et révèle une tendance : programme en croissance, en déclin ou stabilisé.
+\end{itemize}
+
+\subsection{Critères de priorisation}
+
+Des indicateurs ne font pas une décision. Pour passer des données à un ordre de migration, j'ai proposé six critères, dont la \cref{fig:y3s2-inventory-prioritisation} résume la logique.
+
+Quatre d'entre eux \textbf{élèvent la priorité} d'un programme. Une \emph{activité récente}, d'abord : modifié et exécuté régulièrement au cours des six derniers mois, il est manifestement utilisé et devra être migré. Sa \emph{fréquence d'exécution}, ensuite : un traitement mensuel, comme une clôture comptable ou un calcul de provisions, est plus critique qu'un programme lancé une fois par an. Le \emph{nombre de contributeurs} traduit l'importance collective du programme pour l'équipe. Enfin ses \emph{dépendances} : un programme dont les tables servent de source à d'autres a un effet en cascade, et doit passer avant ceux qui en dépendent.
+
+Les deux autres critères jouent un rôle différent. La \textbf{complexité du code} ne mesure pas l'intérêt d'un programme mais l'effort qu'il demandera : un programme volumineux mobilisera plus de ressources, ce qu'il faut mettre en regard de son importance. L'\textbf{obsolescence}, à l'inverse, oriente un programme vers la sortie : sans exécution depuis plus de douze mois et sans commit récent, il est probablement obsolète et devient candidat à l'archivage.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y3s2-inventory-prioritisation}
+  \caption{Logique de priorisation : des six critères à un ordre de migration proposé.}\label{fig:y3s2-inventory-prioritisation}
+\end{figure}
+
+Le score obtenu est resté une \textbf{proposition}. Il classe les programmes selon leur urgence et leur importance ; l'arbitrage final revenait aux managers et aux responsables de projet.
+
+\subsection{Résultats}
+
+\begin{keyfigures}
+  \keyfigure{500+}{programmes SAS analysés}
+  \keyfigure{2}{sources croisées : SAS Enterprise Guide et GitLab}
+  \keyfigure{6}{critères de priorisation}
+\end{keyfigures}
+
+L'ensemble des données a été consolidé dans plusieurs classeurs Excel~\cite{excel_docs}, un format accessible à des profils non techniques. Quatre livrables ont été remis aux managers et aux responsables de projet :
+
+\begin{itemize}
+  \item un \textbf{tableau de bord global} : la vue synthétique de tous les programmes recensés, avec leurs principaux indicateurs d'activité et le score de priorité proposé ;
+  \item des \textbf{tableaux détaillés par projet}, qui déclinent cette vue par périmètre métier pour chaque responsable ;
+  \item des \textbf{visualisations analytiques}, réalisées avec Matplotlib~\cite{matplotlib_docs} et Seaborn~\cite{seaborn_paper} : distribution des dates de dernier \emph{run}, répartition des programmes par fréquence d'exécution, évolution mensuelle du nombre de commits par projet, relation entre ancienneté et activité récente ;
+  \item une \textbf{cartographie des dépendances} : les tables SAS partagées entre plusieurs programmes, qui dessinent les chaînes de traitements et permettent d'anticiper les risques d'une migration.
+\end{itemize}
+
+J'ai présenté ces résultats aux managers. Ils leur ont donné une vision structurée et chiffrée du parc SAS, et ont servi de base à un plan de migration priorisé et argumenté. Ils ont aussi fourni la liste des programmes prioritaires auxquels appliquer le système de migration décrit dans la mission suivante.
+
+\begin{confidentiality}
+  Les classeurs Excel, les graphiques produits et le détail des programmes analysés contiennent des informations métier et des éléments de l'infrastructure interne de Sogécap. Ils ne sont pas reproduits dans ce rapport : les figures de cette mission décrivent la méthode, non les données.
+\end{confidentiality}
+
+\subsection{Difficultés et enseignements}
+
+\textbf{Réconcilier des sources hétérogènes.} SAS Enterprise Guide, GitLab et les \gls{api} internes ne décrivent pas un programme avec les mêmes informations ni sous la même forme. Il a fallu extraire ces métadonnées, les nettoyer et les ramener à une structure commune avant de pouvoir les comparer. Les indicateurs tirés de Git ont par ailleurs une limite de construction : ils n'existent que pour les programmes versionnés. Pour les autres, seules les informations d'exécution de SAS Enterprise Guide renseignent sur l'activité.
+
+\textbf{Produire pour des non-développeurs.} Cette mission n'était pas le développement d'un outil : elle devait éclairer une décision stratégique. Ses destinataires étaient des managers et des responsables métier, d'où le choix de formats qui leur sont familiers : des classeurs Excel et des graphiques commentés. J'y ai appris à présenter un résultat technique à des interlocuteurs qui attendent une réponse à une question simple : que migrer, et dans quel ordre ?
+
+\textbf{Comprendre le métier derrière le code.} Juger de la criticité d'un programme suppose de savoir à quoi il sert. Le calendrier des clôtures comptables et des campagnes de reporting explique, par exemple, des pics d'activité que les chiffres seuls ne font que constater. Cette mission a approfondi ma compréhension des enjeux actuariels et réglementaires qui sous-tendent l'usage de SAS dans l'assurance.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Les décideurs ont disposé d'une vision chiffrée du parc SAS, soit plus de 500~programmes, et d'un ordre de migration proposé, décliné par projet métier.
+    \item Le croisement de l'usage (SAS Enterprise Guide) et de la maintenance (GitLab) distingue les programmes actifs de ceux qui peuvent être archivés.
+    \item J'ai appris à collecter des données dans des environnements hétérogènes et à en faire une aide à la décision pour des interlocuteurs non techniques.
+    \item L'inventaire a préparé la suite : le système de migration automatisée vers Python (\cref{mis:y3s2-sas-migration}) s'est appuyé sur ses priorités.
+  \end{itemize}
+\end{takeaways}

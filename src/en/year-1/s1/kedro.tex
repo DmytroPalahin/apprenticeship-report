@@ -1,0 +1,164 @@
+% First year, first semester: study of the Kedro framework.
+\mission{Kedro: reproducible data pipelines}{y1s1-kedro}
+
+\missioncard{
+  period       = {October--November 2023, first company period},
+  context      = {The Data Lab's projects are written as Kedro pipelines: I had to be able to read them before contributing to them.},
+  objective    = {Understand the concepts of the framework and put them into practice on small test projects.},
+  role         = {Study of the documentation, then writing of mini-projects: a minimal pipeline, then the \emph{spaceflights} example project.},
+  stack        = {Python, Kedro, Kedro-Viz},
+  deliverables = {Test projects, with nothing put into production: this was the study of a tool, not a delivery.},
+  skills       = {C4.3 Software integration},
+}
+
+\subsection{Context and objectives}
+
+When I arrived, many members of the Data Lab were developing and using \glslink{pipeline}{pipelines}: sequences of steps that load data, transform it, train a model and measure its quality. In the team, these pipelines were written with \glslink{kedro}{Kedro}. Understanding this \glslink{framework}{framework} was therefore the condition for reading the existing code, and then for contributing to it: it was the first task I was given.
+
+Kedro is a free Python framework, created by QuantumBlack, a subsidiary of McKinsey \& Company, and later released as open source~\cite{kedro_docs}. It addresses a classic difficulty of data science projects, which often start as notebooks and scripts that only their author knows how to run again. Kedro applies the habits of software engineering to them: a standard project layout, configuration kept apart from the code, processing split into functions, and an execution order computed by the tool rather than fixed by hand.
+
+My objective had two stages: study the basics of the framework in its documentation, then consolidate these notions by building several small projects myself.
+
+\subsection{The concepts to remember}
+
+Four notions are enough to read a Kedro project; \cref{fig:y1s1-kedro-project} shows how they fit together.
+
+\begin{description}
+  \item[The node] is the smallest unit of processing: an ordinary Python function, which receives data, performs an operation and returns a result. It is declared with the names of its inputs and of its outputs.
+  \item[The pipeline] is a set of nodes. Kedro works out the execution order by itself: if node B consumes what node A produces, then A runs before B. A node can thus be added or changed without rewriting the whole.
+  \item[The \glslink{data_catalog}{Data Catalog}] is the registry of datasets. It maps each name to a type, a location and a format. The nodes therefore contain no file path: they ask for a dataset by its name, and the catalogue takes care of reading or writing it.
+  \item[The configuration] gathers, outside the code, the catalogue and the parameters of the processing. It can vary from one environment to another (development, test, production) without any change to the code.
+\end{description}
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-kedro-project}
+  \caption{The notions of a Kedro project: the catalogue gives a name to each dataset, the nodes are connected through these names and Kedro deduces the execution order from them.}\label{fig:y1s1-kedro-project}
+\end{figure}
+
+These notions are reflected in the directory tree that Kedro imposes on every project (\cref{lst:y1s1-kedro-tree}). This standardisation is an asset for a team: two different projects read in the same way.
+
+\begin{codeblock}{text}{Typical directory tree of a Kedro project (simplified).}{lst:y1s1-kedro-tree}
+spaceflights/
+    conf/
+        base/
+            catalog.yml          datasets of the project
+            parameters.yml       parameters of the processing
+        local/                   settings of one workstation, outside the Git repository
+    data/                        data, from the raw files to the results
+    src/spaceflights/
+        pipeline_registry.py     list of the pipelines of the project
+        pipelines/
+            data_processing/     nodes.py (functions) and pipeline.py (wiring)
+            data_science/        nodes.py (functions) and pipeline.py (wiring)
+\end{codeblock}
+
+\subsection{Putting it into practice}
+
+\subsubsection{A minimal pipeline}
+
+My first exercise reduced Kedro to its essentials (\cref{lst:y1s1-kedro-minimal}): two functions, two nodes and an in-memory catalogue. Nothing in it says in which order the nodes must run. Kedro deduces it from the fact that \code{process\_data} consumes \code{raw\_data}, which \code{load\_data} produces.
+
+\begin{codeblock}{python}{A Kedro pipeline of two nodes, run in memory.}{lst:y1s1-kedro-minimal}
+from kedro.io import DataCatalog, MemoryDataSet
+from kedro.pipeline import Pipeline, node
+from kedro.runner import SequentialRunner
+
+
+def load_data() -> str:
+    """First node: produces the raw data."""
+    return "hello"
+
+
+def process_data(data: str) -> str:
+    """Second node: transforms the data it receives."""
+    return data.upper()
+
+
+pipeline = Pipeline([
+    node(func=load_data, inputs=None, outputs="raw_data"),
+    node(func=process_data, inputs="raw_data", outputs="processed_data"),
+])
+catalog = DataCatalog({"raw_data": MemoryDataSet()})
+
+# Outputs that are not in the catalogue are returned by the runner.
+print(SequentialRunner().run(pipeline, catalog))  # {'processed_data': 'HELLO'}
+\end{codeblock}
+
+\subsubsection{The \emph{spaceflights} project}
+
+I then took up \emph{spaceflights}, the tutorial project of the Kedro documentation~\cite{kedro_docs}. From three datasets (companies, shuttles and reviews), it prepares an input table, then trains and evaluates a regression model. The project has two pipelines:
+
+\begin{itemize}
+  \item \code{data\_processing} prepares the data in four nodes: cleaning of the companies, cleaning of the shuttles, construction of the model input table and creation of a confusion matrix;
+  \item \code{data\_science} splits the table into training and test sets, trains the model and evaluates it.
+\end{itemize}
+
+\Cref{lst:y1s1-kedro-modular} shows this second pipeline. Its three nodes are defined only once, then instantiated twice, in two distinct namespaces. This technique of modular pipelines makes it possible to run two variants of the same model side by side, on the same input table, without duplicating a single line of code: each variant reads its own parameters and produces its own outputs, prefixed with its namespace.
+
+\begin{codeblock}{python}{The \texttt{data\_science} pipeline of the \emph{spaceflights} project, instantiated in two namespaces.}{lst:y1s1-kedro-modular}
+from kedro.pipeline import Pipeline, node
+from kedro.pipeline.modular_pipeline import pipeline
+
+from .nodes import evaluate_model, split_data, train_model
+
+
+def create_pipeline(**kwargs) -> Pipeline:
+    pipeline_instance = pipeline([
+        node(
+            func=split_data,
+            inputs=["model_input_table", "params:model_options"],
+            outputs=["X_train", "X_test", "y_train", "y_test"],
+            name="split_data_node",
+        ),
+        node(
+            func=train_model,
+            inputs=["X_train", "y_train"],
+            outputs="regressor",
+            name="train_model_node",
+        ),
+        node(
+            func=evaluate_model,
+            inputs=["regressor", "X_test", "y_test"],
+            outputs="metrics",
+            name="evaluate_model_node",
+        ),
+    ])
+    ds_pipeline_1 = pipeline(
+        pipe=pipeline_instance,
+        inputs="model_input_table",
+        namespace="active_modelling_pipeline",
+    )
+    ds_pipeline_2 = pipeline(
+        pipe=pipeline_instance,
+        inputs="model_input_table",
+        namespace="candidate_modelling_pipeline",
+    )
+    return ds_pipeline_1 + ds_pipeline_2
+\end{codeblock}
+
+To check that a pipeline is wired as intended, Kedro provides \glslink{kedro_viz}{Kedro-Viz}~\cite{kedro_viz_docs}. This tool displays the graph of nodes and datasets in the browser; one can zoom in, filter part of the graph and inspect the inputs and outputs of a node, and the view is updated when the code changes. \Cref{fig:y1s1-kedro-spaceflights} reproduces this representation for the project: it shows at a glance what the code of the two pipelines describes line after line.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-kedro-spaceflights}
+  \caption{Graph of the \emph{spaceflights} project as its two pipelines declare it. The rectangles are nodes (Python functions), the rounded shapes are datasets; the parameters and a secondary output of the cleaning of the companies are not shown.}\label{fig:y1s1-kedro-spaceflights}
+\end{figure}
+
+\subsection{Lessons learned}
+
+This study delivered nothing to the team, and that was not its purpose: it gave me the means to read the team's projects. I retain three ideas from it.
+
+The first is the \textbf{separation of code, configuration and data}. A node does not know where its inputs come from. Making a pipeline read a local file during development, then an object stored on S3 in production, means changing an entry of the catalogue, not the code.
+
+The second is that the wiring is done \textbf{by names}. This is the point that requires the most attention when discovering the tool: the functions never call one another, and a typo in the name of a dataset is enough to cut the graph. It is also what makes the nodes independent, and therefore easy to test and to reuse.
+
+The third is a matter of proportion. Kedro is justified as soon as several people share a project or a process has to be run again; for a trial of a few lines, its structure costs more than it brings.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item Kedro structures the Data Lab's projects: knowing how to read a node, a pipeline and a catalogue was the prerequisite for any contribution.
+    \item I practised these notions on a minimal pipeline, then on the \emph{spaceflights} project, up to modular pipelines and their namespaces.
+    \item The central idea: code, configuration and data are separated, and the nodes are connected by dataset names, never by file paths. It prepares the next step, model tracking with MLflow (\cref{mis:y1s1-mlflow}).
+  \end{itemize}
+\end{takeaways}

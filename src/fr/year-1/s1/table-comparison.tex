@@ -1,0 +1,140 @@
+% Première année, premier semestre : comparaison d'une table SAS et de sa copie dans le DataLake.
+\mission[Comparaison de deux tables, SAS et DataLake S3]{Comparaison de deux tables (SAS et DataLake S3) et recherche d'incohérences}{y1s1-table-comparison}
+
+\missioncard{
+  period       = {Octobre 2023 -- janvier 2024, sur les deux périodes en entreprise},
+  context      = {Le Data Lab transférait vers le DataLake des données jusque-là stockées dans SAS ; avant de s'y fier, il fallait prouver que les deux versions disaient la même chose.},
+  objective    = {Mesurer la concordance d'une table SAS et de son équivalent dans le DataLake, isoler les lignes divergentes et les transmettre pour analyse.},
+  role         = {Analyse menée de bout en bout : extraction, mise en correspondance des colonnes, comparaison, restitution.},
+  team         = {L'équipe DataLake, destinataire des lignes divergentes.},
+  stack        = {SAS, AWS S3, Python, pandas, NumPy, SQL, Jupyter},
+  deliverables = {Un fichier de lignes écartées par critère, un tableau de synthèse des écarts et les lignes divergentes transmises à l'équipe DataLake.},
+  skills       = {C3.2 Traitement de l'information},
+}
+
+\subsection{Contexte et objectifs}
+
+Le Data Lab avait décidé de transférer vers des technologies plus récentes de nombreuses données jusque-là stockées dans \gls{sas}. Leur destination était le \gls{datalake} de l'entreprise, hébergé sur \gls{aws_s3}. Or une migration de données ne vaut que si l'on peut montrer que la copie est fidèle à l'original. L'enjeu était ici concret : les tables concernées servaient notamment à entraîner des modèles d'apprentissage automatique, et un écart entre les deux versions, même faible, se serait retrouvé dans les modèles.
+
+Cette vérification m'a été confiée pour une table d'événements survenus sur des contrats, disponible à la fois dans SAS et dans le DataLake. Les deux versions étaient \enquote{presque identiques}. Tout le travail consistait à mesurer ce \enquote{presque} : compter les lignes communes, isoler celles qui n'existaient que d'un côté, et les remettre à l'équipe DataLake pour qu'elle en comprenne l'origine.
+
+\begin{keyfigures}
+  \keyfigure{3\,203\,625}{lignes et 144 colonnes dans la table SAS}
+  \keyfigure{3\,209\,101}{lignes et 37 colonnes dans la table du DataLake}
+  \keyfigure{9}{colonnes communes retenues comme critères de comparaison}
+\end{keyfigures}
+
+\subsection{Démarche}
+
+La comparaison s'est déroulée en cinq étapes (\cref{fig:y1s1-comparison-workflow}), commencées pendant la première période en entreprise et achevées pendant la seconde.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-comparison-workflow}
+  \caption{Les cinq étapes de la comparaison, de l'extraction des deux tables à la remise des écarts à l'équipe DataLake.}\label{fig:y1s1-comparison-workflow}
+\end{figure}
+
+\subsubsection{Obtenir les deux tables}
+
+Côté SAS, la macro décrite dans la mission précédente (\cref{mis:y1s1-sas-training}) lisait la table et l'enregistrait dans un fichier \gls{csv}. Côté DataLake, la table a été chargée depuis le stockage S3. Les deux jeux de données ont ensuite été analysés dans un notebook \gls{jupyter}, avec \gls{pandas}~\cite{pandas_docs}. Cette bibliothèque Python, créée par Wes McKinney à partir de 2008 pour l'analyse de données financières~\cite{python_for_data_analysis}, représente une table par un \gls{dataframe} tenu en mémoire et fournit les opérations dont j'avais besoin : lecture de fichiers, sélection par condition, valeurs distinctes, repérage des doublons.
+
+\subsubsection{Aligner les colonnes}
+
+Premier constat : les deux tables ne se ressemblaient pas. Elles n'avaient ni le même nombre de colonnes (144 côté SAS, 37 côté DataLake) ni les mêmes noms de colonnes. Avant toute comparaison, il a donc fallu établir quelles colonnes se correspondaient, puis le vérifier sur les données. Neuf colonnes portant la même information des deux côtés ont été retenues comme critères de comparaison (\cref{tab:y1s1-comparison-criteria}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Les neuf critères de comparaison communs aux deux tables.}\label{tab:y1s1-comparison-criteria}
+  \begin{tabularx}{\linewidth}{@{}P{42mm}L@{}}
+    \toprule
+    \hd{Ce que le critère décrit} & \hd{Colonnes comparées} \\
+    \midrule
+    Le contrat & Code de l'entité, code du produit, numéro du contrat, date d'effet du contrat (critère facultatif) \\
+    \addlinespace[2pt]
+    L'événement & Code ou type de l'événement, date d'effet, montant \\
+    \addlinespace[2pt]
+    Le support d'investissement & Type de support, code ISIN \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Filtrer critère par critère}
+
+Comparer d'emblée plus de trois millions de lignes n'aurait rien appris sur la nature des écarts. J'ai préféré procéder par éliminations successives (\cref{fig:y1s1-comparison-filter}). Pour un critère donné, par exemple le code du produit, je formais l'ensemble des valeurs distinctes présentes dans chaque table, \code{lst\_sas} et \code{lst\_datalake}. Les deux différences ensemblistes donnent les valeurs qui n'existent que d'un côté : toute ligne qui porte l'une d'elles ne peut pas avoir d'équivalent dans l'autre table. Ces lignes étaient enregistrées dans un fichier à part, puis retirées, avant de passer au critère suivant.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s1-comparison-filter}
+  \caption{Une étape de filtrage : pour un critère, les valeurs présentes d'un seul côté désignent des lignes sans équivalent, mises de côté avant de passer au critère suivant.}\label{fig:y1s1-comparison-filter}
+\end{figure}
+
+Le~\cref{lst:y1s1-comparison-filter} en donne le principe. Cette méthode allège les tables à chaque passage, et surtout elle classe les écarts : chaque fichier répond à la question \enquote{quelles lignes divergent à cause de ce critère ?}, ce qui a fait apparaître des tendances selon les colonnes.
+
+\begin{codeblock}{python}{Principe d'une étape de filtrage en pandas (reconstitution, noms génériques).}{lst:y1s1-comparison-filter}
+import pandas as pd
+
+def filter_on(sas: pd.DataFrame, lake: pd.DataFrame, column: str):
+    """Écarte les lignes dont la valeur de `column` n'existe que d'un côté."""
+    lst_sas = set(sas[column].unique())
+    lst_datalake = set(lake[column].unique())
+
+    only_sas = sas[sas[column].isin(lst_sas - lst_datalake)]
+    only_lake = lake[lake[column].isin(lst_datalake - lst_sas)]
+    only_sas.to_csv(f"only_sas_{column}.csv", index=False)
+    only_lake.to_csv(f"only_datalake_{column}.csv", index=False)
+
+    return sas.drop(only_sas.index), lake.drop(only_lake.index)
+
+for column in CRITERIA:  # les neuf critères, une fois les colonnes alignées
+    sas, lake = filter_on(sas, lake, column)
+\end{codeblock}
+
+\subsubsection{Comparer ligne à ligne}
+
+Une fois les critères passés en revue, il restait deux tables \enquote{nettoyées}, débarrassées des lignes dont une valeur n'existait que d'un côté. La comparaison pouvait alors se faire ligne à ligne, sur l'ensemble des critères à la fois. Une précaution s'imposait : en ne gardant que quelques colonnes d'une table qui en compte 144 ou 37, des lignes différentes à l'origine deviennent identiques. Ces doublons ont dû être traités pour que le décompte reste juste.
+
+\subsection{Résultats}
+
+Les deux tables partagent 3\,203\,227 lignes identiques (\cref{tab:y1s1-comparison-results}). Côté SAS, 398 lignes n'ont pas d'équivalent dans le DataLake, soit 0,01\,\% de la table ; côté DataLake, 5\,874 lignes sont dans ce cas, soit 0,18\,\%. Les deux versions concordent donc presque entièrement, et l'écart est dissymétrique : il se trouve pour l'essentiel dans la table du DataLake, qui compte 5\,476 lignes de plus que celle de SAS.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Résultats de la comparaison, avant et après le filtrage par critère. Les valeurs sont celles du rapport d'origine ; pour la table SAS filtrée, l'écart qu'il indique (128) diffère de deux unités de la différence des deux colonnes voisines (126).}\label{tab:y1s1-comparison-results}
+  \begin{tabularx}{\linewidth}{@{}LP{20mm}rrrr@{}}
+    \toprule
+    \leavevmode\hd{État des données} & \leavevmode\hd{Table} & \hd{Lignes} & \hd{Lignes identiques} & \hd{Écart} & \hd{Part} \\
+    \midrule
+    Tables d'origine & SAS & 3\,203\,625 & 3\,203\,227 & 398 & 0,01\,\% \\
+    & DataLake & 3\,209\,101 & 3\,203\,227 & 5\,874 & 0,18\,\% \\
+    \addlinespace
+    Après filtrage par critère & SAS & 3\,203\,353 & 3\,203\,227 & 128 & 0,00\,\% \\
+    & DataLake & 3\,203\,236 & 3\,203\,227 & 9 & 0,00\,\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le filtrage par critère explique la plupart des cas. Côté DataLake, il ramène la table de 3\,209\,101 à 3\,203\,236 lignes : presque toutes les lignes sans équivalent portaient, pour au moins un critère, une valeur absente de SAS. Après ce filtrage, il ne restait que 9 lignes du DataLake et un peu plus d'une centaine de lignes SAS à ne correspondre à aucune ligne de l'autre table.
+
+Pendant la seconde période, j'ai terminé la comparaison, puis analysé les lignes incompatibles et l'origine du problème. Ces lignes ont été transmises à l'équipe DataLake, afin qu'elle comprenne la nature des écarts et les corrige pour les analyses suivantes. Le rapport de l'époque ne consigne pas le détail de ces causes ; je ne cherche pas à le reconstituer ici.
+
+\begin{confidentiality}
+  Les noms internes des tables et des colonnes ne sont pas repris : les critères sont désignés par ce qu'ils décrivent, et aucune ligne de données n'est montrée. Les captures d'écran du rapport d'origine ont été remplacées par des tableaux.
+\end{confidentiality}
+
+\subsection{Difficultés et enseignements}
+
+La principale difficulté n'était pas le calcul, mais sa préparation. Deux tables censées contenir la même chose n'avaient ni le même schéma ni le même vocabulaire : le temps passé à établir et à vérifier la correspondance des colonnes a conditionné tout le reste. J'en ai gardé un réflexe : avant de comparer deux jeux de données, se mettre d'accord sur ce que l'on compare.
+
+La question des doublons m'a appris à me méfier d'un décompte. Restreindre une table à quelques colonnes change le nombre de lignes distinctes ; un taux de concordance n'a de sens que si l'on sait comment les doublons ont été comptés.
+
+Enfin, cette analyse m'a montré les limites de l'outil. pandas travaille en mémoire : il convenait à ces tables, mais des volumes nettement supérieurs demanderaient des outils de calcul distribué comme Apache Spark ou Dask, que je m'étais alors fixé d'étudier.
+
+\begin{takeaways}
+  \begin{itemize}
+    \item L'équipe a obtenu une mesure chiffrée de la fidélité de la copie : 3\,203\,227 lignes identiques, 0,01\,\% de lignes sans équivalent côté SAS et 0,18\,\% côté DataLake.
+    \item Les lignes divergentes ont été isolées, classées par critère et remises à l'équipe DataLake pour en traiter l'origine.
+    \item La méthode par éliminations successives explique les écarts au lieu de seulement les compter.
+    \item Ce fut ma première analyse sur des données réelles de l'entreprise, avec la chaîne complète : macro SAS, stockage S3, pandas.
+    \item Ce contrôle de cohérence entre SAS et le DataLake annonçait un chantier de plus grande ampleur, la migration des programmes SAS vers Python (\cref{mis:y3s2-sas-migration}).
+  \end{itemize}
+\end{takeaways}

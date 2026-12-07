@@ -1,0 +1,141 @@
+\mission{Création d'une extension VS Code}{y1s2-vscode-extension}
+
+\missioncard{
+  period       = {Février -- avril 2024},
+  context      = {Les data analysts et les actuaires démarraient leurs projets d'analyse Python avec des commandes à saisir dans un terminal.},
+  objective    = {Créer un projet d'analyse standard par un clic droit dans VS~Code, sans passer par le terminal.},
+  role         = {Étude de l'API de VS~Code, développement de l'extension en TypeScript, tests sur la plateforme interne, rédaction de la notice et d'une documentation interne.},
+  team         = {Mon maître d'apprentissage, qui a déployé l'extension sur la plateforme ; mes collègues du Data Lab pour les blocages propres à la plateforme.},
+  stack        = {TypeScript, VS Code API, Yeoman, generator-code, npm, JSON},
+  deliverables = {Extension \enquote{Python Analytics Project} empaquetée au format \code{.vsix}, sa notice d'utilisation et une documentation interne sur le développement d'extensions.},
+  skills       = {C4.3 Intégration de logiciels},
+}
+
+\subsection{Contexte et objectifs}
+
+Le Data Lab travaillait exclusivement avec l'éditeur de code \glslink{vscode}{VS~Code}~\cite{vscode}, que la plateforme interne mettait à la disposition de ses utilisateurs dans leur navigateur (\cref{sec:data-lab-platform}). Parmi eux, de nombreux data analysts et \glslink{actuariat}{actuaires} de Société Générale Assurances analysaient leurs données et construisaient leurs modèles dans des notebooks \gls{jupyter}.
+
+Or un notebook seul ne fait pas un projet. Il lui faut aussi les fichiers qui donnent accès aux données : tables \gls{sas}~\cite{sas}, stockage \gls{aws_s3}~\cite{s3}, bases SQL. Des commandes prêtes à l'emploi créaient donc déjà un projet prédéfini qui réunissait cet ensemble, le même pour tous.
+
+Restait un obstacle : ces commandes se lançaient dans un terminal. Mon objectif était d'en dispenser n'importe quel utilisateur, en ramenant la création d'un projet à un geste que tout le monde connaît dans un éditeur, le clic droit. Le parcours attendu tenait en quatre temps :
+
+\begin{enumerate}
+  \item dans l'explorateur de fichiers, un clic droit fait apparaître l'entrée \enquote{Create Python Analytics Project} ;
+  \item un menu s'ouvre en haut de l'écran et demande où créer le projet ;
+  \item les commandes de création s'exécutent d'elles-mêmes dans le terminal ;
+  \item le projet, prêt à l'emploi, s'ouvre dans une nouvelle fenêtre du navigateur.
+\end{enumerate}
+
+L'éditeur offrait déjà un modèle du résultat visé : un bouton du même genre permettait d'y créer un projet Java. Il s'agissait d'obtenir l'équivalent pour les projets d'analyse Python.
+
+J'avais abordé le développement d'extensions une première fois à la fin de 2023, autour d'une interface destinée à manipuler les fichiers \code{yml} qui décrivent les jeux de données et les modèles. Cette mission m'a fait reprendre le sujet avec un besoin précis et des utilisateurs identifiés.
+
+\subsection{Anatomie d'une extension}
+
+Une \glslink{vscode_extension}{extension} est un composant que l'on installe dans VS~Code pour lui ajouter une fonction ou en améliorer une ; elle peut être écrite par un tiers ou par les utilisateurs eux-mêmes. Les usages se rangent en cinq familles :
+
+\begin{itemize}
+  \item la \textbf{prise en charge d'un langage} : coloration syntaxique, autocomplétion, lien avec un compilateur ou un interpréteur ;
+  \item le \textbf{débogage} : points d'arrêt, inspection des variables pendant l'exécution, débogueurs externes ;
+  \item la \textbf{gestion de versions} : intégration de \gls{git}, de GitHub ou de GitLab pour suivre, relire et fusionner les modifications ;
+  \item la \textbf{productivité} : formatage automatique du code, automatisation des tâches répétitives ;
+  \item l'\textbf{apparence} : thèmes et personnalisation de l'interface.
+\end{itemize}
+
+L'extension à écrire relevait de la quatrième : automatiser une tâche répétitive, la création d'un projet.
+
+Avant d'écrire la moindre ligne, j'ai cherché à comprendre comment une extension s'insère dans l'éditeur~\cite{vscode_api,vscode_extension_anatomy}. Tout repose sur une séparation nette entre ce que l'extension \textbf{déclare} et ce qu'elle \textbf{fait} (\cref{fig:y1s2-extension-anatomy}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-extension-anatomy}
+  \caption{Anatomie d'une extension VS~Code : le manifeste déclare, le code définit, et l'éditeur fait le lien entre les deux.}\label{fig:y1s2-extension-anatomy}
+\end{figure}
+
+Le \glslink{manifeste_extension}{manifeste}, \file{package.json}, porte les métadonnées de l'extension et ses \glslink{contribution_point}{points de contribution}~\cite{vscode_contribution_points} : il annonce à VS~Code qu'une commande existe, sous quel libellé elle s'affiche et dans quel menu elle apparaît. C'est un fichier \gls{json}, purement descriptif.
+
+Le code, \file{src/extension.ts}, contient la logique. On y définit les commandes, les gestionnaires d'événements et les autres fonctions : chaque commande déclarée dans le manifeste y est associée à la fonction qui la réalise, et cette fonction agit sur l'éditeur à travers son \gls{api}, par exemple pour créer un bouton ou afficher un menu.
+
+Cette séparation a une conséquence pratique. VS~Code peut afficher l'entrée de menu en lisant le seul manifeste, et ne charger le code qu'au moment où l'utilisateur s'en sert pour la première fois : une extension installée mais inutilisée ne lui coûte presque rien.
+
+\subsection{Mise en œuvre}
+
+\subsubsection{Générer le squelette}
+
+Une extension ne se commence pas dans un dossier vide. La documentation de l'éditeur recommande de partir d'un squelette produit par \gls{yeoman}~\cite{yeoman}, un outil de génération de projets, et par son générateur dédié aux extensions VS~Code, \code{generator-code}~\cite{vscode_generator_code}. Deux commandes suffisent (\cref{lst:y1s2-yo-code}) : la première installe les deux outils, la seconde lance le générateur, qui pose quelques questions, dont le nom et la description de l'extension, puis crée la structure du projet.
+
+\begin{codeblock}{bash}{Génération du squelette d'une extension avec Yeoman.}{lst:y1s2-yo-code}
+# installer Yeoman et le générateur d'extensions VS Code
+npm install -g yo generator-code
+
+# générer le squelette d'une nouvelle extension
+yo code
+\end{codeblock}
+
+J'ai écrit l'extension en \gls{typescript}~\cite{typescript_docs}. Le langage m'était nouveau, mais il est très proche du \gls{javascript} étudié en première année à Sup Galilée, ce qui m'a donné un point d'appui.
+
+\subsubsection{Déclarer la commande, puis la définir}
+
+Dans le manifeste, j'ai déclaré la commande \enquote{Create Python Analytics Project} et je l'ai rattachée au menu contextuel de l'explorateur de fichiers. Dans le code, la fonction associée enchaînait les étapes de la~\cref{fig:y1s2-project-creation-flow} : elle demandait le nom du projet en proposant un nom par défaut, faisait choisir le dossier parent dans la boîte de dialogue standard de sélection de dossier, puis ouvrait un terminal intégré et y lançait les commandes de création. Ce sont elles qui construisaient l'environnement \gls{conda} et tous les fichiers du projet, lequel s'ouvrait ensuite dans une nouvelle fenêtre.
+
+\begin{figure}[htbp]
+  \centering
+  \input{common/figures/y1s2-project-creation-flow}
+  \caption{Création d'un projet d'analyse Python : les quatre étapes guidées par l'extension, le passage par le terminal qu'elles remplacent, et le contenu du projet obtenu.}\label{fig:y1s2-project-creation-flow}
+\end{figure}
+
+L'extension ne réécrivait donc pas la génération du projet : elle exécutait, à la place de l'utilisateur, les commandes qui existaient déjà. Le projet standard gardait ainsi une seule définition, qu'on le crée depuis le terminal ou depuis le menu.
+
+En avril, pendant la période suivante, j'ai consacré quelques jours à explorer plus avant ce que l'API permet pour modifier et enrichir les menus, afin de rendre l'interface plus intuitive.
+
+\subsubsection{Empaqueter et déployer}
+
+Tant qu'elle reste dans le dossier de son développeur, une extension ne sert qu'à lui. Pour la distribuer, on l'empaquette en un fichier \gls{vsix}~\cite{vscode_publishing}, une archive que l'on peut installer dans n'importe quelle instance de VS~Code. Mon maître d'apprentissage a ensuite ajouté ce fichier à la plateforme interne, ce qui a rendu l'extension visible et utilisable par tous les utilisateurs.
+
+\subsection{Résultats}
+
+L'extension \enquote{Python Analytics Project} a été déployée sur la plateforme, où elle était installée d'office : l'utilisateur n'avait rien à installer lui-même. En avril 2024, elle en était à la version 0.0.5. Elle offrait cinq fonctions :
+
+\begin{itemize}
+  \item la création d'un projet d'analyse Python en quelques clics, depuis l'explorateur ;
+  \item un nom de dossier personnalisable, avec un nom par défaut ;
+  \item le choix du dossier parent dans la boîte de dialogue standard ;
+  \item l'ouverture automatique d'un terminal intégré, prêt à l'emploi ;
+  \item l'installation automatique des dépendances du projet.
+\end{itemize}
+
+Pour que l'extension se passe d'explication orale, je l'ai accompagnée d'une notice, affichée dans sa page de présentation au sein de l'éditeur (\cref{fig:y1s2-extension-readme}) : un aperçu, la liste des fonctions et un mode d'emploi en quatre étapes.
+
+\begin{figure}[htbp]
+  \centering
+  \screenshot[width=.82\linewidth]{y1s2/python-analytics-project-readme}
+  \caption{Notice de l'extension \enquote{Python Analytics Project}, telle qu'elle s'affiche dans VS~Code.}\label{fig:y1s2-extension-readme}
+\end{figure}
+
+J'ai enfin rédigé une documentation interne sur la création d'une extension, pour faciliter et accélérer le développement des fonctions suivantes.
+
+\begin{confidentiality}
+  La capture de la~\cref{fig:y1s2-extension-readme} est recadrée sur la notice. Le reste de l'écran d'origine, qui montrait l'environnement de la plateforme interne, a été retiré.
+\end{confidentiality}
+
+\subsection{Difficultés et enseignements}
+
+La création et surtout les tests de l'extension ont pris beaucoup de temps. Les erreurs d'accès et de compilation étaient difficiles à comprendre pour quelqu'un qui découvrait à la fois le langage et son outillage, et certaines commandes ou actions n'étaient pas disponibles sur la plateforme interne. C'est en échangeant avec mes collègues que j'ai levé ces blocages.
+
+J'en retiens trois enseignements :
+
+\begin{itemize}
+  \item \textbf{demander tôt} : un environnement d'entreprise a des contraintes que la documentation publique d'un outil ne peut pas connaître, et que les collègues connaissent ;
+  \item \textbf{écrire ce que l'on a compris} : la documentation interne rédigée à la fin de la mission évite au suivant de refaire le même chemin ;
+  \item \textbf{partir de l'utilisateur} : l'extension n'apportait aucun traitement nouveau, elle supprimait un obstacle, et c'est ce qui la rendait utile.
+\end{itemize}
+
+\begin{takeaways}
+  \begin{itemize}
+    \item \textbf{Pour les utilisateurs} : créer un projet d'analyse Python standard (notebooks, accès à SAS, à S3 et à SQL, environnement Conda) ne demandait plus une suite de commandes dans un terminal, mais un clic droit dans l'explorateur de VS~Code.
+    \item \textbf{Pour l'équipe} : une extension déployée sur la plateforme et installée d'office, avec sa notice, et une documentation interne pour développer les suivantes.
+    \item \textbf{Ce que j'ai appris} : l'anatomie d'une extension, faite d'un manifeste déclaratif et d'un code \mbox{TypeScript} qui pilote l'éditeur par son API, et son cycle complet, du squelette Yeoman au fichier \code{.vsix}.
+    \item \textbf{Ce qui a été difficile} : des erreurs d'accès et de compilation, et des commandes indisponibles sur la plateforme interne, résolues en échangeant avec mes collègues.
+    \item \textbf{Ce qui a suivi} : le développement d'extensions VS~Code est devenu un fil conducteur de l'alternance, dès l'été suivant avec la connexion SAS dans l'éditeur (\cref{mis:y2s1-sas-connection}), puis en troisième année avec les extensions de la plateforme (\cref{mis:y3s2-session-management,mis:y3s2-resource-monitoring}).
+  \end{itemize}
+\end{takeaways}

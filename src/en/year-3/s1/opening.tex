@@ -1,0 +1,33 @@
+\chapter{First semester: measure, consolidate, equip}\label{chap:y3s1}
+
+\chapterlead{From summer 2025 to January 2026, I brought to a close the callbot study that a dashboard had opened in the first year, developed further the credentials management interface delivered in spring 2025, and then wrote the first version of a VS Code extension that tells each user which server they are working on and how much time they have left before the next automatic cleanup.}
+
+This semester opened the third and final year of the work-study programme. None of its three missions started from scratch: each took up work from the previous years to conclude it, consolidate it or extend it.
+
+\begin{itemize}
+  \item \textbf{Measure.} The callbot evaluation (\cref{mis:y3s1-callbot-evaluation}) closed the thread opened by the first-year dashboard (\cref{mis:y1s2-callbot-dashboard}) and continued by a first performance analysis in the second year (\cref{mis:y2s1-callbot-performance}). This time, the callbot's predictions were compared, call by call, with the advisors' records: it is the most analytical mission of the report.
+  \item \textbf{Consolidate.} The credentials management interface, delivered in the previous semester (\cref{mis:y2s2-credentials-interface}), had found its users and, with them, its limits. I developed it further without changing its architecture (\cref{mis:y3s1-credentials-evolution}).
+  \item \textbf{Equip.} A new VS Code extension (\cref{mis:y3s1-remote-servers-extension}) displays in the editor the remote server in use and the time left before the automatic cleanup of processes. It served as the starting point for the \code{session-management} extension of the following semester (\cref{mis:y3s2-session-management}).
+\end{itemize}
+
+Three company periods carried this work (\cref{tab:y3s1-missions}): from 26~June to 19~September, then from 20~October to 14~November 2025, for the callbot evaluation, with the evolution of the credentials interface fitted into the second; and from 15~December 2025 to 9~January 2026 for the extension. The semester review (\cref{sec:y3s1-review}) returns to what these missions have in common.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Missions of the first semester of the third year.}\label{tab:y3s1-missions}
+  \begin{tabularx}{\linewidth}{@{}P{58mm}P{34mm}L@{}}
+    \toprule
+    \hd{Mission} & \hd{Period} & \hd{Main tools} \\
+    \midrule
+    Analysis and evaluation of callbot performance (\cref{mis:y3s1-callbot-evaluation})
+      & June to November 2025
+      & Python, Jupyter Notebook, matplotlib, seaborn, plotly \\
+    Evolution of the credentials management interface (\cref{mis:y3s1-credentials-evolution})
+      & October to November 2025, about 2~weeks
+      & Flask, HTML, CSS, JavaScript, encrypted CSV files, Git \\
+    VS Code extension for managing remote servers (\cref{mis:y3s1-remote-servers-extension})
+      & December 2025 to January 2026
+      & TypeScript, VS Code API, JSON, GitLab \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

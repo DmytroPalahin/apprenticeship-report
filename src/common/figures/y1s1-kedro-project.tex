@@ -1,0 +1,41 @@
+% How the pieces of a Kedro project fit together: the catalog gives every dataset a name,
+% nodes are plain functions wired by these names, and Kedro derives the execution order.
+\begin{tikzpicture}[apr, x=1mm, y=1mm,
+    dataset/.style={box accent, rounded corners=3.6mm, font=\ttfamily\scriptsize,
+                    minimum height=7.2mm, minimum width=23mm},
+  ]
+  % configuration, catalog, storage
+  \node[box muted, align=left] (conf) at (-53, 0)
+    {\textbf{conf/}\\
+     {\ttfamily\scriptsize catalog.yml}\enspace\bi{jeux de données}{datasets}\\
+     {\ttfamily\scriptsize parameters.yml}\enspace\bi{paramètres}{parameters}};
+  \node[box strong, minimum width=36mm, minimum height=13mm] (catalog) at (2, 0) {Data Catalog};
+  \node[store, text width=27mm] (storage) at (56, 0)
+    {\textbf{\bi{Stockage}{Storage}}\\ \bi{fichiers, bases, S3}{files, databases, S3}};
+
+  % pipeline
+  \node[dataset] (raw) at (-60, -31) {raw\_data};
+  \node[box, text width=21mm] (first) at (-29, -31) {\bi{nœud}{node}\\ {\ttfamily\scriptsize preprocess()}};
+  \node[dataset] (clean) at (2, -31) {clean\_data};
+  \node[box, text width=21mm] (second) at (33, -31) {\bi{nœud}{node}\\ {\ttfamily\scriptsize train()}};
+  \node[dataset] (model) at (62, -31) {model};
+  \begin{scope}[on background layer]
+    \node[group, fit=(raw) (first) (clean) (second) (model)] (pipeline) {};
+  \end{scope}
+  \node[group title, anchor=north west] at ([yshift=-1.5mm]pipeline.south west) {PIPELINE};
+
+  % runner
+  \node[box muted] (runner) at (2, -54)
+    {{\ttfamily\scriptsize kedro run}\enspace\bi{exécute les nœuds dans l'ordre\\ déduit de leurs entrées et de leurs sorties}{runs the nodes in the order\\ derived from their inputs and outputs}};
+
+  \draw[flow] (conf) -- node[edge label, above] {\bi{décrit}{describes}} (catalog);
+  \draw[flow, <->] (catalog) -- node[edge label, above] {\bi{lit, écrit}{reads, writes}} (storage);
+  \draw[flow strong] (raw) -- (first);
+  \draw[flow strong] (first) -- (clean);
+  \draw[flow strong] (clean) -- (second);
+  \draw[flow strong] (second) -- (model);
+  \draw[flow dashed, <->] (catalog.south west) -- (raw.north);
+  \draw[flow dashed, <->] (catalog.south) -- node[edge label] {\bi{charge et enregistre par nom}{loads and saves by name}} (clean.north);
+  \draw[flow dashed, <->] (catalog.south east) -- (model.north);
+  \draw[flow] (runner.north) -- (runner.north |- pipeline.south);
+\end{tikzpicture}

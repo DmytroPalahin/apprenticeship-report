@@ -1,0 +1,55 @@
+% What the user sees: the two extensions of the semester in the status bar of the editor.
+% Schematic view with example values; it replaces two photographs of the screen.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % --- editor window --------------------------------------------------------
+  \begin{scope}
+    \clip[rounded corners=2pt] (0, 0) rectangle (150, 33);
+    \fill[white] (0, 0) rectangle (150, 33);
+    \fill[aprsurface] (0, 28) rectangle (150, 33);          % title bar
+    \fill[aprsurface] (0, 5) rectangle (31, 28);            % explorer
+    \fill[aprtheme] (0, 0) rectangle (150, 5);              % status bar
+  \end{scope}
+  \draw[draw=aprline, line width=0.6pt, rounded corners=2pt] (0, 0) rectangle (150, 33);
+  \draw[draw=aprline, line width=0.4pt] (0, 28) -- (150, 28) (31, 5) -- (31, 28);
+
+  \foreach \x in {3.5, 6.5, 9.5} {\fill[aprline] (\x, 30.5) circle (0.8);}
+  \node[note text, anchor=west] at (13, 30.5)
+    {code-server \textendash{} \bi{VS Code dans le navigateur}{VS Code in the browser}};
+
+  % explorer and editor: grey bars standing for files and lines of code
+  \foreach \y/\w in {24.5/17, 21.5/12, 18.5/20, 15.5/14, 12.5/18, 9.5/10} {
+    \fill[aprline] (4, \y) rectangle ++(\w, 1);
+  }
+  \foreach \y/\x/\w in {24.5/36/38, 21.5/36/62, 18.5/41/47, 15.5/41/70, 12.5/41/29, 9.5/36/52} {
+    \fill[aprline!65] (\x, \y) rectangle ++(\w, 1);
+  }
+
+  % items of the status bar
+  \foreach \x/\w in {3/17, 22/33, 57/16} {
+    \fill[white, opacity=.85, rounded corners=.6pt] (\x, 1.6) rectangle ++(\w, 1.8);
+  }
+  \fill[white, opacity=.85, rounded corners=.6pt] (112, 1.6) rectangle ++(35, 1.8);
+  \coordinate (resources) at (38, 0);
+  \coordinate (session) at (129.5, 0);
+
+  % --- zoom on the two groups of indicators -----------------------------------
+  \node[box, anchor=north, text width=68mm, align=left, inner sep=7pt] (monitoring) at (38, -9)
+    {\textbf{user-resource-monitoring}\\[3pt]
+     {\ttfamily\scriptsize
+      \makebox[1.7em][l]{\faIcon{hdd}}\makebox[3.7em][l]{Disk:}12.3\% | 45.2\%\\
+      \makebox[1.7em][l]{\faIcon{memory}}\makebox[3.7em][l]{RAM:}108.5/160.0 GB - 8.52\% | 67.85\%\\
+      \makebox[1.7em][l]{\faIcon{microchip}}\makebox[3.7em][l]{CPU:}3.1\% | 37.5\%}\\[3pt]
+     {\scriptsize\color{aprmuted}\bi{ma consommation | celle de tout le serveur}
+                                   {my usage | that of the whole server}}};
+
+  \node[box accent, anchor=north, text width=58mm, align=left, inner sep=7pt] (management) at (118, -9)
+    {\textbf{session-management}\\[3pt]
+     {\ttfamily\scriptsize \makebox[1.7em][l]{\faIcon{server}}mlops - worker3 | Time left: 18h 42m}\\[3pt]
+     {\scriptsize\color{aprmuted}\bi{serveur, worker et temps restant\\ avant le nettoyage automatique}
+                                   {server, worker and time left\\ before the automatic cleanup}}};
+
+  \draw[link, dashed] (resources) -- (resources |- monitoring.north);
+  \draw[link, dashed] (session) -- (session |- management.north);
+  \node[group title, anchor=south west] at (0, 33.8) {\bi{ÉDITEUR}{EDITOR}};
+  \node[group title, anchor=north east] at (150, -1) {\bi{BARRE D'ÉTAT}{STATUS BAR}};
+\end{tikzpicture}

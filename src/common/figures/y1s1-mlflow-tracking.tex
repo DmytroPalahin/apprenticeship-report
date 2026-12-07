@@ -1,0 +1,22 @@
+% The experiment tracking loop with MLflow: every run of the training code is recorded,
+% runs are compared in the web interface, and the model that is kept goes to the registry.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \node[box, text width=30mm, minimum height=17mm] (code) at (-58, 0)
+    {\textbf{\bi{Code d'entraînement}{Training code}}\\ \bi{pipeline Kedro}{Kedro pipeline}};
+  \node[box strong, text width=41mm, minimum height=19mm] (tracking) at (0, 0)
+    {MLflow Tracking\\[1pt]
+     {\mdseries\scriptsize \bi{une exécution = paramètres,\\ métriques, artefacts, version du code}{one run = parameters,\\ metrics, artefacts, code version}}};
+  \node[box, text width=30mm, minimum height=17mm] (ui) at (58, 0)
+    {\textbf{\bi{Interface web}{Web interface}}\\ \bi{comparer\\ les exécutions}{compare\\ the runs}};
+  \node[decision] (keep) at (58, -27) {\bi{modèle\\ retenu ?}{model\\ kept?}};
+  \node[box good, text width=30mm] (registry) at (58, -53)
+    {\textbf{Model Registry}\\ \bi{versions du modèle}{versions of the model}};
+
+  \draw[flow strong] (code) -- node[edge label, above] {\bi{enregistre}{logs}} (tracking);
+  \draw[flow strong] (tracking) -- node[edge label, above] {\bi{alimente}{feeds}} (ui);
+  \draw[flow] (ui) -- (keep);
+  \draw[flow] (keep) -- node[edge label, right] {\bi{oui}{yes}} (registry);
+  \draw[flow dashed] (keep.west) -| (code.south);
+  \node[edge label, anchor=south] at (0, -27)
+    {\bi{non : ajuster le code ou les paramètres, puis relancer}{no: adjust the code or the parameters, then run again}};
+\end{tikzpicture}

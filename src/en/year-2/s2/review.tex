@@ -1,0 +1,75 @@
+\section{Semester review}\label{sec:y2s2-review}
+
+Three missions, three deliverables, and the same move repeated three times: start from a need of the team, compare the possible solutions, deliver a tool that others can use, then explain it. This review comes back to what was delivered, to the skills these missions advanced and to what they left open as the third year approached.
+
+\subsection{What was delivered}
+
+\begin{keyfigures}
+  \keyfigure{3}{missions carried out from end to end, in two to three weeks each}
+  \keyfigure{500+ GB}{of SAS data sets transferred to AWS S3}
+  \keyfigure{≈ ×10}{analysis speed of Python code with Ruff}
+\end{keyfigures}
+
+\Cref{tab:y2s2-deliverables} sets side by side, for each mission, what the team received and what remained to be done at the end of the semester. This second column counts as much as the first: none of the three missions claimed to close its subject, and each one named its limits.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Deliverables of the semester and points left open.}\label{tab:y2s2-deliverables}
+  \begin{tabularx}{\linewidth}{@{}P{36mm}LL@{}}
+    \toprule
+    \hd{Mission} & \hd{What the team received} & \hd{What remained open} \\
+    \midrule
+    Transfer from SMB to AWS S3 (\cref{mis:y2s2-smb-to-s3})
+      & A measured comparison of five transfer methods; a streaming script, documented and tested.
+      & Integration into a CI/CD pipeline or a scheduled run. \\
+    Ruff and BasedPyright (\cref{mis:y2s2-ruff-basedpyright})
+      & Two extensions deployed and configured; rules centralised in \file{pyproject.toml}; an illustrated guide and a demonstration.
+      & Harmonisation of the rules and roll-out to all Python projects. \\
+    Credentials management interface (\cref{mis:y2s2-credentials-interface})
+      & A single web interface, a Flask application and encrypted storage.
+      & A relational database, roles, access logging, stronger authentication. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Skills developed}
+
+Each mission advanced a different skill of the Sup Galilée framework, all three moving from the \enquote{introduction} level to the \enquote{working knowledge} level (\cref{tab:y2s2-skills}). Each one also found support in the year's courses.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Skills of the framework worked on during the semester, according to the liaison sheets.}\label{tab:y2s2-skills}
+  \begin{tabularx}{\linewidth}{@{}P{50mm}P{36mm}L@{}}
+    \toprule
+    \hd{Skill} & \hd{Mission} & \hd{Related courses} \\
+    \midrule
+    C3.3 Integration and deployment of an IT solution
+      & Transfer from SMB to AWS S3
+      & Use of Python libraries; distributed architectures and cloud computing. \\
+    C4.1 Administration of computer systems and networks
+      & Ruff and BasedPyright
+      & Configuration management (Python, VS Code); system administration. \\
+    C2.2 Design and development of application solutions
+      & Credentials management interface
+      & Web development (HTML, JavaScript); full-stack tutored project; database design. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Beyond these three rows, the semester strengthened my technical foundations: development in Python, the configuration of a working environment, the management of \glslink{vscode_extension}{VS Code extensions} and information security. It also sharpened the profile I was aiming for, that of a data and \glslink{mlops}{MLOps} engineer able to answer concrete problems with robust, secure and well-documented solutions. The summer period, devoted to the callbot, worked on two other skills, information processing (C3.2) and team communication (C0.3); they are described with the corresponding mission (\cref{mis:y3s1-callbot-evaluation}).
+
+\subsection{Difficulties and lessons}
+
+The difficulty common to the three missions lay in their format. Each subject belonged to a field I knew little about, transfers of large files, the configuration of code analysis tools, the security of a web application, and yet I had to deliver in two or three weeks. Three working habits came out of it.
+
+\begin{itemize}
+  \item \textbf{Measure before choosing.} The comparison of the transfer methods ruled out the solution that was most attractive on paper, and it was an observed gain in speed that justified the change of linter. A simple measurement is worth more than a conviction.
+  \item \textbf{Delivering also means explaining.} A documented script, an illustrated guide, a demonstration, trials with users: in all three cases, the support given around the tool counted as much as the code.
+  \item \textbf{Aim for what is needed, and say what is missing.} A prototype delivered quickly, with known and named limits, makes it possible to gather feedback and decide what comes next. The CSV files of the interface are the example: sufficient to get started, explicitly provisional.
+\end{itemize}
+
+\subsection{Towards the third year}
+
+At the end of the semester, three avenues were open. The first concerned code quality: rolling Ruff and BasedPyright out to all Python projects, with harmonised rules and a configuration centralised in \file{pyproject.toml}. The second concerned the credentials management interface, to be backed by a secure database, with role management, access logging and multi-factor authentication. The third, still at the stage of an idea, imagined a unified portal that would bring together the internal tools, file transfer, secrets management, documentation and extensions, in an interface adapted to each technical user.
+
+The second avenue was taken up in the very next semester, with the evolution of the interface (\cref{mis:y3s1-credentials-evolution}). The third year, for its part, opened with the evaluation of the callbot begun during the summer (\cref{mis:y3s1-callbot-evaluation}) and with a return to the development of extensions for the platform (\cref{mis:y3s1-remote-servers-extension}).

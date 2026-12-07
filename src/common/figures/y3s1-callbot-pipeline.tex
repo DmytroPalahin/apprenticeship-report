@@ -1,0 +1,59 @@
+% Analysis pipeline of the callbot evaluation: two sources, five steps, and the global check
+% that compares the distributions of call reasons without matching the calls.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % second line of a node: smaller and muted (local to this picture)
+  \def\subline{\aprheadfont\scriptsize\color{aprmuted}}
+  \tikzset{
+    stage/.style={box, text width=22mm, minimum height=19mm,
+      execute at begin node={\hyphenpenalty 10000 \exhyphenpenalty 10000\relax}},
+  }
+
+  % --- sources -------------------------------------------------------------------
+  \node[store, text width=20mm] (bot) at (0, 12)
+    {\textbf{\bi{Détections du callbot}{Callbot detections}}};
+  \node[store, text width=20mm] (ref) at (0, -12)
+    {\textbf{\bi{Saisies des conseillers}{Advisors' records}}};
+
+  % --- steps ---------------------------------------------------------------------
+  \node[stage] (explore) at (33, 0)
+    {\textbf{\bi{Explorer}{Explore}}\\[1pt]
+     {\subline\bi{période commune, segments, identifiants manquants}
+             {common period, segments, missing identifiers}}};
+  \node[stage] (match) at (64.5, 0)
+    {\textbf{\bi{Apparier}{Match}}\\[1pt]
+     {\subline\bi{même client, horodatages proches}
+             {same customer, close timestamps}}};
+  \node[stage, box strong] (compare) at (96, 0)
+    {\bi{Comparer}{Compare}\\[1pt]
+     {\normalfont\aprheadfont\scriptsize\bi{matrice de confusion, taux de reconnaissance}
+                                           {confusion matrix, recognition rate}}};
+  \node[stage] (report) at (127.5, 0)
+    {\textbf{\bi{Restituer}{Report}}\\[1pt]
+     {\subline\bi{présentation de synthèse, recommandations}
+             {summary presentation, recommendations}}};
+  \node[stage, box accent] (explain) at (96, -29)
+    {\textbf{\bi{Expliquer}{Explain}}\\[1pt]
+     {\subline\bi{arbre de décision sur les erreurs}{decision tree on the errors}}};
+
+  \node[step number] at (explore.north west) {1};
+  \node[step number] at (match.north west) {2};
+  \node[step number] at (compare.north west) {3};
+  \node[step number] at (explain.north west) {4};
+  \node[step number] at (report.north west) {5};
+
+  % --- flows ---------------------------------------------------------------------
+  \draw[flow] (bot.east) -- ([yshift=3mm]explore.west);
+  \draw[flow] (ref.east) -- ([yshift=-3mm]explore.west);
+  \draw[flow strong] (explore) -- (match);
+  \draw[flow strong] (match) -- (compare);
+  \draw[flow strong] (compare) -- (report);
+  \draw[flow] (compare) -- (explain);
+  \draw[flow] (explain.east) -| (report.south);
+
+  % global check: the distributions of the two sources, without matching
+  \draw[flow dashed] (explore.north) -- ++(0, 8) -|
+    node[edge label, pos=0.25, above, align=center]
+      {\bi{contrôle global, sans appariement : distributions des motifs comparées}
+          {global check, without matching: distributions of call reasons compared}}
+    (compare.north);
+\end{tikzpicture}

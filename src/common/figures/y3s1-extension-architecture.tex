@@ -1,0 +1,68 @@
+% First version of the remote-servers extension: what it reads on the remote server,
+% what its modules compute, and where the result shows in VS Code.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  % second line of a node: smaller and muted (local to this picture)
+  \def\subline{\aprheadfont\scriptsize\color{aprmuted}}
+  \tikzset{
+    every node/.append style={execute at begin node={\hyphenpenalty 10000 \exhyphenpenalty 10000\relax}},
+    src/.style={box muted, text width=31mm, minimum height=11mm},
+    mod/.style={box, text width=35mm, minimum height=11mm},
+    ui/.style={box muted, text width=31mm},
+  }
+
+  % --- remote server -------------------------------------------------------------
+  \node[src] (ssh) at (19, 0)
+    {\textbf{\bi{Connexion SSH}{SSH connection}}\\[1pt]
+     {\subline\bi{serveur de la session}{server of the session}}};
+  \node[src] (gpu) at (19, -16)
+    {\textbf{\bi{Mémoire GPU}{GPU memory}}\\[1pt]
+     {\subline\bi{sur les serveurs équipés}{on the servers that have one}}};
+  \node[src] (cleanup) at (19, -32)
+    {\textbf{\bi{Nettoyage automatique}{Automatic cleanup}}\\[1pt]
+     {\subline\bi{prochaine échéance}{next occurrence}}};
+
+  % --- extension -----------------------------------------------------------------
+  \node[mod] (detect) at (74, 0)
+    {\textbf{\bi{Détection du serveur actif}{Active server detection}}};
+  \node[mod] (mem) at (74, -16)
+    {\textbf{\bi{Suivi de la mémoire GPU}{GPU memory monitoring}}};
+  \node[mod] (left) at (74, -32)
+    {\textbf{\bi{Temps restant}{Time left}}\\[1pt]
+     {\subline\bi{avant le prochain nettoyage}{before the next cleanup}}};
+  \node[mod, box accent] (alert) at (74, -48)
+    {\textbf{\bi{Seuils d'alerte}{Alert thresholds}}\\[1pt]
+     {\subline\bi{2 h, puis 30 min avant l'échéance}{2 h, then 30 min before it}}};
+
+  % --- VS Code -------------------------------------------------------------------
+  \node[ui, minimum height=43mm] (bar) at (129, -16)
+    {\textbf{\bi{Barre d'état}{Status bar}}\\[2pt]
+     {\subline\bi{nom du serveur,\\ mémoire GPU,\\ temps restant}{server name,\\ GPU memory,\\ time left}}\\[3pt]
+     {\subline\bi{couleurs et icônes selon l'état}{colours and icons follow the state}}};
+  \node[ui, minimum height=11mm] (toast) at (129, -48)
+    {\textbf{Notifications}\\[1pt] {\subline\bi{alerte, puis rappel}{warning, then reminder}}};
+
+  % --- groups --------------------------------------------------------------------
+  \begin{scope}[on background layer]
+    \node[group, fit=(ssh) (cleanup) (gpu)] (server) {};
+    \node[group, fit=(detect) (left) (mem) (alert)] (extension) {};
+    \node[group, fit=(bar) (toast)] (vscode) {};
+  \end{scope}
+  \node[group title, anchor=south west] at (server.north west) {\bi{SERVEUR DISTANT}{REMOTE SERVER}};
+  \node[group title, anchor=south west] at (extension.north west)
+    {\bi{EXTENSION (TYPESCRIPT)}{EXTENSION (TYPESCRIPT)}};
+  \node[group title, anchor=south west] at (vscode.north west)
+    {\bi{INTERFACE DE VS CODE}{VS CODE INTERFACE}};
+
+  % --- flows ---------------------------------------------------------------------
+  \draw[flow] (ssh) -- (detect);
+  \draw[flow] (gpu) -- (mem);
+  \draw[flow] (cleanup) -- (left);
+  \draw[flow] (left) -- (alert);
+  \draw[flow strong] (detect.east) -- (detect.east -| bar.west);
+  \draw[flow strong] (mem.east) -- (mem.east -| bar.west);
+  \draw[flow strong] (left.east) -- (left.east -| bar.west);
+  \draw[flow strong] (alert) -- (toast);
+
+  \node[note text, anchor=north] at ([yshift=-2.5mm]extension.south)
+    {\bi{mis à jour à chaque changement d'environnement}{refreshed at every change of environment}};
+\end{tikzpicture}

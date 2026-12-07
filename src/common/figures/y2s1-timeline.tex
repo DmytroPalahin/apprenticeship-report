@@ -1,0 +1,42 @@
+% The three company periods of the semester and the time each mission took in them.
+% Durations are those of the liaison sheets; no bar is drawn to scale on purpose.
+\begin{tikzpicture}[apr, x=1mm, y=1mm]
+  \tikzset{
+    period box/.style={box strong, text width=30mm, minimum height=12mm, inner ysep=3pt},
+    cell box/.style={box, text width=30mm, minimum height=8.5mm, inner ysep=3pt},
+    row label/.style={anchor=east, align=right, text width=34mm, inner sep=0pt},
+  }
+
+  % company periods
+  \node[period box] (p1) at (18, 0)
+    {\bi{Été 2024}{Summer 2024}\\ {\mdseries\scriptsize\bi{21 juin -- 30 août}{21 June -- 30 August}}};
+  \node[period box] (p2) at (57, 0)
+    {\bi{Octobre 2024}{October 2024}\\ {\mdseries\scriptsize\bi{7 -- 31 octobre}{7 -- 31 October}}};
+  \node[period box] (p3) at (96, 0)
+    {\bi{Fin d'année}{Year end}\\ {\mdseries\scriptsize\bi{9 décembre -- 3 janvier}{9 December -- 3 January}}};
+  \draw[flow] (p1) -- (p2);
+  \draw[flow] (p2) -- (p3);
+
+  % row separators
+  \foreach \y in {-9.5, -21.5, -33.5, -45.5} {
+    \draw[aprline, line width=0.4pt] (-37, \y) -- (113.2, \y);
+  }
+
+  % platform upgrade
+  \node[row label] at (-3, -15.5) {\bi{Mise à jour\\ de la plateforme}{Platform upgrade}};
+  \node[cell box] at (18, -15.5) {\bi{2 à 3 semaines}{2 to 3 weeks}};
+  \node[cell box] at (57, -15.5) {\bi{7 à 10 jours}{7 to 10 days}};
+
+  % SAS connection
+  \node[row label] at (-3, -27.5) {\bi{Connexion SAS\\ dans VS Code}{SAS connection\\ in VS Code}};
+  \node[cell box] at (18, -27.5) {\bi{2 à 3 semaines}{2 to 3 weeks}};
+  \node[cell box] at (57, -27.5) {\bi{documentation, démonstration}{documentation, demo}};
+
+  % callbot
+  \node[row label] at (-3, -39.5) {\bi{Performances du callbot}{Callbot performance}};
+  \node[cell box] at (96, -39.5) {\bi{1,5 à 2 semaines}{1.5 to 2 weeks}};
+
+  % side activity, continued the following semester
+  \node[row label, text=aprmuted] at (-3, -51.5) {\bi{Page des identifiants}{Credentials page}};
+  \node[cell box, box muted, text width=30mm, minimum height=8.5mm] at (57, -51.5) {\bi{7 jours}{7 days}};
+\end{tikzpicture}
