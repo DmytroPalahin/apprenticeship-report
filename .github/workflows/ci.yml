@@ -49,26 +49,21 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Install dependencies
-        run: uv sync
+      - name: Pre-commit hooks, on every file
+        env:
+          SKIP: ruff-check,ruff-format,ty,pytest,report-sources # run by the two steps below
+          # with a token, zizmor also asks GitHub: a known vulnerability in an action, a
+          # commit hash that is not of the repository of the action
+          GH_TOKEN: ${{ github.token }}
+        run: uv run pre-commit run --all-files --show-diff-on-failure
 
-      - name: Check the sources of the report (structure, references, style)
+      - name: Sources of the report (structure, references, style)
         run: make lint
 
-      - name: Lint and test the scripts
-        run: make test
+      - name: Lint, formatting, types and unit tests of the scripts
         env:
-          # findings show up as annotations on the changed lines
-          RUFF_OUTPUT_FORMAT: github
-
-      - name: Restore the pre-commit hook environments
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
-
-      - name: Run the pre-commit hooks on every file
-        run: make hooks
+          RUFF_OUTPUT_FORMAT: github # findings show up as annotations on the changed lines
+        run: make test
 
   # ───────────────────────────────────────────────────────────────────────────
   # JOB 2 — build and check each edition (FR / EN in parallel)
