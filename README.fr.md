@@ -93,8 +93,12 @@ Le rapport est aussi un projet d'ingénierie, et il est construit comme tel.
   glossaire inutilisée, une ligne qui déborde, une traduction manquante, un nom qui ne devrait
   pas être publié : chacun fait échouer une commande, en local comme dans la CI.
 - **Une fabrication reproductible.** Les polices viennent de TeX Live, les outils Python sont
-  figés dans `uv.lock`, les GitHub Actions sont épinglées par commit et mises à jour par
-  Dependabot.
+  figés dans `uv.lock`, les GitHub Actions sont épinglées par commit et l'image TeX Live de la
+  CI par empreinte ; Dependabot propose les mises à jour.
+- **Un historique protégé.** Chaque changement part d'une issue et arrive par une pull
+  request ; `main` n'accepte que des commits signés dont la vérification **CI** a réussi, et
+  une étiquette de version n'est jamais déplacée. Les règles sont des fichiers du dépôt
+  ([`.github/rulesets/`](.github/rulesets)), envoyés à GitHub avec `gh`.
 - **Des sources, pas des produits.** Les PDF sont fabriqués par la CI et publiés avec les
   versions ; rien de généré n'est versionné.
 
@@ -134,7 +138,7 @@ La documentation du dépôt est rédigée en anglais.
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | comment les sources deviennent deux PDF contrôlés, la classe de document, les choix de conception |
 | [docs/authoring-guide.md](docs/authoring-guide.md) | trame d'une mission, commandes de la classe, figures, glossaire, règles de rédaction et de confidentialité |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | installation, commandes, automatisation, messages de commit, versions, dépannage |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | installation, commandes, automatisation, règles des branches, réglages de sécurité, dépendances, messages de commit, versions, dépannage |
 | [CHANGELOG.md](CHANGELOG.md) | les changements, version par version |
 
 ---

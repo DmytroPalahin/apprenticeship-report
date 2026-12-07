@@ -96,7 +96,12 @@ The report is also an engineering project, and it is built like one.
   lines, a missing translation, a name that should not be published: each fails a command,
   locally and in CI.
 - **Reproducible builds.** Fonts come from TeX Live, Python tools are pinned in `uv.lock`,
-  GitHub Actions are pinned by commit and kept up to date by Dependabot.
+  GitHub Actions by commit and the TeX Live image of CI by digest; Dependabot proposes the
+  updates.
+- **A protected history.** Every change starts with an issue and arrives through a pull
+  request; `main` only takes signed commits whose **CI** check passed, and a release tag is
+  never moved. The rules are files of the repository
+  ([`.github/rulesets/`](.github/rulesets)), sent to GitHub with `gh`.
 - **Sources, not products.** PDFs are built by CI and published as release assets; nothing
   generated is committed.
 
@@ -137,8 +142,8 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 | `make verify` | checks the log and the PDF of the last build |
 | `make check` | `lint`, `test`, a fresh `build` and `verify`: what CI runs |
 | `make links` | requests every URL of the report |
-| `make test` | lints and tests the Python scripts |
-| `make hooks` | runs the pre-commit hooks on every file |
+| `make test` | checks the Python scripts: lint, formatting, types, unit tests |
+| `make hooks` | installs the pre-commit hooks, then runs them on every file |
 | `make stats` | size of the report: missions, figures, listings, words |
 | `make preview` | regenerates the page previews of this README |
 | `make help` | lists the commands and their options |
@@ -167,7 +172,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 ├── scripts/                            checks of the sources and of the PDFs (Python)
 ├── tests/                              unit tests of the scripts
 ├── docs/                               architecture, authoring guide, previews
-├── .github/                            CI, release and link workflows, Dependabot, templates
+├── .github/                            workflows, rulesets of main and of the tags, Dependabot
 ├── Makefile                            every command, the same locally and in CI
 └── pyproject.toml, uv.lock             Python tools and their pinned versions
 ```
@@ -183,7 +188,9 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 | [`check_style.py`](scripts/check_style.py) | no manual layout, no leftover marker; no person's name outside the acknowledgements, no e-mail address, no internal URL |
 | [`check_build.py`](scripts/check_build.py) | no undefined reference, missing character or overfull line in the log; metadata, embedded fonts and extractable text in the PDF |
 | [`check_links.py`](scripts/check_links.py) | every URL of the bibliography and of the text still answers |
-| Ruff, pytest | the scripts themselves: formatted, linted, and covered by more than 200 unit tests |
+| Ruff, ty, pytest | the scripts themselves: formatted, linted, type-checked, and covered by more than 200 unit tests |
+| actionlint, zizmor | the workflows: their syntax, the shell of their steps, their security (permissions, pinned actions and images, no cache in a release build) |
+| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens |
 
 ---
 
@@ -191,10 +198,15 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 
 | Workflow | When | What |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) | every push to `main`, every pull request | sources and scripts (`make lint`, `make test`, `make hooks`), then one build per edition in the TeX Live image (`make build`, `make verify`), with the PDF attached to the run |
-| [Release](.github/workflows/release.yml) | a tag `vX.Y.Z` | the jobs of CI, then a GitHub release with both PDFs and the notes of that version |
-| [Links](.github/workflows/links.yml) | twice a month | `make links` |
-| [Dependabot](.github/dependabot.yml) | weekly | grouped updates of the Python packages, the GitHub Actions and the pre-commit hooks |
+| [Build & Release](.github/workflows/ci.yml) | every pull request, every push to `main` | **Sources and scripts**: the hooks on every file, `make lint`, `make test`; **Build**, once per edition in the TeX Live image: `make build`, `make verify`, the PDF attached to the run; **CI**: one result for the whole run, the check `main` requires |
+| | a tag `vX.Y.Z` | the same jobs, then **Release**: a GitHub release with both PDFs and the notes of that version |
+| [Links](.github/workflows/links.yml) | the 1st and the 15th of the month | `make links` |
+| [Dependabot](.github/dependabot.yml) | the 1st and the 15th of the month | grouped updates of the GitHub Actions, the Python packages and the pre-commit hooks |
+
+`main` is protected by two [rulesets](.github/rulesets): pull requests only, signed commits, a
+passing **CI** check on an up-to-date branch; release tags are never moved or deleted.
+[CONTRIBUTING.md](CONTRIBUTING.md#-branch-and-tag-rules) describes the rules, the security
+settings and the path of a change.
 
 The download buttons at the top point to the files of the latest release.
 
@@ -206,7 +218,7 @@ The download buttons at the top point to the files of the latest release.
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | how sources become two checked PDFs, the document class, the design decisions |
 | [docs/authoring-guide.md](docs/authoring-guide.md) | structure of a mission, commands of the class, figures, glossary, writing and confidentiality rules |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | setup, commands, automation, commit messages, releases, troubleshooting |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | setup, commands, automation, branch rules, security settings, dependencies, commit messages, releases, troubleshooting |
 | [CHANGELOG.md](CHANGELOG.md) | what changed, version by version |
 
 ---
