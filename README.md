@@ -48,6 +48,12 @@ Sup Galilée engineering degree (2026) · nineteen missions · one LaTeX structu
 
 <sub>Pages of the French edition. Every diagram is drawn in code and shared by both editions.</sub>
 
+The card shown when a link to the repository is shared is drawn in code too, in the colours of
+the cover: [`social-preview.tex`](social-preview/social-preview.tex), 2560 × 1280 px, dark and
+light.
+
+<img src="social-preview/social-preview-dark.png" alt="Social preview of the repository, dark theme" width="640">
+
 ---
 
 ## 📖 What this is
@@ -146,6 +152,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 | `make hooks` | installs the pre-commit hooks, then runs them on every file |
 | `make stats` | size of the report: missions, figures, listings, words |
 | `make preview` | regenerates the page previews of this README |
+| `make social` | builds the social preview of the repository, dark and light |
 | `make help` | lists the commands and their options |
 
 ---
@@ -172,6 +179,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 ├── scripts/                            checks of the sources and of the PDFs (Python)
 ├── tests/                              unit tests of the scripts
 ├── docs/                               architecture, authoring guide, previews
+├── social-preview/                     card shown when the repository is shared (TikZ, PNG)
 ├── .github/                            workflows, rulesets of main and of the tags, Dependabot
 ├── Makefile                            every command, the same locally and in CI
 └── pyproject.toml, uv.lock             Python tools and their pinned versions

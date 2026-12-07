@@ -4,7 +4,7 @@ The repository has two licences, because it contains two different things.
 
 | What | Where | Licence |
 | --- | --- | --- |
-| The tooling: document class, LaTeX packages, build files, scripts, tests, workflows | `src/common/apprenticeship-report.cls`, `src/common/packages/`, `src/.latexmkrc`, `src/main.tex`, `Makefile`, `scripts/`, `tests/`, `.github/` | [MIT](./LICENSE) |
+| The tooling: document class, LaTeX packages, build files, scripts, tests, workflows, social preview | `src/common/apprenticeship-report.cls`, `src/common/packages/`, `src/.latexmkrc`, `src/main.tex`, `Makefile`, `scripts/`, `tests/`, `.github/`, `social-preview/` | [MIT](./LICENSE) |
 | The report: its text, diagrams, charts and screenshots, and the PDFs built from them | `src/fr/`, `src/en/`, `src/common/figures/`, `src/common/img/` (except `logos/`), `src/common/bibliography/`, the PDFs of the releases | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 
 ## The report: CC BY-NC-ND 4.0

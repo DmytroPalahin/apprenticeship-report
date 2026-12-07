@@ -84,6 +84,7 @@ Three ideas shape everything else:
 ├── scripts/                              checks of the sources and of the PDFs (Python, uv)
 ├── tests/                                unit tests of the scripts
 ├── docs/                                 this file, the authoring guide, README previews
+├── social-preview/                       card shown when the repository is shared (TikZ, PNG)
 ├── .github/                              workflows, rulesets of main and of the tags, Dependabot
 ├── Makefile                              every command, the same locally and in CI
 ├── pyproject.toml, uv.lock               Python tools and their pinned versions
