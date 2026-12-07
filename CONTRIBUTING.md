@@ -9,9 +9,10 @@ also the checklist I use myself.
 - [Command reference](#-command-reference)
 - [Changing the report](#-changing-the-report)
 - [Automation](#-automation)
+- [Branch and tag rules](#-branch-and-tag-rules)
+- [Security settings](#-security-settings)
 - [Dependencies](#-dependencies)
 - [Commit messages](#-commit-messages)
-- [Branches and pull requests](#-branches-and-pull-requests)
 - [Changelog and releases](#-changelog-and-releases)
 - [Troubleshooting](#-troubleshooting)
 
@@ -162,6 +163,174 @@ Good to know:
 
 ---
 
+## 🔒 Branch and tag rules
+
+Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-other-features-in-your-repository/managing-rulesets/about-rulesets)
+of GitHub protect the repository. The files of [`.github/rulesets/`](./.github/rulesets) are the
+reference; GitHub holds a copy of each.
+
+| Ruleset | Applies to | What it enforces |
+| --- | --- | --- |
+| [`main.json`](./.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed, on a branch up to date with `main`; its commits are [signed](#signed-commits); no force push, no deletion |
+| [`release-tags.json`](./.github/rulesets/release-tags.json) | the tags `v*` | a release tag is never moved or deleted |
+
+### The path of a change
+
+A change takes the same path, whoever makes it: an issue says why, a branch holds the commits, a
+pull request runs the checks.
+
+```bash
+gh issue create                              # 1. the issue: why, the proposal, the cost
+git switch -c fix/callbot-figures            # 2. a branch, named <type>/<what>
+git commit -m "🐛 fix(figures): ..."          #    one logical change per commit
+git push -u origin fix/callbot-figures       # 3. the branch on GitHub
+gh pr create --fill                          # 4. the pull request: CI starts
+gh pr merge --merge --delete-branch          # 5. once CI is green: merge, delete the branch
+git switch main && git pull                  # 6. main, with the merge
+```
+
+- **The issue** comes first, also for my own changes: it keeps the reason of a change apart
+  from its diff. Its body has three parts: *Why* (what is wrong or missing), *Proposal* (what
+  will change) and *Cost* (what it takes, what it risks). An error in the report has its own
+  [form](./.github/ISSUE_TEMPLATE/report_error.yml).
+- **The branch** is named after the type of its commits and its purpose: `feat/english-edition`,
+  `fix/callbot-figures`, `docs/readme-preview`, `ci/protect-main`, `release/v1.1.0`.
+- **The pull request** says what changes, what the tools found and which checks ran; the line
+  `Closes #12` closes the issue when the pull request is merged. Each build job attaches its PDF
+  to the run, so the result can be read before merging.
+- `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves
+  to a branch with `git switch -c <branch>`.
+- **CI** is the last job of [`ci.yml`](./.github/workflows/ci.yml): it passes when every other
+  job of the run passed, and it is the only required check. The other jobs can be renamed or
+  split freely; `make test` checks that the ruleset and the workflow still name the same job,
+  and that the workflow runs on every pull request.
+- **CI** must be reported by GitHub Actions (`integration_id` 15368, in the file, is its
+  application): a status of the same name sent by another tool does not count.
+- The branch of a pull request must hold the last commit of `main`: **CI** has then checked
+  exactly what the merge gives. When `main` moved in the meantime, `gh pr update-branch` or the
+  button **Update branch** merges `main` into the branch, and CI runs again.
+- No approving review is required: the repository has one maintainer, and GitHub does not let
+  the author of a pull request approve it. The checks take the place of the review.
+- The owner can merge a pull request before its checks pass (bypass "for pull requests only"):
+  for an emergency, not as a habit.
+- A merge commit keeps the commits of the branch, "Squash and merge" makes one of them. "Rebase
+  and merge" is switched off: GitHub cannot sign the commits it rewrites.
+- GitHub deletes the branch of a merged pull request (setting **Automatically delete head
+  branches**).
+- A release tag that points to the wrong commit is not moved: the fix gets the next `PATCH`
+  version.
+
+### Changing a rule
+
+Edit the file, merge it, then send it to GitHub:
+
+```bash
+# the id of each ruleset
+gh api repos/DmytroPalahin/apprenticeship-report/rulesets --jq '.[] | "\(.id) \(.name)"'
+# update one
+gh api -X PUT repos/DmytroPalahin/apprenticeship-report/rulesets/<id> --input .github/rulesets/main.json
+# create it (a new repository)
+gh api -X POST repos/DmytroPalahin/apprenticeship-report/rulesets --input .github/rulesets/main.json
+```
+
+To check that GitHub still holds the rules of a file (`jq`: `brew install jq`):
+
+```bash
+# the copy of GitHub against the file: no output when they agree
+gh api repos/DmytroPalahin/apprenticeship-report/rulesets/<id> --jq '{name, target, enforcement, conditions, bypass_actors, rules}' | jq -S . | diff - <(jq -S . .github/rulesets/main.json)
+```
+
+- GitHub writes every option of a rule in its copy, the ones a file leaves out too, with their
+  default value. The files therefore list them all: a line of the comparison is then a real
+  difference.
+- The merge methods and the deletion of merged branches are settings of the repository, kept on
+  GitHub only:
+
+```bash
+# read them
+gh api repos/DmytroPalahin/apprenticeship-report --jq '{allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge}'
+# set them (a new repository)
+gh api -X PATCH repos/DmytroPalahin/apprenticeship-report -F allow_rebase_merge=false -F delete_branch_on_merge=true
+```
+
+### Signed commits
+
+`main` only takes signed commits, which GitHub shows as **Verified**. Anyone can write a name
+and an email in a commit; a signature proves that the commit comes from the holder of a key.
+
+```bash
+gpg --list-secret-keys --keyid-format=long     # 1. the key: its id follows the "/" of the line "sec"
+git config --global user.signingkey <key id>   # 2. git signs with this key
+git config --global commit.gpgsign true        # 3. every commit is signed, without -S
+gpg --armor --export <key id>                  # 4. the public key, to add on GitHub: Settings > SSH and GPG keys
+git log --format='%h %G? %s' -5                # 5. check: G is a valid signature, N is none
+```
+
+- Steps 1 to 4 are done once per machine. Without a key yet, GitHub explains how to
+  [create one](https://docs.github.com/en/authentication/managing-commit-signature-verification/generating-a-new-gpg-key);
+  an SSH key can sign as well (`gpg.format ssh`).
+- The email of the key, the `user.email` of git and a verified email of the GitHub account must
+  be the same: otherwise GitHub shows **Unverified**, and the pull request cannot be merged.
+- GitHub signs the commits it makes itself: the merge commit of a pull request, a "Squash and
+  merge", the commits of Dependabot. Step 5 shows `E` for them, since the key of GitHub is not
+  on the machine; on GitHub they are **Verified**.
+- The release tags are not signed: their ruleset protects them.
+
+---
+
+## 🔐 Security settings
+
+Six settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this
+table is their reference.
+
+| Setting | What it does | Where, in **Settings** |
+| --- | --- | --- |
+| Secret scanning | GitHub reads the repository, its history included, and opens an alert for each token or key it recognises | **Advanced Security > Secret Protection** |
+| Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
+| Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the next scheduled update | **Advanced Security > Dependabot security updates** |
+| Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
+| Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, in the job that publishes a release only | **Actions > General > Workflow permissions** |
+| Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
+
+- All six are free for a public repository. The security updates need **Dependabot alerts**, on
+  as well.
+- The `detect-private-key` hook only knows private keys; secret scanning and push protection
+  know the tokens of many services (GitHub, cloud providers, package registries).
+- A refused push never reached GitHub: remove the secret from the file,
+  `git commit --amend --all` when it is in the last commit, then push again. A secret named by
+  an alert is already public: revoke it at its service first, then remove it.
+- The rule on pinned actions repeats on GitHub what `make test` checks before the push.
+- Each workflow also declares its permissions itself (`permissions: {}` at the top of the file,
+  then what each job needs): the setting of GitHub is the safety net for a workflow that would
+  not.
+- The repository stores no secret: the workflows only use the token of their run, which expires
+  when the job ends.
+- A pull request from a fork gets a read-only token, whatever its workflow asks for. The first
+  pull request of a new contributor waits for an approval before its workflow runs: the default
+  of GitHub (**Actions > General**).
+
+To read them, and to apply them to a new repository:
+
+```bash
+# secret scanning, push protection, security updates
+gh api repos/DmytroPalahin/apprenticeship-report --jq .security_and_analysis
+# sha_pinning_required
+gh api repos/DmytroPalahin/apprenticeship-report/actions/permissions
+# the token of the workflows, pull requests by GitHub Actions
+gh api repos/DmytroPalahin/apprenticeship-report/actions/permissions/workflow
+
+# Dependabot alerts, then Dependabot security updates
+gh api -X PUT repos/DmytroPalahin/apprenticeship-report/vulnerability-alerts
+gh api -X PUT repos/DmytroPalahin/apprenticeship-report/automated-security-fixes
+# secret scanning and push protection
+gh api -X PATCH repos/DmytroPalahin/apprenticeship-report -f "security_and_analysis[secret_scanning][status]=enabled" -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
+# actions pinned to a commit, read-only token, no pull request by a workflow
+gh api -X PUT repos/DmytroPalahin/apprenticeship-report/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
+gh api -X PUT repos/DmytroPalahin/apprenticeship-report/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+```
+
+---
+
 ## 📦 Dependencies
 
 - The Python scripts are a uv project without a package (`package = false`): add or remove a
@@ -210,17 +379,6 @@ Rules:
 - The subject says what the commit does, in at most 72 characters. The body, when there is one,
   says why, and what a reader of the diff could not guess.
 - Never rewrite published history to fix a message.
-
----
-
-## 🌿 Branches and pull requests
-
-- `main` always builds; it is what the releases are cut from.
-- Work on a branch named after its purpose: `feat/english-edition`, `fix/callbot-figures`,
-  `docs/readme-preview`.
-- Open a pull request to `main`. It is merged when CI is green: the sources pass `make lint`,
-  both editions build, and `make verify` accepts their logs and PDFs. Each build job attaches
-  its PDF to the run, so the result can be read before merging.
 
 ---
 
