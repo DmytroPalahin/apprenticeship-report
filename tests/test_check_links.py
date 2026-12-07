@@ -14,9 +14,10 @@ from check_links import (
     summary,
 )
 
-KEDRO = "https://docs.kedro.org/en/stable/a%20b"
-KEDRO_IN_TEX = KEDRO.replace("%", "\\%")  # in a .tex file, a bare "%" starts a comment
-INTRODUCTION = "fr/context/introduction.tex"
+KEDRO: str = "https://docs.kedro.org/en/stable/a%20b"
+# in a .tex file, a bare "%" starts a comment
+KEDRO_IN_TEX: str = KEDRO.replace("%", "\\%")
+INTRODUCTION: str = "fr/context/introduction.tex"
 
 
 class Site:
@@ -26,12 +27,14 @@ class Site:
     """
 
     def __init__(self, *answers: int | Exception) -> None:
-        self.answers = list(answers)
+        self.answers: list[int | Exception] = list(answers)
         self.requests: list[tuple[str, str]] = []
 
     def __call__(self, method: str, url: str, _timeout: float) -> int:
         self.requests.append((method, url))
-        answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        answer: int | Exception = (
+            self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        )
         if isinstance(answer, Exception):
             raise answer
         return answer
@@ -108,7 +111,7 @@ def test_state_of_a_link(status, state):
 
 
 def test_head_is_enough_when_it_succeeds():
-    site = Site(200)
+    site: Site = Site(200)
     assert probe("https://example.org", site, 5) == 200
     assert site.methods == ["HEAD"]
 
@@ -117,7 +120,7 @@ def test_head_is_enough_when_it_succeeds():
     "head", [405, 404, 403, 500, OSError("timed out"), http.client.BadStatusLine("x")]
 )
 def test_get_follows_a_head_that_fails(head):
-    site = Site(head, 200)
+    site: Site = Site(head, 200)
     assert probe("https://example.org", site, 5) == 200
     assert site.methods == ["HEAD", "GET"]
 
@@ -128,7 +131,7 @@ def test_the_answer_to_get_is_the_last_word():
 
 
 def test_a_link_that_answers_is_requested_once():
-    site = Site(405, 404)
+    site: Site = Site(405, 404)
     assert check_url("https://example.org/gone", site, 5) == Result(
         "https://example.org/gone", "dead", 404
     )
@@ -136,12 +139,12 @@ def test_a_link_that_answers_is_requested_once():
 
 
 def test_an_unreachable_link_is_tried_a_second_time():
-    site = Site(OSError("down"), 503, 200)
+    site: Site = Site(OSError("down"), 503, 200)
     assert check_url("https://example.org", site, 5).state == "ok"
     assert site.methods == ["HEAD", "GET", "HEAD"]
 
-    down = Site(OSError("unknown host"))
-    result = check_url("https://nowhere.example", down, 5)
+    down: Site = Site(OSError("unknown host"))
+    result: Result = check_url("https://nowhere.example", down, 5)
     assert (result.state, result.status, result.detail) == (
         "unreachable",
         None,
@@ -155,12 +158,12 @@ def test_an_unreachable_link_is_tried_a_second_time():
 
 def test_each_place_of_a_bad_link_is_reported(tmp_path):
     a, b = tmp_path / "a.tex", tmp_path / "b.bib"
-    links = [
+    links: list[Link] = [
         Link("https://x.example/1", a, 3),
         Link("https://x.example/2", a, 9),
         Link("https://x.example/1", b, 4),
     ]
-    results = [
+    results: list[Result] = [
         Result("https://x.example/1", "dead", 404),
         Result("https://x.example/2", "ok", 200),
     ]
@@ -174,7 +177,7 @@ def test_each_place_of_a_bad_link_is_reported(tmp_path):
 
 
 def test_summary_counts_every_state():
-    results = [
+    results: list[Result] = [
         Result("a", "ok", 200),
         Result("b", "ok", 200),
         Result("c", "unverified", 403),
@@ -186,7 +189,7 @@ def test_summary_counts_every_state():
 
 
 def run(tree, capsys, *options: str) -> tuple[int, list[str]]:
-    status = check_links.main(["--root", str(tree.root), "--lang", "fr", *options])
+    status: int = check_links.main(["--root", str(tree.root), "--lang", "fr", *options])
     return status, capsys.readouterr().out.splitlines()
 
 
@@ -206,7 +209,7 @@ def test_offline_lists_the_links_without_any_request(tree, capsys):
 
 
 def test_every_link_answers(tree, capsys, monkeypatch):
-    site = Site(200)
+    site: Site = Site(200)
     monkeypatch.setattr(check_links, "fetch", site)
     assert run(tree, capsys) == (
         0,
@@ -248,7 +251,9 @@ def test_a_site_that_refuses_scripts_does_not_fail_the_check(tree, capsys, monke
 
 def test_an_unreachable_link_fails_only_a_strict_check(tree, capsys, monkeypatch):
     monkeypatch.setattr(check_links, "fetch", Site(OSError("timed out")))
-    line = f"src/common/bibliography/references.bib:5: unreachable (no answer): {KEDRO}"
+    line: str = (
+        f"src/common/bibliography/references.bib:5: unreachable (no answer): {KEDRO}"
+    )
     assert run(tree, capsys) == (
         0,
         [line, "ok: 1 link: 0 ok, 0 unverified, 1 unreachable, 0 dead"],

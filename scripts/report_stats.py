@@ -28,7 +28,7 @@ Exit status: 0; 2 when the sources are not found.
 """
 
 import argparse
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import astuple, dataclass, field
 import re
 
@@ -36,6 +36,7 @@ from texsource import (
     CITATION_COMMANDS,
     LANGUAGES,
     REFERENCE_COMMANDS,
+    Command,
     SourceError,
     add_root_argument,
     citations,
@@ -48,7 +49,7 @@ from texsource import (
     read_tex,
 )
 
-COLUMNS = (
+COLUMNS: tuple[str, ...] = (
     "Missions",
     "Figures",
     "Tables",
@@ -57,16 +58,16 @@ COLUMNS = (
     "Citations",
     "Words",
 )
-TABLE_ENVIRONMENTS = ("table", "longtable", "xltabular")
+TABLE_ENVIRONMENTS: tuple[str, ...] = ("table", "longtable", "xltabular")
 # Commands that start a part or a chapter, with their number of arguments.
-PART = "reportpart"
+PART: str = "reportpart"
 HEADINGS: dict[str, int] = {PART: 4, "chapter": 1, "addchap": 1}
 # Title of the row for what stands before the first \reportpart.
-FRONT_MATTER = "Front matter"
+FRONT_MATTER: str = "Front matter"
 
 # What a reader sees of a command: its number of arguments and those that are text.
 # A command that is not listed here shows all its arguments.
-NOT_TEXT = (
+NOT_TEXT: tuple[str, ...] = (
     "label",
     "input",
     "includegraphics",
@@ -94,11 +95,14 @@ ENVIRONMENT_TEXT: dict[str, tuple[int, tuple[int, ...]]] = {
     "minipage": (1, ()),
     "codeblock": (3, (1,)),
 }
-ENVIRONMENT_MARKUP = re.compile(r"\\(?:begin|end)\{[^{}]*\}(?:\[[^\]]*\])?")
-CARD_KEY = re.compile(r"\b[a-z]+\s*=\s*(?=\{)")  # "period = {...}" in a \missioncard
-COMMAND_NAME = re.compile(r"\\[A-Za-z@]+\*?")
-ESCAPED = re.compile(r"\\(.)")  # \% \& \_ \#
-SEPARATORS = re.compile(
+ENVIRONMENT_MARKUP: re.Pattern[str] = re.compile(
+    r"\\(?:begin|end)\{[^{}]*\}(?:\[[^\]]*\])?"
+)
+# "period = {...}" in a \missioncard
+CARD_KEY: re.Pattern[str] = re.compile(r"\b[a-z]+\s*=\s*(?=\{)")
+COMMAND_NAME: re.Pattern[str] = re.compile(r"\\[A-Za-z@]+\*?")
+ESCAPED: re.Pattern[str] = re.compile(r"\\(.)")  # \% \& \_ \#
+SEPARATORS: re.Pattern[str] = re.compile(
     r"[\[\]$&~]"
 )  # of optional arguments, formulas, cells and words
 
@@ -108,8 +112,8 @@ SEPARATORS = re.compile(
 
 def _replace(text: str, spans: list[tuple[int, int, str]]) -> str:
     """Replace each ``(start, end, replacement)``; a span inside another one is skipped."""
-    pieces = []
-    done = 0
+    pieces: list[str] = []
+    done: int = 0
     for start, end, replacement in sorted(spans):
         if start >= done:
             pieces += [text[done:start], replacement or " "]
@@ -119,10 +123,10 @@ def _replace(text: str, spans: list[tuple[int, int, str]]) -> str:
 
 def _reduce(code: str) -> str:
     """Replace the outermost commands of COMMAND_TEXT and ENVIRONMENT_TEXT by their text."""
-    spans = []
+    spans: list[tuple[int, int, str]] = []
     for name, (count, kept) in COMMAND_TEXT.items():
         for command in find_commands(code, name, count):
-            shown = " ".join(command.arguments[index] for index in kept)
+            shown: str = " ".join(command.arguments[index] for index in kept)
             spans.append((command.start, command.end, shown))
     for name, (count, kept) in ENVIRONMENT_TEXT.items():
         for command in find_environments(code, name, count):
@@ -135,7 +139,7 @@ def plain_text(code: str) -> str:
     """``code`` (without comments and listings) as a reader sees it, approximately."""
     while (reduced := _reduce(code)) != code:  # a command may stand inside another one
         code = reduced
-    text = ENVIRONMENT_MARKUP.sub(" ", code)
+    text: str = ENVIRONMENT_MARKUP.sub(" ", code)
     text = CARD_KEY.sub(" ", text)
     text = text.replace("\\\\", " ").replace("\\,", "")
     text = COMMAND_NAME.sub(" ", text)
@@ -218,10 +222,10 @@ def outline(codes: Iterable[str]) -> list[Part]:
     \\addchap{<title>} a chapter; what follows, up to the next of them, is counted there,
     from one file to the next.
     """
-    parts = [Part(FRONT_MATTER)]
+    parts: list[Part] = [Part(FRONT_MATTER)]
     for code in codes:
-        headings = find_all(code, HEADINGS)
-        cuts = [*(heading.start for heading in headings), len(code)]
+        headings: list[Command] = find_all(code, HEADINGS)
+        cuts: list[int] = [*(heading.start for heading in headings), len(code)]
         _add(parts[-1], count(code[: cuts[0]]))
         for heading, end in zip(headings, cuts[1:], strict=True):
             if heading.name == PART:
@@ -247,14 +251,14 @@ def rows(parts: list[Part]) -> list[tuple[str, Counts, bool]]:
 
 def format_text(parts: list[Part]) -> str:
     """The table as aligned text; the chapters are indented under their part."""
-    table = [
+    table: list[tuple[str, Counts]] = [
         (title if main else f"  {title}", counts) for title, counts, main in rows(parts)
     ]
-    width = max(len(title) for title, _ in table)
-    lines = ["  ".join(["Part / chapter".ljust(width), *COLUMNS])]
+    width: int = max(len(title) for title, _ in table)
+    lines: list[str] = ["  ".join(["Part / chapter".ljust(width), *COLUMNS])]
     lines.append("  ".join(["-" * width, *("-" * len(column) for column in COLUMNS)]))
     for title, counts in table:
-        cells = (
+        cells: Iterator[str] = (
             str(value).rjust(len(column))
             for value, column in zip(astuple(counts), COLUMNS, strict=True)
         )
@@ -264,10 +268,10 @@ def format_text(parts: list[Part]) -> str:
 
 def format_markdown(parts: list[Part]) -> str:
     """The table in Markdown; the parts and the total are in bold."""
-    lines = ["| Part / chapter | " + " | ".join(COLUMNS) + " |"]
+    lines: list[str] = ["| Part / chapter | " + " | ".join(COLUMNS) + " |"]
     lines.append("| --- |" + " ---: |" * len(COLUMNS))
     for title, counts, main in rows(parts):
-        cells = [title, *(str(value) for value in astuple(counts))]
+        cells: list[str] = [title, *(str(value) for value in astuple(counts))]
         if main:
             cells = [f"**{cell}**" for cell in cells]
         lines.append("| " + " | ".join(cells) + " |")
@@ -275,7 +279,7 @@ def format_markdown(parts: list[Part]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Print the size of an edition, part by part and chapter by chapter."
     )
     add_root_argument(parser)
@@ -287,13 +291,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--format", choices=("text", "markdown"), default="text", help="default: text"
     )
-    args = parser.parse_args(argv)
+    args: argparse.Namespace = parser.parse_args(argv)
     try:
-        language = editions(args.root, [args.lang] if args.lang else None)[0]
+        language: str = editions(args.root, [args.lang] if args.lang else None)[0]
     except SourceError as error:
         parser.error(str(error))
 
-    parts = outline(read_tex(path) for path in content_files(args.root, language))
+    parts: list[Part] = outline(
+        read_tex(path) for path in content_files(args.root, language)
+    )
     print(format_markdown(parts) if args.format == "markdown" else format_text(parts))
     return 0
 

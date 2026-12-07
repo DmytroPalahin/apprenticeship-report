@@ -1,8 +1,8 @@
 import check_references
 from check_references import check
 
-BOTH = ["fr", "en"]
-MISSION = "fr/year-1/s1/kedro.tex"
+BOTH: list[str] = ["fr", "en"]
+MISSION: str = "fr/year-1/s1/kedro.tex"
 
 
 def test_the_fixture_resolves_everything(tree, capsys):
@@ -29,26 +29,34 @@ def test_a_label_is_defined_once(tree):
         "\\section{Plan}\\label{sec:y1s1-kedro-context}\n",
     )
     assert tree.lines(check(tree.root, ["fr"])) == [
-        "src/fr/year-1/s1/kedro.tex:8: label 'sec:y1s1-kedro-context' is already defined "
-        "in src/fr/context/introduction.tex:4"
+        (
+            "src/fr/year-1/s1/kedro.tex:8: label 'sec:y1s1-kedro-context' is already defined "
+            "in src/fr/context/introduction.tex:4"
+        )
     ]
 
 
 def test_the_label_of_a_mission_and_of_a_listing_count(tree):
     tree.append(MISSION, "\\label{mis:y1s1-kedro}\\label{lst:y1s1-node}\n")
     assert tree.lines(check(tree.root, ["fr"])) == [
-        "src/fr/year-1/s1/kedro.tex:42: label 'mis:y1s1-kedro' is already defined "
-        "in src/fr/year-1/s1/kedro.tex:1",
-        "src/fr/year-1/s1/kedro.tex:42: label 'lst:y1s1-node' is already defined "
-        "in src/fr/year-1/s1/kedro.tex:32",
+        (
+            "src/fr/year-1/s1/kedro.tex:42: label 'mis:y1s1-kedro' is already defined "
+            "in src/fr/year-1/s1/kedro.tex:1"
+        ),
+        (
+            "src/fr/year-1/s1/kedro.tex:42: label 'lst:y1s1-node' is already defined "
+            "in src/fr/year-1/s1/kedro.tex:32"
+        ),
     ]
 
 
 def test_a_label_starts_with_a_prefix_of_the_guide(tree):
     tree.replace(MISSION, "\\label{sec:y1s1-kedro-context}", "\\label{section:context}")
     assert tree.lines(check(tree.root, ["fr"])) == [
-        "src/fr/year-1/s1/kedro.tex:8: label 'section:context' has none of the prefixes "
-        "part:, chap:, mis:, sec:, fig:, tab:, lst:"
+        (
+            "src/fr/year-1/s1/kedro.tex:8: label 'section:context' has none of the prefixes "
+            "part:, chap:, mis:, sec:, fig:, tab:, lst:"
+        )
     ]
 
 
@@ -99,14 +107,18 @@ def test_every_bibliography_file_is_read(tree):
 
 
 def test_a_bibliography_key_is_defined_once(tree):
-    entry = "@online{kedro_old,\n  title = {Former page},\n}\n\n@book{pipelines,\n  title = {Again},\n}\n"
+    entry: str = "@online{kedro_old,\n  title = {Former page},\n}\n\n@book{pipelines,\n  title = {Again},\n}\n"
     tree.write("common/bibliography/extra.bib", entry)
     tree.replace(MISSION, r"\cite{kedro, pipelines}", r"\cite{kedro_old, pipelines}")
     assert tree.lines(check(tree.root, ["fr"])) == [
-        "src/common/bibliography/references.bib:2: bibliography key 'kedro_old' "
-        "is already defined in src/common/bibliography/extra.bib:1",
-        "src/common/bibliography/references.bib:9: bibliography key 'pipelines' "
-        "is already defined in src/common/bibliography/extra.bib:5",
+        (
+            "src/common/bibliography/references.bib:2: bibliography key 'kedro_old' "
+            "is already defined in src/common/bibliography/extra.bib:1"
+        ),
+        (
+            "src/common/bibliography/references.bib:9: bibliography key 'pipelines' "
+            "is already defined in src/common/bibliography/extra.bib:5"
+        ),
     ]
 
 
@@ -156,10 +168,12 @@ def test_an_entry_does_not_use_itself(tree):
 
 def test_a_glossary_key_is_defined_once(tree):
     tree.append("fr/glossary/acronyms.tex", "\\acronym{kedro}{KEDRO}{Kedro}{}\n")
-    line = len(tree.read("fr/glossary/acronyms.tex").splitlines())
+    line: int = len(tree.read("fr/glossary/acronyms.tex").splitlines())
     assert tree.lines(check(tree.root, ["fr"])) == [
-        f"src/fr/glossary/acronyms.tex:{line}: glossary key 'kedro' is already defined "
-        "in src/fr/glossary/terms.tex:2"
+        (
+            f"src/fr/glossary/acronyms.tex:{line}: glossary key 'kedro' is already defined "
+            "in src/fr/glossary/terms.tex:2"
+        )
     ]
 
 

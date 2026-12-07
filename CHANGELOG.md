@@ -14,6 +14,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
   deleted), a **CI** job that sums up each run, and tests that keep the rulesets and the
   workflows in agreement
 
+### Changed
+
+- **Python tooling**: `pyproject.toml` follows the uv template: the full set of Ruff rules, the
+  ty type checker, pytest 9 in strict mode, coverage settings. `make test` now checks the types
+  too, and every variable of the scripts and of their tests carries its type
+- **Git files**: `.gitattributes` and `.gitignore` follow the current default files; the
+  `.gitignore` ends with the rules of this project (the PDFs and the makeglossaries style file
+  that an editor writes in `src/`)
+
 ---
 
 ## [v1.0.0] - 2026-11-30

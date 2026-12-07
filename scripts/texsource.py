@@ -25,22 +25,26 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT: Path = Path(__file__).resolve().parents[1]
 
-LANGUAGES = ("fr", "en")
+LANGUAGES: tuple[str, ...] = ("fr", "en")
 
 # Files of an edition that main.tex reads itself, without \reportfile.
-EDITION_FILES = ("metadata.tex", "glossary/terms.tex", "glossary/acronyms.tex")
+EDITION_FILES: tuple[str, ...] = (
+    "metadata.tex",
+    "glossary/terms.tex",
+    "glossary/acronyms.tex",
+)
 
 # \includegraphics may name an image without its extension.
-IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".pdf")
+IMAGE_EXTENSIONS: tuple[str, ...] = (".png", ".jpg", ".jpeg", ".pdf")
 # Diagrams are read with \input{common/figures/<name>}; images are named relative to
 # common/img/ (the \graphicspath of the class).
-FIGURES_DIRECTORY = "common/figures/"
-IMAGES_DIRECTORY = "common/img/"
+FIGURES_DIRECTORY: str = "common/figures/"
+IMAGES_DIRECTORY: str = "common/img/"
 
 # Environments whose body is printed as it is: no command and no comment inside.
-VERBATIM_ENVIRONMENTS = ("codeblock", "lstlisting", "verbatim")
+VERBATIM_ENVIRONMENTS: tuple[str, ...] = ("codeblock", "lstlisting", "verbatim")
 
 # Sectioning commands of the class and their number of mandatory arguments.
 STRUCTURE_COMMANDS: dict[str, int] = {
@@ -52,11 +56,17 @@ STRUCTURE_COMMANDS: dict[str, int] = {
     "subsection": 1,
     "subsubsection": 1,
 }
-REFERENCE_COMMANDS = ("cref", "Cref", "ref", "pageref")
-CITATION_COMMANDS = ("cite", "parencite", "textcite", "autocite", "footcite")
+REFERENCE_COMMANDS: tuple[str, ...] = ("cref", "Cref", "ref", "pageref")
+CITATION_COMMANDS: tuple[str, ...] = (
+    "cite",
+    "parencite",
+    "textcite",
+    "autocite",
+    "footcite",
+)
 # every form of the glossaries package that the text may use: lower case, capitalised,
 # upper case, plural, and with a custom link text
-GLOSSARY_COMMANDS = (
+GLOSSARY_COMMANDS: tuple[str, ...] = (
     "gls",
     "glspl",
     "Gls",
@@ -69,21 +79,23 @@ GLOSSARY_COMMANDS = (
     "Glsdisp",
 )
 # \mission{<title>}{<slug>} defines the label mis:<slug>.
-MISSION_PREFIX = "mis:"
+MISSION_PREFIX: str = "mis:"
 
 # A comment: a "%" that no backslash escapes, up to the end of the line. Backslashes are
 # read in pairs, so that the "%" of "\\%" (a line break, then a comment) starts a comment.
-COMMENT = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
-VERBATIM_BEGIN = re.compile(r"\\begin\{(" + "|".join(VERBATIM_ENVIRONMENTS) + r")\}")
+COMMENT: re.Pattern[str] = re.compile(r"(?<!\\)((?:\\\\)*)%.*")
+VERBATIM_BEGIN: re.Pattern[str] = re.compile(
+    r"\\begin\{(" + "|".join(VERBATIM_ENVIRONMENTS) + r")\}"
+)
 # Between a command and its argument: spaces and one line break, never a blank line.
-GAP = re.compile(r"[ \t]*(?:\n[ \t]*)?")
+GAP: re.Pattern[str] = re.compile(r"[ \t]*(?:\n[ \t]*)?")
 
-BIB_ENTRY = re.compile(r"@([A-Za-z]+)\s*\{\s*([^\s,{}=]+)\s*,")
-BIB_FIELD = re.compile(r"[\s,]*([A-Za-z][\w-]*)\s*=\s*")
-BIB_BARE_VALUE = re.compile(r"[^\s,}]*")
-BIB_COMMENT_LINE = re.compile(r"^[ \t]*%.*$", re.MULTILINE)
+BIB_ENTRY: re.Pattern[str] = re.compile(r"@([A-Za-z]+)\s*\{\s*([^\s,{}=]+)\s*,")
+BIB_FIELD: re.Pattern[str] = re.compile(r"[\s,]*([A-Za-z][\w-]*)\s*=\s*")
+BIB_BARE_VALUE: re.Pattern[str] = re.compile(r"[^\s,}]*")
+BIB_COMMENT_LINE: re.Pattern[str] = re.compile(r"^[ \t]*%.*$", re.MULTILINE)
 # @string, @preamble and @comment are not entries.
-BIB_NOT_ENTRIES = ("string", "preamble", "comment")
+BIB_NOT_ENTRIES: tuple[str, ...] = ("string", "preamble", "comment")
 
 
 # ---------- Comments and listings ----------
@@ -95,12 +107,12 @@ def _lines(text: str) -> Iterator[tuple[str, str, bool]]:
     ``code`` is the line without its comment. ``verbatim`` is True for the body of a
     listing: there a "%" is a character like any other, and ``code`` is the whole line.
     """
-    inside = ""  # name of the listing environment being read
+    inside: str = ""  # name of the listing environment being read
     for line in text.split("\n"):
         if inside and f"\\end{{{inside}}}" not in line:
             yield line, line, True
             continue
-        code = COMMENT.sub(r"\1", line)
+        code: str = COMMENT.sub(r"\1", line)
         yield line, code, False
         inside = "" if inside else _listing_opened_by(line, code)
 
@@ -111,7 +123,7 @@ def _listing_opened_by(line: str, code: str) -> str:
     The \\begin is searched in the code of the line, so that a listing that is commented
     out does not start; its \\end in the whole line, where a "%" is no comment any more.
     """
-    begin = VERBATIM_BEGIN.search(code)
+    begin: re.Match[str] | None = VERBATIM_BEGIN.search(code)
     if begin is None or f"\\end{{{begin.group(1)}}}" in line[begin.end() :]:
         return ""
     return begin.group(1)
@@ -172,11 +184,11 @@ def _group_end(text: str, start: int) -> int:
     The group is "{...}" or "[...]". Braces nest; a "]" inside braces does not close an
     optional argument; an escaped character ("\\{", "\\]") is skipped.
     """
-    closing = "}" if text[start] == "{" else "]"
-    depth = 0  # braces opened inside the group and not closed yet
-    index = start + 1
+    closing: str = "}" if text[start] == "{" else "]"
+    depth: int = 0  # braces opened inside the group and not closed yet
+    index: int = start + 1
     while index < len(text):
-        char = text[index]
+        char: str = text[index]
         if char == "\\":
             index += 2
             continue
@@ -204,14 +216,14 @@ def _arguments(
     options: list[str] = []
     arguments: list[str] = []
     while len(arguments) < count:
-        gap = GAP.match(text, index)
+        gap: re.Match[str] | None = GAP.match(text, index)
         index = gap.end() if gap else index
         if index >= len(text) or text[index] not in "[{":
             return None
-        end = _group_end(text, index)
+        end: int = _group_end(text, index)
         if end < 0:
             return None
-        group = arguments if text[index] == "{" else options
+        group: list[str] = arguments if text[index] == "{" else options
         group.append(text[index + 1 : end - 1])
         index = end
     return options, arguments, index
@@ -219,7 +231,7 @@ def _arguments(
 
 def _is_escaped(text: str, index: int) -> bool:
     """True when the backslash at ``index`` is the second half of a "\\\\"."""
-    backslashes = 0
+    backslashes: int = 0
     while index > backslashes and text[index - backslashes - 1] == "\\":
         backslashes += 1
     return backslashes % 2 == 1
@@ -227,11 +239,13 @@ def _is_escaped(text: str, index: int) -> bool:
 
 def _occurrences(text: str, pattern: str, name: str, count: int) -> list[Command]:
     """Matches of ``pattern`` (one group: the star) followed by ``count`` arguments."""
-    found = []
+    found: list[Command] = []
     for match in re.finditer(pattern, text):
         if _is_escaped(text, match.start()):
             continue
-        parsed = _arguments(text, match.end(), count)
+        parsed: tuple[list[str], list[str], int] | None = _arguments(
+            text, match.end(), count
+        )
         if parsed is None:
             continue
         options, arguments, end = parsed
@@ -255,19 +269,19 @@ def find_commands(text: str, name: str, arguments: int = 1) -> list[Command]:
     ``text`` must be free of comments (``tex_code``). ``\\gls`` does not match ``\\glspl``;
     a use that lacks an argument is not returned.
     """
-    pattern = rf"\\{re.escape(name)}(?![A-Za-z@])(\*?)"
+    pattern: str = rf"\\{re.escape(name)}(?![A-Za-z@])(\*?)"
     return _occurrences(text, pattern, name, arguments)
 
 
 def find_environments(text: str, name: str, arguments: int = 0) -> list[Command]:
     """Each ``\\begin{name}`` of ``text`` with the ``arguments`` that follow it."""
-    pattern = rf"\\begin\{{{re.escape(name)}(\*?)\}}"
+    pattern: str = rf"\\begin\{{{re.escape(name)}(\*?)\}}"
     return _occurrences(text, pattern, name, arguments)
 
 
 def find_all(text: str, signatures: Mapping[str, int]) -> list[Command]:
     """Uses of several commands (name -> number of arguments), in the order of the text."""
-    found = [
+    found: list[Command] = [
         command
         for name, count in signatures.items()
         for command in find_commands(text, name, count)
@@ -277,9 +291,9 @@ def find_all(text: str, signatures: Mapping[str, int]) -> list[Command]:
 
 def environment_spans(text: str, name: str) -> list[tuple[int, int]]:
     """Start and end index of each ``name`` environment; one that never ends runs to the end."""
-    spans = []
-    depth = 0
-    start = 0
+    spans: list[tuple[int, int]] = []
+    depth: int = 0
+    start: int = 0
     for match in re.finditer(rf"\\(begin|end)\{{{re.escape(name)}\*?\}}", text):
         if match.group(1) == "begin":
             if depth == 0:
@@ -326,7 +340,7 @@ def labels(text: str) -> list[Occurrence]:
     A label comes from \\label{<name>}, from \\mission{<title>}{<slug>} (mis:<slug>) or
     from the last argument of \\begin{codeblock}{<language>}{<caption>}{<label>}.
     """
-    found = [
+    found: list[tuple[Command, str]] = [
         (command, command.arguments[0]) for command in find_commands(text, "label")
     ]
     found += [
@@ -366,9 +380,9 @@ def graphics(text: str) -> list[Occurrence]:
     A diagram is \\input{common/figures/<name>}; an image is the target of
     \\includegraphics or \\screenshot. Any other \\input is not a graphic.
     """
-    found = []
+    found: list[Occurrence] = []
     for command in find_all(text, {"input": 1, "includegraphics": 1, "screenshot": 1}):
-        target = command.arguments[0].strip()
+        target: str = command.arguments[0].strip()
         if command.name != "input" or is_figure(target):
             found.append(Occurrence(target, command.line))
     return found
@@ -456,11 +470,11 @@ def _bib_value(text: str, index: int, end: int) -> tuple[str, int]:
     Returns the value and the index after it; a value that never closes runs to ``end``.
     """
     if text.startswith("{", index):
-        close = _group_end(text, index)
+        close: int = _group_end(text, index)
     elif text.startswith('"', index):
         close = text.find('"', index + 1, end) + 1
     else:
-        bare = BIB_BARE_VALUE.match(text, index, end)
+        bare: re.Match[str] | None = BIB_BARE_VALUE.match(text, index, end)
         return (bare.group(), bare.end()) if bare else ("", end)
     if close <= 0:
         return text[index + 1 : end], end
@@ -472,7 +486,7 @@ def _bib_fields(text: str, index: int, end: int) -> dict[str, BibField]:
     fields: dict[str, BibField] = {}
     while field := BIB_FIELD.match(text, index, end):
         value, index = _bib_value(text, field.end(), end)
-        line = line_of(text, field.start(1))
+        line: int = line_of(text, field.start(1))
         fields.setdefault(field.group(1).lower(), BibField(value, line))
     return fields
 
@@ -484,14 +498,15 @@ def parse_bib(text: str) -> list[BibEntry]:
     its value (a URL may contain "%20").
     """
     text = BIB_COMMENT_LINE.sub("", text)
-    entries = []
-    done = 0  # index after the last entry read: nothing inside it starts another one
+    entries: list[BibEntry] = []
+    # index after the last entry read: nothing inside it starts another one
+    done: int = 0
     for match in BIB_ENTRY.finditer(text):
-        kind = match.group(1).lower()
+        kind: str = match.group(1).lower()
         if match.start() < done or kind in BIB_NOT_ENTRIES:
             continue
-        close = _group_end(text, text.index("{", match.start()))
-        body_end = close - 1 if close > 0 else len(text)
+        close: int = _group_end(text, text.index("{", match.start()))
+        body_end: int = close - 1 if close > 0 else len(text)
         done = body_end
         entries.append(
             BibEntry(
@@ -526,10 +541,12 @@ def editions(root: Path, requested: Sequence[str] | None = None) -> list[str]:
     The English edition is written after the French one: a script must run on whichever
     exists. Raises ``SourceError`` when a requested edition, or the report itself, is absent.
     """
-    source = source_directory(root)
+    source: Path = source_directory(root)
     if not (source / "main.tex").is_file():
         raise SourceError(f"{source / 'main.tex'} not found: is --root the repository?")
-    existing = [language for language in LANGUAGES if (source / language).is_dir()]
+    existing: list[str] = [
+        language for language in LANGUAGES if (source / language).is_dir()
+    ]
     if not existing:
         raise SourceError(
             f"no edition under {source}: expected one of {', '.join(LANGUAGES)}"
@@ -546,7 +563,7 @@ def editions(root: Path, requested: Sequence[str] | None = None) -> list[str]:
 
 def report_paths(root: Path) -> list[Occurrence]:
     """Paths listed by \\reportfile{<path>} in main.tex, in order, with their line there."""
-    main = read_tex(source_directory(root) / "main.tex")
+    main: str = read_tex(source_directory(root) / "main.tex")
     return [
         Occurrence(command.arguments[0].strip(), command.line)
         for command in find_commands(main, "reportfile")
@@ -564,14 +581,16 @@ def content_files(root: Path, language: str) -> list[Path]:
     A file that is listed and missing is reported by check_structure.py; the other
     scripts work on what is there.
     """
-    files = [content_file(root, language, item.value) for item in report_paths(root)]
+    files: list[Path] = [
+        content_file(root, language, item.value) for item in report_paths(root)
+    ]
     return [path for path in dict.fromkeys(files) if path.is_file()]
 
 
 def glossary_files(root: Path, language: str) -> list[Path]:
     """Glossary files of an edition that exist: terms, then acronyms."""
-    folder = source_directory(root) / language / "glossary"
-    files = [folder / "terms.tex", folder / "acronyms.tex"]
+    folder: Path = source_directory(root) / language / "glossary"
+    files: list[Path] = [folder / "terms.tex", folder / "acronyms.tex"]
     return [path for path in files if path.is_file()]
 
 
@@ -582,7 +601,7 @@ def figure_files(root: Path) -> list[Path]:
 
 def image_files(root: Path) -> list[Path]:
     """Images shared by the editions: every image file under src/common/img/."""
-    folder = source_directory(root) / IMAGES_DIRECTORY
+    folder: Path = source_directory(root) / IMAGES_DIRECTORY
     return sorted(
         path
         for path in folder.rglob("*")
@@ -602,7 +621,7 @@ def metadata_file(root: Path) -> Path:
 
 def resolve_figure(root: Path, target: str) -> Path:
     """File read by \\input{<target>}: TeX adds ".tex" when the name has no extension."""
-    path = source_directory(root) / target
+    path: Path = source_directory(root) / target
     return path if path.suffix else path.with_name(path.name + ".tex")
 
 
@@ -611,10 +630,10 @@ def resolve_image(root: Path, target: str) -> Path | None:
 
     The target is relative to common/img/ (or to src/), with or without its extension.
     """
-    source = source_directory(root)
+    source: Path = source_directory(root)
     for base in (source / IMAGES_DIRECTORY, source):
-        path = base / target
-        candidates = [
+        path: Path = base / target
+        candidates: list[Path] = [
             path,
             *(path.with_name(path.name + ext) for ext in IMAGE_EXTENSIONS),
         ]
@@ -643,7 +662,7 @@ def display_path(path: Path, root: Path) -> str:
 
 def format_finding(finding: Finding, root: Path) -> str:
     """``path:line: message``, or ``path: message`` for a finding about the whole file."""
-    where = display_path(finding.file, root)
+    where: str = display_path(finding.file, root)
     if finding.line:
         where += f":{finding.line}"
     return f"{where}: {finding.message}"
@@ -669,13 +688,13 @@ def report(findings: Iterable[Finding], root: Path, ok: str) -> int:
 
     Returns the exit status of the script: 1 when there is a finding, 0 otherwise.
     """
-    found = ordered(findings)
+    found: list[Finding] = ordered(findings)
     for finding in found:
         print(format_finding(finding, root))
     if not found:
         print(f"ok: {ok}")
         return 0
-    files = len({finding.file for finding in found})
+    files: int = len({finding.file for finding in found})
     print(f"error: {plural(len(found), 'finding')} in {plural(files, 'file')}")
     return 1
 

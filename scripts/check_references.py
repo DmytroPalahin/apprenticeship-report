@@ -28,13 +28,14 @@ Exit status: 1 when a check fails, 0 otherwise; 2 when the sources are not found
 """
 
 import argparse
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from texsource import (
     BibEntry,
     Finding,
+    GlossaryEntry,
     Occurrence,
     SourceError,
     add_source_arguments,
@@ -63,7 +64,15 @@ from texsource import (
     resolve_image,
 )
 
-LABEL_PREFIXES = ("part:", "chap:", "mis:", "sec:", "fig:", "tab:", "lst:")
+LABEL_PREFIXES: tuple[str, ...] = (
+    "part:",
+    "chap:",
+    "mis:",
+    "sec:",
+    "fig:",
+    "tab:",
+    "lst:",
+)
 
 
 @dataclass(frozen=True)
@@ -93,13 +102,13 @@ def read_edition(root: Path, language: str) -> Edition:
 
 def check_labels(edition: Edition, root: Path) -> list[Finding]:
     """Labels defined twice or badly named, and references to a label that does not exist."""
-    findings = []
+    findings: list[Finding] = []
     defined: dict[str, tuple[Path, int]] = {}
     for path, label in located(edition.content, labels):
         if label.value in defined:
             first, line = defined[label.value]
-            where = f"{display_path(first, root)}:{line}"
-            message = f"label '{label.value}' is already defined in {where}"
+            where: str = f"{display_path(first, root)}:{line}"
+            message: str = f"label '{label.value}' is already defined in {where}"
             findings.append(Finding(path, label.line, message))
         defined.setdefault(label.value, (path, label.line))
         if not label.value.startswith(LABEL_PREFIXES):
@@ -127,14 +136,16 @@ def check_bibliography_keys(
     bibliography: list[tuple[Path, BibEntry]], root: Path
 ) -> list[Finding]:
     """Keys and aliases that two entries share."""
-    findings = []
+    findings: list[Finding] = []
     defined: dict[str, tuple[Path, int]] = {}
     for path, entry in bibliography:
         for name in entry.names:
             if name in defined:
                 first, line = defined[name]
-                where = f"{display_path(first, root)}:{line}"
-                message = f"bibliography key '{name}' is already defined in {where}"
+                where: str = f"{display_path(first, root)}:{line}"
+                message: str = (
+                    f"bibliography key '{name}' is already defined in {where}"
+                )
                 findings.append(Finding(path, entry.line, message))
             defined.setdefault(name, (path, entry.line))
     return findings
@@ -167,18 +178,18 @@ def uncited_entries(
 
 def check_glossary(edition: Edition, root: Path) -> list[Finding]:
     """Keys defined twice, keys used and not defined, entries that nothing uses."""
-    entries = [
+    entries: list[tuple[Path, GlossaryEntry]] = [
         (path, entry)
         for path, text in edition.glossary.items()
         for entry in glossary_entries(text)
     ]
-    findings = []
+    findings: list[Finding] = []
     defined: dict[str, tuple[Path, int]] = {}
     for path, entry in entries:
         if entry.key in defined:
             first, line = defined[entry.key]
-            where = f"{display_path(first, root)}:{line}"
-            message = f"glossary key '{entry.key}' is already defined in {where}"
+            where: str = f"{display_path(first, root)}:{line}"
+            message: str = f"glossary key '{entry.key}' is already defined in {where}"
             findings.append(Finding(path, entry.line, message))
         defined.setdefault(entry.key, (path, entry.line))
 
@@ -192,7 +203,7 @@ def check_glossary(edition: Edition, root: Path) -> list[Finding]:
         if use.value not in defined
     ]
 
-    used = {use.value for _, use in located(edition.content, glossary_uses)}
+    used: set[str] = {use.value for _, use in located(edition.content, glossary_uses)}
     for _, entry in entries:
         # an entry does not count as used because its own description names it
         used |= {
@@ -214,7 +225,7 @@ Extract = Callable[[str], list[Occurrence]]
 def resolve_graphic(root: Path, target: str) -> Path | None:
     """File of a diagram or of an image named in a source, or None when it does not exist."""
     if is_figure(target):
-        path = resolve_figure(root, target)
+        path: Path = resolve_figure(root, target)
         return path if path.is_file() else None
     return resolve_image(root, target)
 
@@ -232,7 +243,7 @@ def missing_graphics(
 
 def used_graphics(root: Path, texts: Mapping[Path, str], extract: Extract) -> set[Path]:
     """Files of the diagrams and images that ``texts`` include."""
-    resolved = (
+    resolved: Iterator[Path | None] = (
         resolve_graphic(root, item.value) for _, item in located(texts, extract)
     )
     return {path for path in resolved if path is not None}
@@ -240,7 +251,7 @@ def used_graphics(root: Path, texts: Mapping[Path, str], extract: Extract) -> se
 
 def unused_graphics(root: Path, used: set[Path]) -> list[Finding]:
     """Diagrams and images of common/ that nothing includes."""
-    findings = [
+    findings: list[Finding] = [
         Finding(path, 0, "diagram that no content file reads with \\input")
         for path in figure_files(root)
         if path not in used
@@ -258,21 +269,23 @@ def unused_graphics(root: Path, used: set[Path]) -> list[Finding]:
 
 def check(root: Path, languages: list[str]) -> list[Finding]:
     """Every finding of the script for the given editions."""
-    bibliography = read_bibliography(root)
-    known = {name for _, entry in bibliography for name in entry.names}
+    bibliography: list[tuple[Path, BibEntry]] = read_bibliography(root)
+    known: set[str] = {name for _, entry in bibliography for name in entry.names}
     # what both editions share: the diagrams, and the logos named in the metadata
-    diagrams = read_all(figure_files(root))
-    metadata = read_all(path for path in [metadata_file(root)] if path.is_file())
+    diagrams: dict[Path, str] = read_all(figure_files(root))
+    metadata: dict[Path, str] = read_all(
+        path for path in [metadata_file(root)] if path.is_file()
+    )
 
-    findings = check_bibliography_keys(bibliography, root)
+    findings: list[Finding] = check_bibliography_keys(bibliography, root)
     findings += missing_graphics(root, diagrams, graphics)
     findings += missing_graphics(root, metadata, logos)
-    used = used_graphics(root, diagrams, graphics) | used_graphics(
+    used: set[Path] = used_graphics(root, diagrams, graphics) | used_graphics(
         root, metadata, logos
     )
     cited: set[str] = set()
     for language in languages:
-        edition = read_edition(root, language)
+        edition: Edition = read_edition(root, language)
         findings += check_labels(edition, root)
         findings += check_citations(edition, known)
         findings += check_glossary(edition, root)
@@ -285,18 +298,20 @@ def check(root: Path, languages: list[str]) -> list[Finding]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Check the labels, citations, glossary keys, diagrams and images."
     )
     add_source_arguments(parser)
-    args = parser.parse_args(argv)
+    args: argparse.Namespace = parser.parse_args(argv)
     try:
-        languages = editions(args.root, args.lang)
+        languages: list[str] = editions(args.root, args.lang)
     except SourceError as error:
         parser.error(str(error))
 
-    files = sum(len(content_files(args.root, language)) for language in languages)
-    ok = f"references of {' and '.join(languages)} ({plural(files, 'content file')})"
+    files: int = sum(len(content_files(args.root, language)) for language in languages)
+    ok: str = (
+        f"references of {' and '.join(languages)} ({plural(files, 'content file')})"
+    )
     return report(check(args.root, languages), args.root, ok)
 
 
