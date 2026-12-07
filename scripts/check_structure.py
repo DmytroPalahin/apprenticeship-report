@@ -27,6 +27,7 @@ Exit status: 1 when a check fails, 0 otherwise; 2 when the sources are not found
 """
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 
 from texsource import (
@@ -57,26 +58,26 @@ from texsource import (
 
 def check_files(root: Path, language: str) -> list[Finding]:
     """Listed files that are missing or listed twice, and files that nothing reads."""
-    main = source_directory(root) / "main.tex"
-    folder = source_directory(root) / language
-    findings = []
+    main: Path = source_directory(root) / "main.tex"
+    folder: Path = source_directory(root) / language
+    findings: list[Finding] = []
     listed: set[Path] = set()
     for item in report_paths(root):
-        path = content_file(root, language, item.value)
+        path: Path = content_file(root, language, item.value)
         if path in listed:
             findings.append(Finding(main, item.line, f"{item.value} is listed twice"))
         elif not path.is_file():
-            missing = f"{display_path(path, root)} does not exist"
+            missing: str = f"{display_path(path, root)} does not exist"
             findings.append(Finding(main, item.line, missing))
         listed.add(path)
 
-    expected = {folder / name for name in EDITION_FILES}
+    expected: set[Path] = {folder / name for name in EDITION_FILES}
     findings += [
         Finding(main, 0, f"{display_path(path, root)} does not exist")
         for path in sorted(expected)
         if not path.is_file()
     ]
-    known = listed | expected
+    known: set[Path] = listed | expected
     findings += [
         Finding(
             path, 0, "not listed in main.tex: add a \\reportfile or delete the file"
@@ -109,7 +110,7 @@ def listings(text: str) -> list[Occurrence]:
 
 
 # what is compared in order, and the function that reads it from a text
-SEQUENCES = (
+SEQUENCES: tuple[tuple[str, Callable[[str], list[Occurrence]]], ...] = (
     ("heading", headings),
     ("label", labels),
     ("figure", graphics),
@@ -137,12 +138,12 @@ def compare_sequences(
     root: Path,
 ) -> list[Finding]:
     """The first difference between a sequence of a file and that of its translation."""
-    index = first_difference(one, other)
+    index: int | None = first_difference(one, other)
     if index is None:
         return []
     if index == len(other):
-        there = display_path(second, root)
-        message = f"{kind}: {one[index].value} has no counterpart in {there}"
+        there: str = display_path(second, root)
+        message: str = f"{kind}: {one[index].value} has no counterpart in {there}"
         return [Finding(first, one[index].line, message)]
     if index == len(one):
         there = display_path(first, root)
@@ -161,19 +162,19 @@ def compare_citations(
     root: Path,
 ) -> list[Finding]:
     """Keys that a file cites and its translation does not, whatever their order."""
-    known = {item.value for item in cited_there}
-    missing = [item for item in cited if item.value not in known]
+    known: set[str] = {item.value for item in cited_there}
+    missing: list[Occurrence] = [item for item in cited if item.value not in known]
     if not missing:
         return []
-    keys = ", ".join(dict.fromkeys(item.value for item in missing))
-    message = f"citation: {keys} not cited in {display_path(there, root)}"
+    keys: str = ", ".join(dict.fromkeys(item.value for item in missing))
+    message: str = f"citation: {keys} not cited in {display_path(there, root)}"
     return [Finding(path, missing[0].line, message)]
 
 
 def compare_files(first: Path, second: Path, root: Path) -> list[Finding]:
     """Differences between the skeleton of a file and the skeleton of its translation."""
     one, other = read_tex(first), read_tex(second)
-    findings = []
+    findings: list[Finding] = []
     for kind, extract in SEQUENCES:
         findings += compare_sequences(
             kind, first, extract(one), second, extract(other), root
@@ -192,23 +193,23 @@ def compare_glossaries(root: Path, first: str, second: str) -> list[Finding]:
             for path in glossary_files(root, language)
             for entry in glossary_entries(read_tex(path))
         }
-    findings = []
+    findings: list[Finding] = []
     for language, other in ((first, second), (second, first)):
         for (kind, key), (path, line) in defined[language].items():
             if (kind, key) not in defined[other]:
-                message = f"{kind} '{key}' is not defined in the {other} glossary"
+                message: str = f"{kind} '{key}' is not defined in the {other} glossary"
                 findings.append(Finding(path, line, message))
     return findings
 
 
 def has_glossary(root: Path, language: str) -> bool:
-    folder = source_directory(root) / language / "glossary"
+    folder: Path = source_directory(root) / language / "glossary"
     return (folder / "terms.tex").is_file() and (folder / "acronyms.tex").is_file()
 
 
 def check_parity(root: Path, first: str, second: str) -> list[Finding]:
     """Compare every file that exists in both editions, then the two glossaries."""
-    findings = []
+    findings: list[Finding] = []
     for path in dict.fromkeys(item.value for item in report_paths(root)):
         one, other = content_file(root, first, path), content_file(root, second, path)
         if one.is_file() and other.is_file():
@@ -221,7 +222,7 @@ def check_parity(root: Path, first: str, second: str) -> list[Finding]:
 
 def check(root: Path, languages: list[str]) -> list[Finding]:
     """Every finding of the script for the given editions."""
-    findings = []
+    findings: list[Finding] = []
     for language in languages:
         findings += check_files(root, language)
     for other in languages[1:]:
@@ -230,19 +231,19 @@ def check(root: Path, languages: list[str]) -> list[Finding]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Check the files of each edition and the parity of the two editions."
     )
     add_source_arguments(parser)
-    args = parser.parse_args(argv)
+    args: argparse.Namespace = parser.parse_args(argv)
     try:
-        languages = editions(args.root, args.lang)
+        languages: list[str] = editions(args.root, args.lang)
     except SourceError as error:
         parser.error(str(error))
 
-    listed = plural(len(report_paths(args.root)), "content file")
-    parity = ", same skeleton" if len(languages) > 1 else ""
-    ok = f"structure of {' and '.join(languages)} ({listed}{parity})"
+    listed: str = plural(len(report_paths(args.root)), "content file")
+    parity: str = ", same skeleton" if len(languages) > 1 else ""
+    ok: str = f"structure of {' and '.join(languages)} ({listed}{parity})"
     return report(check(args.root, languages), args.root, ok)
 
 

@@ -1,17 +1,25 @@
 [project]
 name = "apprenticeship-report"
-# the repository is versioned by its git tags; nothing is built from this file
+# the repository is versioned by its git tags (see CHANGELOG.md); nothing is built from this file
 version = "0.0.0"
-description = "Checks and tools for the LaTeX apprenticeship report: structure, references, style, build, links, statistics"
+description = "Checks of the LaTeX sources and of the built PDFs of the apprenticeship report: structure, references, style, build, links, statistics"
+# a lower bound only: the exact interpreter is pinned by .python-version;
+# ty reads its target version here, ruff's target-version below must match
 requires-python = ">=3.12"
 # the scripts use the standard library only; the PDF checks call Poppler (pdfinfo, pdftotext, pdffonts)
 dependencies = []
 
 [dependency-groups]
+# the editor uses these same locked versions of ruff and ty
+# (VS Code extensions: importStrategy = "fromEnvironment", the default)
 dev = [
     "pre-commit>=4.7.0",
-    "pytest>=8.0",
-    "ruff>=0.12",
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.17",
+    "shellcheck-py>=0.11.0.1",
+    "ty>=1.1",
+    "zizmor>=1.33.1",
 ]
 
 [tool.uv]
@@ -19,50 +27,33 @@ dev = [
 package = false
 
 
+# The same ruff rules live in three places; change all three together:
+#   - this file, [tool.ruff]               -> terminal and CI
+#   - VS Code settings.json, ruff.configuration (editorOnly) -> the editor
+#   - ~/.config/ruff/ruff.toml              -> terminal outside a project
+
 # -----------------------------------------------------------------------------
 # ruff general configuration
 # -----------------------------------------------------------------------------
 [tool.ruff]
+# the same as requires-python; written out so that all three configs agree
 target-version = "py312"
 line-length = 88
 
-# apply safe automatic fixes on every `ruff check`, as the editor does on save;
-# with this on, `ruff check` exits 0 after fixing a file, so CI must run
-# `ruff check --no-fix` to fail on a problem instead of hiding it
-fix = true
-
-# do not apply potentially unsafe fixes automatically
-unsafe-fixes = false
-
-# display information about applied fixes
-show-fixes = true
-
-# respect exclusions defined in .gitignore
-respect-gitignore = true
-
-# exclude a path even when it is passed directly to ruff
+# skip excluded files even when a tool passes them by name (editor, pre-commit)
 force-exclude = true
 
-# detailed terminal output
-output-format = "full"
+# roots of first-party code, for import sorting (relative to the project root)
+src = [
+    "scripts",
+    "src",
+    "tests",
+]
 
-# tell ruff where the project's python modules are located; the same list as
-# the ruff settings of the editor, so both sort the imports the same way.
-# `src/` is not in the list: in this repository it holds the LaTeX sources
-src = ["scripts", "tests"]
-
-# additional paths excluded from linting and formatting
+# ruff already excludes .git, .venv, caches, dist and .ipynb_checkpoints
 extend-exclude = [
     ".conda",
-    ".venv",
-    "__pycache__",
-    ".git",
-    ".pytest_cache",
-    ".ruff_cache",
-    ".mypy_cache",
-    ".ipynb_checkpoints",
     "build",
-    "dist",
     "*.egg-info",
 ]
 
@@ -71,13 +62,8 @@ extend-exclude = [
 # ruff formatter
 # -----------------------------------------------------------------------------
 [tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-line-ending = "auto"
-
 # format python examples contained inside docstrings
 docstring-code-format = true
-docstring-code-line-length = 88
 
 
 # -----------------------------------------------------------------------------
@@ -85,128 +71,162 @@ docstring-code-line-length = 88
 # -----------------------------------------------------------------------------
 [tool.ruff.lint]
 select = [
-    "F",      # pyflakes: undefined names, unused imports, syntax errors
+    "F",      # pyflakes: undefined names, unused imports
     "E",      # pycodestyle errors
     "W",      # pycodestyle warnings
+    "B",      # flake8-bugbear: likely bugs
+    "ISC",    # flake8-implicit-str-concat: a missing comma between strings
+    "PL",     # pylint rules
+    "RUF",    # ruff-specific rules (RUF100: unused noqa)
+    "BLE",    # flake8-blind-except: no silent `except Exception`
+    "TRY",    # tryceratops: raise and log exceptions properly
+    "DTZ",    # flake8-datetimez: no naive datetimes
+    "LOG",    # flake8-logging: logging misuse
+    "G",      # flake8-logging-format: no f-strings in logging calls
+    "PGH",    # pygrep-hooks: no blanket `# noqa` / `# type: ignore`
+    "T10",    # flake8-debugger: no leftover breakpoint() / pdb
     "I",      # isort: import sorting
     "UP",     # pyupgrade: modern python syntax
-    "PL",     # pylint rules
-    "T20",    # flake8-print
-    "S",      # flake8-bandit: common security issues
-    "TC",     # flake8-type-checking
-    "RUF",    # ruff-specific rules
-    "B",      # flake8-bugbear
+    "N",      # pep8-naming
+    "A",      # flake8-builtins: no shadowing of builtins
     "SIM",    # flake8-simplify
-    "C90",    # mccabe complexity
     "C4",     # flake8-comprehensions
+    "RET",    # flake8-return
+    "PIE",    # flake8-pie: unnecessary code
+    "FLY",    # flynt: f-strings instead of static joins
+    "FURB",   # refurb: modern idioms
     "PERF",   # perflint performance rules
+    "C90",    # mccabe complexity
     "ARG",    # flake8-unused-arguments
+    "T20",    # flake8-print
+    "ANN",    # flake8-annotations: every function signature is typed
+    "TC",     # flake8-type-checking
+    "TID",    # flake8-tidy-imports
+    "ICN",    # flake8-import-conventions: np, pd, plt
+    "S",      # flake8-bandit: common security issues
+    "ASYNC",  # flake8-async: blocking calls in async code
+    "PT",     # flake8-pytest-style
+    "PTH",    # flake8-use-pathlib
+    "NPY",    # numpy-specific rules
 ]
 
 ignore = [
-    "PLR0913",  # too many function arguments
-    "E101",     # mixed spaces and tabs
-    "E203",     # whitespace before punctuation
-    "E204",     # whitespace after decorator
-    "E401",     # multiple imports on one line
-    "E501",     # line too long
-    "E701",     # multiple statements on one line
-    "PLE1206",  # logging call has too few arguments
-    "PLE1300",  # invalid format string in logging call
-    # rules that can conflict with ruff formatter
-    "W191",     # tab indentation
-    "E111",     # indentation not a multiple of four
-    "E114",     # comment indentation not a multiple of four
-    "E115",     # expected indented block comment
-    "E116",     # unexpected indentation comment
-    "E117",     # over-indented code
+    "E501",     # line length is the formatter's job; long strings and URLs stay
+    "TRY003",   # a message built where the exception is raised is fine
+    "ANN401",   # Any is sometimes the honest annotation
+    "S603",     # fires on every subprocess call (false positives, per ruff docs)
+    "S607",     # "git" or "ffmpeg" by name; absolute paths are not portable
 ]
 
-# allow ruff to fix every selected rule unless explicitly disabled below
-fixable = ["ALL"]
-
-# do not automatically remove unused imports
-unfixable = ["F401"]
+# keep unused imports on save and on `ruff check --fix`;
+# useful in __init__.py files, notebooks, and files under development
+unfixable = [
+    "F401",
+]
 
 
 # -----------------------------------------------------------------------------
-# ruff mccabe complexity
+# ruff rule settings
 # -----------------------------------------------------------------------------
+[tool.ruff.lint.flake8-tidy-imports]
+# src layout: always `from package.module import x`
+ban-relative-imports = "all"
+
 [tool.ruff.lint.mccabe]
 max-complexity = 18
 
-
-# -----------------------------------------------------------------------------
-# ruff pylint settings
-# -----------------------------------------------------------------------------
 [tool.ruff.lint.pylint]
-max-args = 20
+max-args = 8
 max-branches = 15
 max-returns = 8
 max-statements = 60
 
-
-# -----------------------------------------------------------------------------
-# ruff import sorting
-# -----------------------------------------------------------------------------
 [tool.ruff.lint.isort]
 combine-as-imports = true
 force-sort-within-sections = true
-section-order = [
-    "future",
-    "standard-library",
-    "third-party",
-    "first-party",
-    "local-folder",
-]
 
 
 # -----------------------------------------------------------------------------
 # ruff per-file ignores
 # -----------------------------------------------------------------------------
 [tool.ruff.lint.per-file-ignores]
-"scripts/**/*.py" = [
-    "T201",     # command-line scripts: print is how they report
-    "S603",     # check_build.py runs Poppler (pdfinfo, pdftotext, pdffonts) on a file named by the user
-    "S607",     # Poppler is found through PATH, like every other tool of the Makefile
-    "RUF001",   # the typographic apostrophe (’) of French names is what check_style.py looks for
-]
-
-"tests/**/*.py" = [
-    "T201",     # print is acceptable in tests
-    "S101",     # assert is expected in tests
+# patterns start with **/ so they match in all three configs,
+# whatever folder ruff treats as the root
+"**/tests/**/*.py" = [
+    "T201",     # print can help while debugging
+    "S101",     # assert is how tests check
     "S108",     # temporary paths are acceptable in tests
     "PLR2004",  # magic values are normal in assertions
-    "PLR0913",  # fixtures can produce functions with many arguments
-    "ARG001",   # fixtures or mocks may leave arguments unused
-    "RUF001",   # the fixtures are French LaTeX sources, with their typography
+    "PLR0913",  # tests can take many fixtures
+    "ARG001",   # fixtures used only for their side effects
+    "ANN",      # test functions need no annotations
+]
+
+"**/scripts/**/*.py" = [
+    "T201",   # command-line scripts print their output
+]
+
+"**/__init__.py" = [
+    "F401",   # re-exported imports are allowed
 ]
 
 
 # -----------------------------------------------------------------------------
-# pytest
-# -----------------------------------------------------------------------------
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["scripts"]
-
-addopts = [
-    "-ra",
-    "--strict-config",
-    "--strict-markers",
-]
-
-filterwarnings = [
-    "error",
-    "ignore::DeprecationWarning",
-    "ignore::PendingDeprecationWarning",
-]
-
-
-# -----------------------------------------------------------------------------
-# ty (type checker of the editor)
+# ty: type checking, the same rules in the editor and in CI
 # -----------------------------------------------------------------------------
 [tool.ty.environment]
 # the tests import the scripts as top-level modules: pytest finds the folder
-# through `pythonpath` above, ty through this line
+# through `pythonpath` below, ty through this line
 extra-paths = ["./scripts"]
+
+[tool.ty.terminal]
+# a warning in the editor also fails `ty check` in the terminal and CI
+error-on-warning = true
+
+# rules that ty leaves off by default; the editor reads this table too
+[tool.ty.rules]
+# a name that is assigned only in some branches (NameError at runtime)
+possibly-unresolved-reference = "error"
+# bare `list`, `dict`, `Callable` in annotations: write list[str], dict[str, int]
+missing-type-argument = "error"
+# `# ty: ignore` must name the rule, as PGH requires for noqa and type: ignore
+blanket-ignore-comment = "error"
+
+
+# -----------------------------------------------------------------------------
+# pytest (native TOML table, pytest 9+)
+# -----------------------------------------------------------------------------
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+# nothing is installed (package = false): the tests import the scripts of
+# scripts/ as top-level modules, found through this line
+pythonpath = ["scripts"]
+# importlib mode is pytest's recommendation for new projects
+addopts = ["-ra", "--import-mode=importlib"]
+# strict config, markers, xfail and parametrize ids
+strict = true
+# every warning is an error; silence third-party ones one by one, e.g.
+#   "ignore::DeprecationWarning:some_package.*"
+filterwarnings = ["error"]
+
+
+# -----------------------------------------------------------------------------
+# coverage: `uv run pytest --cov` (or "Run Tests with Coverage" in VS Code);
+# not in addopts, so that debugging tests in the editor stops at breakpoints
+# -----------------------------------------------------------------------------
+[tool.coverage.run]
+branch = true
+source = ["scripts"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+precision = 2
+
+# added to coverage's defaults (such as "pragma: no cover")
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]

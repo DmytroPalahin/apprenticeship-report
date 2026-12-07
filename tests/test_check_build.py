@@ -1,6 +1,7 @@
 from pathlib import Path
 import shutil
 import subprocess
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -14,7 +15,10 @@ from check_build import (
     text_findings,
 )
 
-LOG = """This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)
+if TYPE_CHECKING:
+    from texsource import Finding
+
+LOG: str = """This is LuaHBTeX, Version 1.24.0 (TeX Live 2026)
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <12.5> not available
 (Font)              size <12> substituted on input line 1.
 
@@ -41,7 +45,7 @@ LaTeX Warning: There were undefined references.
 LaTeX Warning: There were multiply-defined labels.
 """
 
-PDFINFO = """Title:           Rapport d'alternance – 2023 – 2026
+PDFINFO: str = """Title:           Rapport d'alternance \u2013 2023 \u2013 2026
 Author:          Ada Lovelace
 Creator:         LaTeX with hyperref
 CreationDate:    Mon Nov 30 03:29:10 2026 CET
@@ -49,14 +53,14 @@ Pages:           21
 Page size:       595.276 x 841.89 pts (A4)
 """
 
-PDFFONTS = """name                                 type              encoding         emb sub uni object ID
+PDFFONTS: str = """name                                 type              encoding         emb sub uni object ID
 ------------------------------------ ----------------- ---------------- --- --- --- ---------
 IWGGKB+Inter-ExtraBold               CID Type 0C       Identity-H       yes yes yes     48  0
 XXFZMH+SourceSerif4-Regular          CID Type 0C (OT)  Identity-H       yes yes yes     51  0
 Helvetica                            Type 1            WinAnsi          no  no  no      60  0
 """
 
-TEXT = "Rapport d'alternance\nAda Lovelace\n\fChapitre 1\nLa mission est décrite\ndans la figure 4.2.\n\f"
+TEXT: str = "Rapport d'alternance\nAda Lovelace\n\fChapitre 1\nLa mission est décrite\ndans la figure 4.2.\n\f"
 
 
 def poppler(
@@ -65,7 +69,7 @@ def poppler(
     text: str = TEXT,
 ):
     """A stand-in for Poppler: answers each tool with a prepared output."""
-    outputs = {"pdfinfo": info, "pdffonts": fonts, "pdftotext": text}
+    outputs: dict[str, str] = {"pdfinfo": info, "pdffonts": fonts, "pdftotext": text}
 
     def run(command: list[str]) -> str:
         return outputs[command[0]]
@@ -81,9 +85,9 @@ def messages(findings) -> list[tuple[int, str]]:
 
 
 def test_a_message_cut_by_tex_is_joined():
-    cut = "LaTeX Warning: Reference `mis:y3s1-callbot-evaluation' on page 1 undefined on i"
+    cut: str = "LaTeX Warning: Reference `mis:y3s1-callbot-evaluation' on page 1 undefined on i"
     assert len(cut) == 79
-    log = f"first\n{cut}\nnput line 65.\n\nlast".encode()
+    log: bytes = f"first\n{cut}\nnput line 65.\n\nlast".encode()
     assert log_lines(log) == [
         (1, "first"),
         (2, cut + "nput line 65."),
@@ -93,13 +97,14 @@ def test_a_message_cut_by_tex_is_joined():
 
 
 def test_a_cut_inside_a_character_is_repaired():
-    line = ("x" * 78 + "é").encode()  # 80 bytes: TeX cuts after the first byte of "é"
-    log = line[:79] + b"\n" + line[79:] + b" end\n"
+    # 80 bytes: TeX cuts after the first byte of "é"
+    line: bytes = ("x" * 78 + "é").encode()
+    log: bytes = line[:79] + b"\n" + line[79:] + b" end\n"
     assert log_lines(log) == [(1, "x" * 78 + "é end")]
 
 
 def test_what_fails_in_a_log(tmp_path):
-    log = tmp_path / "report.log"
+    log: Path = tmp_path / "report.log"
     log.write_text(LOG, encoding="utf-8")
     findings, _ = check_log(log, max_overfull=2.0)
     assert {finding.file for finding in findings} == {log}
@@ -117,7 +122,7 @@ def test_what_fails_in_a_log(tmp_path):
 
 
 def test_the_other_warnings_are_counted_by_type(tmp_path):
-    log = tmp_path / "report.log"
+    log: Path = tmp_path / "report.log"
     log.write_text(LOG, encoding="utf-8")
     _, others = check_log(log, max_overfull=2.0)
     assert dict(others) == {
@@ -130,7 +135,7 @@ def test_the_other_warnings_are_counted_by_type(tmp_path):
 
 
 def test_the_overfull_limit_is_an_option(tmp_path):
-    log = tmp_path / "report.log"
+    log: Path = tmp_path / "report.log"
     log.write_text(LOG, encoding="utf-8")
     strict, _ = check_log(log, max_overfull=0)
     assert sum("Overfull" in finding.message for finding in strict) == 3
@@ -140,7 +145,7 @@ def test_the_overfull_limit_is_an_option(tmp_path):
 
 
 def test_a_clean_log(tmp_path):
-    log = tmp_path / "report.log"
+    log: Path = tmp_path / "report.log"
     log.write_text("This is LuaHBTeX\nOutput written on report.pdf (21 pages).\n")
     assert check_log(log, max_overfull=2.0) == ([], {})
 
@@ -149,8 +154,8 @@ def test_a_clean_log(tmp_path):
 
 
 def test_pdfinfo_fields():
-    info = parse_pdfinfo(PDFINFO)
-    assert info["Title"] == "Rapport d'alternance – 2023 – 2026"
+    info: dict[str, str] = parse_pdfinfo(PDFINFO)
+    assert info["Title"] == "Rapport d'alternance \u2013 2023 \u2013 2026"
     assert info["Pages"] == "21"
     assert info["CreationDate"] == "Mon Nov 30 03:29:10 2026 CET"
 
@@ -162,18 +167,24 @@ def test_fonts_that_are_not_embedded():
 
 
 def test_a_good_pdf(tmp_path):
-    expected = ["Rapport d'alternance", "Ada Lovelace", "est décrite dans la figure"]
+    expected: list[str] = [
+        "Rapport d'alternance",
+        "Ada Lovelace",
+        "est décrite dans la figure",
+    ]
     assert check_pdf(tmp_path / "report.pdf", poppler(), 20, expected) == []
 
 
 def test_too_few_pages(tmp_path):
-    findings = check_pdf(tmp_path / "report.pdf", poppler(), 80, [])
+    findings: list[Finding] = check_pdf(tmp_path / "report.pdf", poppler(), 80, [])
     assert messages(findings) == [(0, "21 pages, at least 80 expected")]
 
 
 def test_metadata_must_be_set(tmp_path):
-    info = "Title:           \nCreator:         LaTeX\nPages:           21\n"
-    findings = check_pdf(tmp_path / "report.pdf", poppler(info=info), 1, [])
+    info: str = "Title:           \nCreator:         LaTeX\nPages:           21\n"
+    findings: list[Finding] = check_pdf(
+        tmp_path / "report.pdf", poppler(info=info), 1, []
+    )
     assert messages(findings) == [
         (0, "no Title in the metadata"),
         (0, "no Author in the metadata"),
@@ -181,20 +192,24 @@ def test_metadata_must_be_set(tmp_path):
 
 
 def test_every_font_must_be_embedded(tmp_path):
-    findings = check_pdf(tmp_path / "report.pdf", poppler(fonts=PDFFONTS), 1, [])
+    findings: list[Finding] = check_pdf(
+        tmp_path / "report.pdf", poppler(fonts=PDFFONTS), 1, []
+    )
     assert messages(findings) == [(0, "font Helvetica is not embedded")]
 
 
 def test_text_must_be_extractable(tmp_path):
-    pdf = tmp_path / "report.pdf"
+    pdf: Path = tmp_path / "report.pdf"
     assert messages(text_findings(pdf, "\n \f\n\f", ["Rapport"])) == [
         (0, "no text can be extracted")
     ]
 
 
 def test_expected_text_and_unresolved_references(tmp_path):
-    text = "Rapport\nd’alternance\n\fVoir la figure ??.\n\fPage 3\n\fAnnexe ??\n\f"
-    findings = text_findings(
+    text: str = (
+        "Rapport\nd\u2019alternance\n\fVoir la figure ??.\n\fPage 3\n\fAnnexe ??\n\f"
+    )
+    findings: list[Finding] = text_findings(
         tmp_path / "report.pdf", text, ["Rapport d'alternance", "Synthèse"]
     )
     assert messages(findings) == [
@@ -208,7 +223,7 @@ def test_a_file_that_poppler_cannot_read(tmp_path):
     def run(command: list[str]) -> str:
         raise subprocess.CalledProcessError(1, command)
 
-    findings = check_pdf(tmp_path / "report.pdf", run, 1, [])
+    findings: list[Finding] = check_pdf(tmp_path / "report.pdf", run, 1, [])
     assert messages(findings) == [(0, "pdfinfo cannot read the file")]
 
 
@@ -228,7 +243,14 @@ def build(tmp_path, monkeypatch) -> tuple[Path, Path]:
 
 def test_main_passes_on_a_good_build(build, tmp_path, capsys):
     log, pdf = build
-    arguments = ["--root", str(tmp_path), "--log", str(log), "--pdf", str(pdf)]
+    arguments: list[str] = [
+        "--root",
+        str(tmp_path),
+        "--log",
+        str(log),
+        "--pdf",
+        str(pdf),
+    ]
     assert (
         check_build.main([*arguments, "--min-pages", "21", "--expect", "Ada Lovelace"])
         == 0
@@ -239,7 +261,14 @@ def test_main_passes_on_a_good_build(build, tmp_path, capsys):
 def test_main_prints_the_findings_and_the_other_warnings(build, tmp_path, capsys):
     log, pdf = build
     log.write_text(LOG, encoding="utf-8")
-    arguments = ["--root", str(tmp_path), "--log", str(log), "--pdf", str(pdf)]
+    arguments: list[str] = [
+        "--root",
+        str(tmp_path),
+        "--log",
+        str(log),
+        "--pdf",
+        str(pdf),
+    ]
     assert (
         check_build.main([*arguments, "--max-overfull", "20", "--expect", "Synthèse"])
         == 1
@@ -255,8 +284,10 @@ def test_main_prints_the_findings_and_the_other_warnings(build, tmp_path, capsys
         "report.log:7: undefined reference 'mis:y3s1-callbot-evaluation' (page 1)",
         "report.log:10: undefined citation 'kedro_docs' (page 3)",
         "report.log:12: label 'fig:twice' is defined several times",
-        "report.log:14: missing character: There is no → (U+2192) in font "
-        "[SourceSerif4-Regular]:+tlig;!",
+        (
+            "report.log:14: missing character: There is no → (U+2192) in font "
+            "[SourceSerif4-Regular]:+tlig;!"
+        ),
         "report.pdf: expected text not found: Synthèse",
         "error: 6 findings in 2 files",
     ]
@@ -286,22 +317,24 @@ def test_main_needs_poppler(build, monkeypatch, capsys):
 
 def minimal_pdf(text: str) -> bytes:
     """A one-page PDF with a title, an author and a font that is not embedded."""
-    stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET".encode()
-    objects = [
+    stream: bytes = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET".encode()
+    objects: list[bytes] = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R"
-        b" /Resources << /Font << /F1 5 0 R >> >> >>",
+        (
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R"
+            b" /Resources << /Font << /F1 5 0 R >> >> >>"
+        ),
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Title (Report) /Author (Ada Lovelace) >>",
     ]
-    pdf = b"%PDF-1.4\n"
-    offsets = []
+    pdf: bytes = b"%PDF-1.4\n"
+    offsets: list[int] = []
     for number, body in enumerate(objects, start=1):
         offsets.append(len(pdf))
         pdf += b"%d 0 obj\n%s\nendobj\n" % (number, body)
-    xref = len(pdf)
+    xref: int = len(pdf)
     pdf += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
     pdf += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
     pdf += b"trailer\n<< /Size %d /Root 1 0 R /Info 6 0 R >>\n" % (len(objects) + 1)
@@ -316,7 +349,14 @@ def test_a_real_pdf_read_by_poppler(tmp_path, capsys):
     log, pdf = tmp_path / "report.log", tmp_path / "report.pdf"
     log.write_text("Output written on report.pdf (1 page).\n")
     pdf.write_bytes(minimal_pdf("See figure ?? of the report"))
-    arguments = ["--root", str(tmp_path), "--log", str(log), "--pdf", str(pdf)]
+    arguments: list[str] = [
+        "--root",
+        str(tmp_path),
+        "--log",
+        str(log),
+        "--pdf",
+        str(pdf),
+    ]
     assert (
         check_build.main([*arguments, "--min-pages", "2", "--expect", "of the report"])
         == 1

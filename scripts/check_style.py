@@ -45,6 +45,7 @@ from urllib.parse import urlsplit
 
 from texsource import (
     STRUCTURE_COMMANDS,
+    Command,
     Finding,
     SourceError,
     add_source_arguments,
@@ -69,7 +70,7 @@ from texsource import (
 
 # ---------- Writing rules ----------
 
-LAYOUT_COMMANDS = (
+LAYOUT_COMMANDS: tuple[str, ...] = (
     "vspace",
     "hspace",
     "newpage",
@@ -81,12 +82,12 @@ LAYOUT_COMMANDS = (
     "noindent",
 )
 # The abstract sets its line of keywords apart by hand.
-ABSTRACT = "front/abstract.tex"
-ABSTRACT_COMMANDS = ("medskip", "noindent")
+ABSTRACT: str = "front/abstract.tex"
+ABSTRACT_COMMANDS: tuple[str, ...] = ("medskip", "noindent")
 
-LINE_BREAK = re.compile(r"\\\\")
+LINE_BREAK: re.Pattern[str] = re.compile(r"\\\\")
 # Where "\\" ends a row or a line of a title, not a paragraph.
-LINE_BREAK_ENVIRONMENTS = (
+LINE_BREAK_ENVIRONMENTS: tuple[str, ...] = (
     "tabular",
     "tabularx",
     "xltabular",
@@ -98,12 +99,16 @@ LINE_BREAK_ENVIRONMENTS = (
 )
 LINE_BREAK_COMMANDS: dict[str, int] = {"missioncard": 1, **STRUCTURE_COMMANDS}
 
-LEFTOVER = re.compile(r"\b(?:TODO|FIXME|XXX)\b|\bÀ rédiger\b|(?i:\blorem\s+ipsum\b)")
+LEFTOVER: re.Pattern[str] = re.compile(
+    r"\b(?:TODO|FIXME|XXX)\b|\bÀ rédiger\b|(?i:\blorem\s+ipsum\b)"
+)
 # The apprenticeship is over: the report is written in the past.
-PRESENT_VOICE = re.compile(r"\b(?:actuellement|en cours de)\b", re.IGNORECASE)
-PRESENT_VOICE_LANGUAGE = "fr"
+PRESENT_VOICE: re.Pattern[str] = re.compile(
+    r"\b(?:actuellement|en cours de)\b", re.IGNORECASE
+)
+PRESENT_VOICE_LANGUAGE: str = "fr"
 
-ALLOW = re.compile(r"%\s*style:\s*allow\s*$")
+ALLOW: re.Pattern[str] = re.compile(r"%\s*style:\s*allow\s*$")
 
 
 def layout_findings(
@@ -120,7 +125,7 @@ def layout_findings(
 
 def line_break_findings(path: Path, code: str) -> list[Finding]:
     """Lines with a "\\\\" outside the places where it is not a paragraph break."""
-    legal = [
+    legal: list[tuple[int, int]] = [
         span
         for name in LINE_BREAK_ENVIRONMENTS
         for span in environment_spans(code, name)
@@ -128,12 +133,14 @@ def line_break_findings(path: Path, code: str) -> list[Finding]:
     legal += [
         (command.start, command.end) for command in find_all(code, LINE_BREAK_COMMANDS)
     ]
-    lines = {
+    lines: set[int] = {
         line_of(code, found.start())
         for found in LINE_BREAK.finditer(code)
         if not any(start <= found.start() < end for start, end in legal)
     }
-    message = "manual layout: \\\\ ends a line of text (a blank line ends a paragraph)"
+    message: str = (
+        "manual layout: \\\\ ends a line of text (a blank line ends a paragraph)"
+    )
     return [Finding(path, line, message) for line in sorted(lines)]
 
 
@@ -155,29 +162,30 @@ def voice_warnings(path: Path, code: str) -> list[Finding]:
 
 # ---------- Confidentiality rules ----------
 
-ACKNOWLEDGEMENTS = "front/acknowledgements.tex"
+ACKNOWLEDGEMENTS: str = "front/acknowledgements.tex"
 
 # "Monsieur Jean-Paul Dupont", "Mrs Ada LOVELACE": a title, then one to three capitalised
 # words. A hyphen or an apostrophe continues a word only before another capital, so that
 # "Mr Smith's" gives "Smith".
-CAPITAL = "A-ZÀ-ÖØ-ÞŒ"
-NAME_WORD = rf"[{CAPITAL}][^\W\d_]*(?:[-'’][{CAPITAL}][^\W\d_]*)*"
-NAME_GAP = r"(?:[ \t~]+|[ \t~]*\n[ \t~]*)"  # spaces, ties, one line break
-PERSON = re.compile(
+CAPITAL: str = "A-ZÀ-ÖØ-ÞŒ"
+APOSTROPHES: str = "'\u2019"  # the straight one and the typographic one (U+2019)
+NAME_WORD: str = rf"[{CAPITAL}][^\W\d_]*(?:[-{APOSTROPHES}][{CAPITAL}][^\W\d_]*)*"
+NAME_GAP: str = r"(?:[ \t~]+|[ \t~]*\n[ \t~]*)"  # spaces, ties, one line break
+PERSON: re.Pattern[str] = re.compile(
     rf"\b(?:Monsieur|Madame|Mr|Mrs|Ms)\.?{NAME_GAP}"
     rf"({NAME_WORD}(?:{NAME_GAP}{NAME_WORD}){{0,2}})"
 )
 # A shorter family name is too often a common word: it is searched with the first name.
-MIN_FAMILY_NAME = 5
+MIN_FAMILY_NAME: int = 5
 
 # The top-level domain is made of letters: "vsce@2.15.0" is a version, not an address.
-EMAIL = re.compile(r"[\w.+-]+@((?:[\w-]+\.)+[A-Za-z]{2,})\b")
+EMAIL: re.Pattern[str] = re.compile(r"[\w.+-]+@((?:[\w-]+\.)+[A-Za-z]{2,})\b")
 # Domains reserved for documentation (RFC 2606).
-EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net")
+EXAMPLE_DOMAINS: tuple[str, ...] = ("example.com", "example.org", "example.net")
 
-URL = re.compile(r"https?://[^\s{}\\\"'<>]+")
-INTERNAL_HOST_MARKS = (".intra", ".local", ".corp", "socgen")
-IPV4 = re.compile(r"\d{1,3}(?:\.\d{1,3}){3}")
+URL: re.Pattern[str] = re.compile(r"https?://[^\s{}\\\"'<>]+")
+INTERNAL_HOST_MARKS: tuple[str, ...] = (".intra", ".local", ".corp", "socgen")
+IPV4: re.Pattern[str] = re.compile(r"\d{1,3}(?:\.\d{1,3}){3}")
 
 
 def squeeze(text: str) -> str:
@@ -192,15 +200,15 @@ def people(root: Path, languages: Iterable[str]) -> list[str]:
     tutor and mentor of the cover. The author signs the report: his name is not one of them.
     """
     names: list[str] = []
-    author = ""
+    author: str = ""
     if metadata_file(root).is_file():
-        metadata = read_tex(metadata_file(root))
-        cover = find_all(metadata, {"reporttutor": 1, "reportmentor": 1})
+        metadata: str = read_tex(metadata_file(root))
+        cover: list[Command] = find_all(metadata, {"reporttutor": 1, "reportmentor": 1})
         names += [squeeze(command.arguments[0]) for command in cover]
-        authors = find_commands(metadata, "reportauthor")
+        authors: list[Command] = find_commands(metadata, "reportauthor")
         author = squeeze(authors[-1].arguments[0]) if authors else ""
     for language in languages:
-        path = source_directory(root) / language / ACKNOWLEDGEMENTS
+        path: Path = source_directory(root) / language / ACKNOWLEDGEMENTS
         if path.is_file():
             names += [
                 squeeze(found.group(1)) for found in PERSON.finditer(read_tex(path))
@@ -214,7 +222,7 @@ def name_patterns(names: Iterable[str]) -> list[re.Pattern[str]]:
     """What to search for each name: its family name alone, or the whole name when that is short."""
     searched: set[str] = set()
     for name in names:
-        words = name.split()
+        words: list[str] = name.split()
         if sum(char.isalpha() for char in words[-1]) >= MIN_FAMILY_NAME:
             searched.add(words[-1])
         elif len(words) > 1:
@@ -240,7 +248,7 @@ def is_example(domain: str) -> bool:
 def is_internal(url: str) -> bool:
     """True when the host of ``url`` is not one of the public web."""
     try:
-        host = urlsplit(url).hostname or ""
+        host: str = urlsplit(url).hostname or ""
     except ValueError:  # not a URL after all: "http://[..."
         return False
     return IPV4.fullmatch(host) is not None or any(
@@ -252,7 +260,7 @@ def confidentiality_findings(
     path: Path, text: str, names: Iterable[re.Pattern[str]]
 ) -> list[Finding]:
     """Names, e-mail addresses and internal URLs in ``text``, the raw content of a file."""
-    findings = [
+    findings: list[Finding] = [
         Finding(
             path,
             line_of(text, found.start()),
@@ -279,7 +287,7 @@ def confidentiality_findings(
 
 def without_allowed(findings: Iterable[Finding], text: str) -> list[Finding]:
     """Drop the findings on a line of ``text`` that ends with "% style: allow"."""
-    allowed = {
+    allowed: set[int] = {
         number
         for number, line in enumerate(text.split("\n"), start=1)
         if ALLOW.search(line)
@@ -291,46 +299,50 @@ def check_content_file(
     path: Path, name: str, language: str, names: list[re.Pattern[str]]
 ) -> tuple[list[Finding], list[Finding]]:
     """Errors and warnings of a content file; ``name`` is its path inside the edition."""
-    text = path.read_text(encoding="utf-8")
-    code = tex_code(text)
-    errors = layout_findings(path, code, ABSTRACT_COMMANDS if name == ABSTRACT else ())
+    text: str = path.read_text(encoding="utf-8")
+    code: str = tex_code(text)
+    errors: list[Finding] = layout_findings(
+        path, code, ABSTRACT_COMMANDS if name == ABSTRACT else ()
+    )
     errors += line_break_findings(path, code)
     errors += leftover_findings(path, blank_verbatim(text))
     errors += confidentiality_findings(
         path, text, [] if name == ACKNOWLEDGEMENTS else names
     )
-    warnings = voice_warnings(path, code) if language == PRESENT_VOICE_LANGUAGE else []
+    warnings: list[Finding] = (
+        voice_warnings(path, code) if language == PRESENT_VOICE_LANGUAGE else []
+    )
     return without_allowed(errors, text), without_allowed(warnings, text)
 
 
 def check(root: Path, languages: list[str]) -> tuple[list[Finding], list[Finding]]:
     """Errors and warnings of the script for the given editions."""
-    names = name_patterns(people(root, languages))
+    names: list[re.Pattern[str]] = name_patterns(people(root, languages))
     errors: list[Finding] = []
     warnings: list[Finding] = []
-    others = figure_files(root)  # checked for confidentiality only
+    others: list[Path] = figure_files(root)  # checked for confidentiality only
     for language in languages:
-        folder = source_directory(root) / language
+        folder: Path = source_directory(root) / language
         for path in content_files(root, language):
-            name = path.relative_to(folder).as_posix()
+            name: str = path.relative_to(folder).as_posix()
             found, warned = check_content_file(path, name, language, names)
             errors += found
             warnings += warned
         others += glossary_files(root, language)
     for path in others:
-        text = path.read_text(encoding="utf-8")
+        text: str = path.read_text(encoding="utf-8")
         errors += without_allowed(confidentiality_findings(path, text, names), text)
     return errors, warnings
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Check the writing and confidentiality rules of the authoring guide."
     )
     add_source_arguments(parser)
-    args = parser.parse_args(argv)
+    args: argparse.Namespace = parser.parse_args(argv)
     try:
-        languages = editions(args.root, args.lang)
+        languages: list[str] = editions(args.root, args.lang)
     except SourceError as error:
         parser.error(str(error))
 
@@ -341,8 +353,8 @@ def main(argv: list[str] | None = None) -> int:
                 replace(warning, message=f"warning: {warning.message}"), args.root
             )
         )
-    files = sum(len(content_files(args.root, language)) for language in languages)
-    ok = f"style of {' and '.join(languages)} ({plural(files, 'content file')}"
+    files: int = sum(len(content_files(args.root, language)) for language in languages)
+    ok: str = f"style of {' and '.join(languages)} ({plural(files, 'content file')}"
     ok += f", {plural(len(warnings), 'warning')})" if warnings else ")"
     return report(errors, args.root, ok)
 

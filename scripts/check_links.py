@@ -51,15 +51,18 @@ from texsource import (
     read_tex,
 )
 
-USER_AGENT = "Mozilla/5.0 (compatible; link-check)"
+USER_AGENT: str = "Mozilla/5.0 (compatible; link-check)"
 LINK_COMMANDS: dict[str, int] = {"url": 1, "href": 2, "link": 2}
 # In a .tex file, "\%" and "\#" stand for the "%" and "#" of the address.
-TEX_ESCAPE = re.compile(r"\\([%#_&~$])")
-WEB = ("http://", "https://")
+TEX_ESCAPE: re.Pattern[str] = re.compile(r"\\([%#_&~$])")
+WEB: tuple[str, ...] = ("http://", "https://")
 
-UNVERIFIED = (HTTPStatus.FORBIDDEN, HTTPStatus.TOO_MANY_REQUESTS)
-STATES = ("ok", "unverified", "unreachable", "dead")
-RETRY_DELAY = 2.0  # seconds before the second try of a link that did not answer
+UNVERIFIED: tuple[HTTPStatus, ...] = (
+    HTTPStatus.FORBIDDEN,
+    HTTPStatus.TOO_MANY_REQUESTS,
+)
+STATES: tuple[str, ...] = ("ok", "unverified", "unreachable", "dead")
+RETRY_DELAY: float = 2.0  # seconds before the second try of a link that did not answer
 
 # Method, URL and timeout in; HTTP status out. Raises OSError when nothing answers.
 # The tests replace it: they never use the network.
@@ -109,7 +112,7 @@ def text_links(path: Path) -> list[Link]:
 
 def collect_links(root: Path, languages: list[str]) -> list[Link]:
     """Every link of the bibliography and of the given editions."""
-    links = bibliography_links(root)
+    links: list[Link] = bibliography_links(root)
     for language in languages:
         for path in content_files(root, language) + glossary_files(root, language):
             links += text_links(path)
@@ -121,9 +124,11 @@ def collect_links(root: Path, languages: list[str]) -> list[Link]:
 
 def fetch(method: str, url: str, timeout: float) -> int:
     """HTTP status that ``url`` answers to a HEAD or GET request, redirections followed."""
-    headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    headers: dict[str, str] = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     # only http and https addresses reach this function: see ``main``
-    request = urllib.request.Request(url, method=method, headers=headers)  # noqa: S310
+    request: urllib.request.Request = urllib.request.Request(  # noqa: S310
+        url, method=method, headers=headers
+    )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
             return response.status
@@ -147,7 +152,7 @@ def probe(url: str, fetch: Fetch, timeout: float) -> int | None:
 
     Many sites refuse HEAD (405), or answer it with an error and GET with the page.
     """
-    status = None
+    status: int | None = None
     for method in ("HEAD", "GET"):
         try:
             status = fetch(method, url, timeout)
@@ -162,7 +167,7 @@ def check_url(
     url: str, fetch: Fetch, timeout: float, delay: float = RETRY_DELAY
 ) -> Result:
     """Request ``url``; try a second time, after ``delay`` seconds, when it is unreachable."""
-    status = probe(url, fetch, timeout)
+    status: int | None = probe(url, fetch, timeout)
     if classify(status) == "unreachable":
         time.sleep(delay)
         status = probe(url, fetch, timeout)
@@ -182,7 +187,7 @@ def check_urls(
 
 def link_findings(links: list[Link], results: list[Result]) -> list[Finding]:
     """One line for each place that uses a link that is not ok."""
-    by_url = {result.url: result for result in results}
+    by_url: dict[str, Result] = {result.url: result for result in results}
     return [
         Finding(link.file, link.line, f"{result.state} ({result.detail}): {link.url}")
         for link in links
@@ -192,13 +197,13 @@ def link_findings(links: list[Link], results: list[Result]) -> list[Finding]:
 
 def summary(results: list[Result]) -> str:
     """ "12 links: 10 ok, 1 unverified, 0 unreachable, 1 dead"."""
-    states = Counter(result.state for result in results)
-    counts = ", ".join(f"{states[state]} {state}" for state in STATES)
+    states: Counter[str] = Counter(result.state for result in results)
+    counts: str = ", ".join(f"{states[state]} {state}" for state in STATES)
     return f"{plural(len(results), 'link')}: {counts}"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(
         description="Check that the links of the report still answer."
     )
     add_source_arguments(parser)
@@ -217,16 +222,16 @@ def main(argv: list[str] | None = None) -> int:
         default=4,
         help="requests sent at the same time (default 4)",
     )
-    args = parser.parse_args(argv)
+    args: argparse.Namespace = parser.parse_args(argv)
     try:
-        languages = editions(args.root, args.lang)
+        languages: list[str] = editions(args.root, args.lang)
     except SourceError as error:
         parser.error(str(error))
 
-    links = [
+    links: list[Link] = [
         link for link in collect_links(args.root, languages) if link.url.startswith(WEB)
     ]
-    urls = sorted({link.url for link in links})
+    urls: list[str] = sorted({link.url for link in links})
     if args.offline:
         for link in sorted(links, key=lambda link: (link.file, link.line)):
             print(format_finding(Finding(link.file, link.line, link.url), args.root))
@@ -235,11 +240,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    results = check_urls(urls, fetch, args.timeout, args.workers)
+    results: list[Result] = check_urls(urls, fetch, args.timeout, args.workers)
     for finding in ordered(link_findings(links, results)):
         print(format_finding(finding, args.root))
-    failing = {"dead", "unreachable"} if args.strict else {"dead"}
-    failed = any(result.state in failing for result in results)
+    failing: set[str] = {"dead", "unreachable"} if args.strict else {"dead"}
+    failed: bool = any(result.state in failing for result in results)
     print(f"{'error' if failed else 'ok'}: {summary(results)}")
     return 1 if failed else 0
 

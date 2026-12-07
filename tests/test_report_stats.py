@@ -1,6 +1,7 @@
 import report_stats
 from report_stats import (
     Counts,
+    Part,
     count,
     count_words,
     format_markdown,
@@ -22,7 +23,7 @@ def test_a_command_gives_way_to_its_arguments():
 
 
 def test_arguments_that_are_not_text_are_dropped():
-    text = (
+    text: str = (
         r"Voir la~\cref{fig:a,tab:b} \cite[p.~3]{kedro_docs}\label{sec:x} et "
         r"\link{https://example.org/a}{ce lien}, \url{https://example.org/b}, "
         r"\textcolor{apryearone}{\rule[-.2ex]{.9em}{.9em}}~la première."
@@ -49,7 +50,7 @@ def test_headings_keep_their_titles_only():
 
 
 def test_markup_of_environments_is_dropped():
-    code = (
+    code: str = (
         "\\begin{table}[htbp]\n"
         "  \\caption{Les outils.}\\label{tab:tools}\n"
         "  \\begin{tabularx}{\\linewidth}{@{}P{30mm}LL@{}}\n"
@@ -66,7 +67,7 @@ def test_markup_of_environments_is_dropped():
 
 
 def test_the_keys_of_a_mission_card_are_not_words():
-    card = "\\missioncard{\n  period = {Juin -- août 2024},\n  stack  = {Python, Kedro},\n}"
+    card: str = "\\missioncard{\n  period = {Juin -- août 2024},\n  stack  = {Python, Kedro},\n}"
     assert plain_text(card) == "Juin -- août 2024, Python, Kedro,"
     assert count_words(card) == 5
 
@@ -78,7 +79,7 @@ def test_a_word_has_a_letter_or_a_digit():
 
 
 def test_counts_of_a_piece_of_code(tree):
-    counts = count(read_tex(tree.path("fr/year-1/s1/kedro.tex")))
+    counts: Counts = count(read_tex(tree.path("fr/year-1/s1/kedro.tex")))
     assert counts == Counts(
         missions=1, figures=2, tables=1, listings=1, glossary=2, citations=2, words=44
     )
@@ -91,7 +92,9 @@ def test_counts_add_up():
 
 
 def test_outline_of_the_fixture(tree):
-    parts = outline(read_tex(path) for path in content_files(tree.root, "fr"))
+    parts: list[Part] = outline(
+        read_tex(path) for path in content_files(tree.root, "fr")
+    )
     assert [
         (part.title, [chapter.title for chapter in part.chapters]) for part in parts
     ] == [
@@ -108,12 +111,12 @@ def test_outline_of_the_fixture(tree):
 
 
 def test_what_follows_a_chapter_is_counted_there_across_files():
-    codes = [
+    codes: list[str] = [
         "Avant tout.",
         "\\reportpart{neutral}{Partie}{Sous-titre}{Chapeau.}\n\\chapter{Un}\nTexte un.",
         "Suite du chapitre un.\n\\addchap{Deux}\nTexte deux. \\chapter*{Trois}",
     ]
-    parts = outline(codes)
+    parts: list[Part] = outline(codes)
     assert [part.title for part in parts] == ["Front matter", "Partie"]
     assert parts[0].counts == Counts(words=2)
     assert [(chapter.title, chapter.counts.words) for chapter in parts[1].chapters] == [
@@ -129,7 +132,9 @@ def test_an_empty_front_matter_is_left_out():
 
 
 def test_text_table(tree):
-    parts = outline(read_tex(path) for path in content_files(tree.root, "fr"))
+    parts: list[Part] = outline(
+        read_tex(path) for path in content_files(tree.root, "fr")
+    )
     assert format_text(parts).splitlines() == [
         "Part / chapter   Missions  Figures  Tables  Listings  Glossary  Citations  Words",
         "---------------  --------  -------  ------  --------  --------  ---------  -----",
@@ -142,7 +147,9 @@ def test_text_table(tree):
 
 
 def test_markdown_table(tree):
-    parts = outline(read_tex(path) for path in content_files(tree.root, "fr"))
+    parts: list[Part] = outline(
+        read_tex(path) for path in content_files(tree.root, "fr")
+    )
     assert format_markdown(parts).splitlines() == [
         "| Part / chapter | Missions | Figures | Tables | Listings | Glossary | Citations | Words |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -156,7 +163,7 @@ def test_markdown_table(tree):
 
 def test_main_prints_one_edition(tree, capsys):
     assert report_stats.main(["--root", str(tree.root)]) == 0
-    french = capsys.readouterr().out
+    french: str = capsys.readouterr().out
     assert "  Remerciements" in french
     assert (
         report_stats.main(
@@ -164,6 +171,6 @@ def test_main_prints_one_edition(tree, capsys):
         )
         == 0
     )
-    english = capsys.readouterr().out
+    english: str = capsys.readouterr().out
     assert "| Acknowledgements |" in english
     assert "| **Context** |" in english

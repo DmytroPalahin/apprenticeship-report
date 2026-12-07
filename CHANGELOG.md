@@ -20,6 +20,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Changed
 
+- **Workflows**: every step runs with `bash -eo pipefail`; a version tag starts the workflow
+  that builds the PDFs, whose last job publishes the release with `gh release create` (no
+  third-party action in the only job that can write); the TeX Live image is pinned to a digest;
+  the build that feeds a release reads no cache
+- **Pre-commit hooks**: actionlint and zizmor read the workflows, ty and pytest run on the
+  files they concern, `check-json` reads the rulesets; `make hooks` installs the hooks, then
+  runs them on every file
+- **Dependabot**: one pull request per group on the 1st and the 15th of the month, a version
+  proposed once it is a week old, commits that follow the convention (`👷 build(deps): ...`)
+- **Python tooling**: `pyproject.toml` follows the uv template: the full set of Ruff rules, the
+  ty type checker, pytest 9 in strict mode, coverage settings. `make test` now checks the types
+  too, and every variable of the scripts and of their tests carries its type
 - **Git files**: `.gitattributes` and `.gitignore` follow the current default files; the
   `.gitignore` ends with the rules of this project (the PDFs and the makeglossaries style file
   that an editor writes in `src/`)
