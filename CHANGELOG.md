@@ -7,6 +7,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Added
+
+- **Social preview** of the repository, the card shown when its link is shared: drawn in TikZ
+  in the colours of the cover, in a dark and a light theme (`make social`)
+
 ---
 
 ## [v1.0.0] - 2026-12-07
