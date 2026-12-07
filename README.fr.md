@@ -83,6 +83,19 @@ anglais, à partir des mêmes sources.
 
 ---
 
+## 📥 Télécharger
+
+| Édition | Langue | Dernière version |
+| :---: | --- | --- |
+| `fr` | 🇫🇷 Français | [apprenticeship-report-fr.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-fr.pdf) |
+| `en` | 🇬🇧 English | [apprenticeship-report-en.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-en.pdf) |
+
+Un clic télécharge le PDF. Comme les boutons en haut de cette page, le tableau sert les fichiers
+de la dernière version, fabriqués par la CI à partir de son étiquette ; chaque version garde les
+deux éditions qui lui correspondent. Toutes les versions : **[Releases](https://github.com/DmytroPalahin/apprenticeship-report/releases)**
+
+---
+
 ## ✨ Ce que montre le dépôt lui-même
 
 Le rapport est aussi un projet d'ingénierie, et il est construit comme tel.
@@ -153,11 +166,51 @@ La documentation du dépôt est rédigée en anglais.
 
 Les rapports semestriels d'origine étaient destinés à l'école et à l'entreprise ; cette édition
 est publique. Les collègues sont désignés par leur rôle, et les noms n'apparaissent que sur la
-couverture et dans les remerciements. Les fiches d'évaluation, les avis des tuteurs et les
-signatures ne sont pas reproduits. Les organigrammes sont redessinés par rôles. Les graphiques
-et les chiffres sont ceux que les rapports d'origine présentaient déjà sous une forme
-anonymisée, et les extraits de code sont des exemples simplifiés, sans donnée, nom de table ni
-chemin réels. Un script vérifie la règle sur les noms à chaque commit.
+couverture et dans les remerciements, que cette page [reprend](#-remerciements). Les fiches
+d'évaluation, les avis des tuteurs et les signatures ne sont pas reproduits. Les organigrammes
+sont redessinés par rôles. Les graphiques et les chiffres sont ceux que les rapports d'origine
+présentaient déjà sous une forme anonymisée, et les extraits de code sont des exemples
+simplifiés, sans donnée, nom de table ni chemin réels. Un script vérifie la règle sur les noms
+à chaque commit, et un test s'assure que cette page remercie les mêmes personnes que le
+rapport.
+
+---
+
+## 🙏 Remerciements
+
+Je tiens d'abord à exprimer ma sincère gratitude à Monsieur Taki Eddine Kadiri, mon maître
+d'apprentissage, pour son accueil au sein de l'équipe, pour son soutien constant et pour les
+conseils qu'il m'a donnés tout au long de ces trois années. Avoir un mentor aussi compétent a
+été une chance.
+
+Un grand merci à Madame Déborah Manenti pour sa disponibilité, sa patience et la précision de
+ses relectures et de ses conseils sur les projets que nous avons menés ensemble, ainsi qu'à
+Monsieur Yolan Honoré-Rougé pour son soutien constant dans mon développement professionnel.
+
+Je remercie toute l'équipe du Data Lab pour l'atmosphère de travail, l'ouverture et la
+franchise qui y règnent sur toutes les questions professionnelles. Travailler dans une telle
+équipe est une grande source de satisfaction.
+
+J'adresse ma profonde gratitude à Monsieur Thierry Hamon, mon tuteur pédagogique, pour ses
+connaissances, ses conseils et son suivi attentif pendant ces trois années.
+
+Merci à Madame Saïname Alibay pour son aide dans la recherche de l'alternance, ainsi qu'à toute
+l'équipe du CFA.
+
+Je remercie les enseignants du cycle ingénieur pour les connaissances qu'ils m'ont transmises
+et les domaines de l'informatique qu'ils m'ont fait découvrir, en particulier les responsables
+de promotion, Madame Gladys Diaz et Monsieur Carlos Olarte, ainsi que Madame Céline Rouveirol,
+Monsieur John Chaussard, Madame Sophie Toulouse, Monsieur Virgile Mogbil,
+Monsieur Matthieu Rocher, Monsieur Joseph Le Roux, Madame Manel Zarrouk,
+Monsieur Lucas Létocart, Monsieur Marwen Abdennebi, Monsieur Jaime Arias Almeida,
+Monsieur Jean-Paul Cardinal et Monsieur David Hébert.
+
+Enfin, je remercie mes enseignants du cycle préparatoire intégré (CP2I), en particulier
+Monsieur Sébastien Guérif, Monsieur Julien Ducoulombier, Madame Sylvie Borne,
+Monsieur Frédéric Clerc, Monsieur Emmanuel Schenck et Monsieur Olivier Bodini, pour les bases
+solides qu'ils m'ont données en analyse, en algèbre et en programmation.
+
+<sub>Les remerciements qui ouvrent le rapport, en [français](src/fr/front/acknowledgements.tex) et en [anglais](src/en/front/acknowledgements.tex).</sub>
 
 ---
 

@@ -3,6 +3,9 @@
 A relative link must open a file of the repository, and a link to a heading must find it.
 A link to this repository on GitHub (`.../blob/main/<path>`, a file of the latest release)
 must name a file that exists: a renamed edition breaks no download button unnoticed.
+
+People are named in the acknowledgements only. Each README repeats those of the report in its
+language: the people it thanks must be the people the report thanks.
 """
 
 from pathlib import Path
@@ -12,6 +15,9 @@ import unicodedata
 from urllib.parse import SplitResult, unquote, urlsplit
 
 import pytest
+
+from check_style import ACKNOWLEDGEMENTS, PERSON, squeeze
+from texsource import read_tex, source_directory
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -131,3 +137,21 @@ def test_both_readmes_offer_the_same_editions_and_previews() -> None:
 
     assert offered("README.md"), "README.md offers no edition and no preview"
     assert offered("README.fr.md") == offered("README.md")
+
+
+@pytest.mark.parametrize(
+    ("readme", "language"), [("README.md", "en"), ("README.fr.md", "fr")]
+)
+def test_a_readme_thanks_the_people_the_report_thanks(
+    readme: str, language: str
+) -> None:
+    """Nobody is named in a README who is not thanked in the report, and nobody the report
+    thanks is forgotten."""
+
+    def thanked(text: str) -> set[str]:
+        return {squeeze(found.group(1)) for found in PERSON.finditer(text)}
+
+    report: Path = source_directory(ROOT) / language / ACKNOWLEDGEMENTS
+    page: set[str] = thanked(prose(ROOT / readme))
+    assert page, f"{readme} thanks nobody"
+    assert page == thanked(read_tex(report))

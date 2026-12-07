@@ -87,6 +87,19 @@ sources.
 
 ---
 
+## 📥 Download
+
+| Edition | Language | Latest release |
+| :---: | --- | --- |
+| `en` | 🇬🇧 English | [apprenticeship-report-en.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-en.pdf) |
+| `fr` | 🇫🇷 Français | [apprenticeship-report-fr.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-fr.pdf) |
+
+A click downloads the PDF. Like the buttons at the top of this page, the table serves the files
+of the latest release, built by CI from its tag; each release keeps the two editions of its
+version. All versions: **[Releases](https://github.com/DmytroPalahin/apprenticeship-report/releases)**
+
+---
+
 ## ✨ What the repository itself shows
 
 The report is also an engineering project, and it is built like one.
@@ -198,7 +211,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 | [`check_links.py`](scripts/check_links.py) | every URL of the bibliography and of the text still answers |
 | Ruff, ty, pytest | the scripts themselves: formatted, linted, type-checked, and covered by more than 200 unit tests |
 | actionlint, zizmor | the workflows: their syntax, the shell of their steps, their security (permissions, pinned actions and images, no cache in a release build) |
-| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens |
+| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens, each README thanks the people the report thanks |
 
 ---
 
@@ -215,8 +228,6 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 passing **CI** check on an up-to-date branch; release tags are never moved or deleted.
 [CONTRIBUTING.md](CONTRIBUTING.md#-branch-and-tag-rules) describes the rules, the security
 settings and the path of a change.
-
-The download buttons at the top point to the files of the latest release.
 
 ---
 
@@ -235,10 +246,48 @@ The download buttons at the top point to the files of the latest release.
 
 The original semester reports were written for the school and the company; this edition is
 public. Colleagues are named by role, and names appear only on the cover and in the
-acknowledgements. Evaluation sheets, tutors' remarks and signatures are not reproduced.
-Organisation charts are redrawn by role. Charts and figures are those the original reports
-already presented in an anonymised form, and code samples are simplified examples without real
-data, table names or paths. A script enforces the rule on names at every commit.
+acknowledgements, which this page [repeats](#-acknowledgements). Evaluation sheets, tutors'
+remarks and signatures are not reproduced. Organisation charts are redrawn by role. Charts and
+figures are those the original reports already presented in an anonymised form, and code
+samples are simplified examples without real data, table names or paths. A script enforces the
+rule on names at every commit, and a test keeps the people this page thanks those of the
+report.
+
+---
+
+## 🙏 Acknowledgements
+
+I would first like to express my sincere gratitude to Mr Taki Eddine Kadiri, my company mentor,
+for welcoming me into the team, for his constant support and for the advice he gave me
+throughout these three years. Having such a capable mentor was a stroke of luck.
+
+My warm thanks go to Ms Déborah Manenti for her availability, her patience and the precision of
+her reviews and of her advice on the projects we carried out together, and to
+Mr Yolan Honoré-Rougé for his constant support in my professional development.
+
+I thank the whole Data Lab team for the working atmosphere and for the openness and frankness
+that prevail there on every professional matter. Working in such a team is a great source of
+satisfaction.
+
+I am deeply grateful to Mr Thierry Hamon, my academic tutor, for his knowledge, his advice and
+his attentive supervision during these three years.
+
+Thank you to Ms Saïname Alibay for her help in finding the work-study position, and to the
+whole team of the apprentice training centre (CFA).
+
+I thank the lecturers of the engineering programme for the knowledge they passed on to me and
+for the fields of computer science they introduced me to, in particular the heads of year,
+Ms Gladys Diaz and Mr Carlos Olarte, as well as Ms Céline Rouveirol, Mr John Chaussard,
+Ms Sophie Toulouse, Mr Virgile Mogbil, Mr Matthieu Rocher, Mr Joseph Le Roux,
+Ms Manel Zarrouk, Mr Lucas Létocart, Mr Marwen Abdennebi, Mr Jaime Arias Almeida,
+Mr Jean-Paul Cardinal and Mr David Hébert.
+
+Finally, I thank my lecturers of the integrated preparatory programme (CP2I), in particular
+Mr Sébastien Guérif, Mr Julien Ducoulombier, Ms Sylvie Borne, Mr Frédéric Clerc,
+Mr Emmanuel Schenck and Mr Olivier Bodini, for the solid foundations they gave me in analysis,
+algebra and programming.
+
+<sub>The acknowledgements that open the report, in [English](src/en/front/acknowledgements.tex) and in [French](src/fr/front/acknowledgements.tex).</sub>
 
 ---
 

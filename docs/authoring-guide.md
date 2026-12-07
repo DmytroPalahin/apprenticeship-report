@@ -275,7 +275,9 @@ The repository is public. The original reports were not.
 
 - **People**: no names of colleagues, managers or teachers in the body of the report; use roles
   ("mon maître d'apprentissage", "le responsable du Data Lab"). Names appear only on the cover and
-  in the acknowledgements.
+  in the acknowledgements. Each README repeats the acknowledgements of its language: when
+  `front/acknowledgements.tex` changes, copy the text to `README.md` or `README.fr.md`; a test
+  fails while the two thank different people.
 - **Never**: signatures, evaluation sheets and remarks of the tutors, photos of people,
   organisation charts with names.
 - **Figures and charts**: only those that the original reports already publish in an anonymised
