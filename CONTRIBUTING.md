@@ -68,8 +68,8 @@ into the repository.
 | `make verify` | checks the log and the PDF of the last build |
 | `make check` | `lint`, `test`, a fresh `build` and `verify`: what CI runs |
 | `make links` | requests every URL of the report (needs the network) |
-| `make test` | lints, formats-checks and tests the Python scripts |
-| `make hooks` | runs the pre-commit hooks on every file |
+| `make test` | checks the Python scripts: lint, formatting, types and unit tests |
+| `make hooks` | installs the pre-commit hooks, then runs them on every file |
 | `make stats` | prints the size of the report: missions, figures, listings, words |
 | `make preview` | regenerates the page previews of the README in `docs/img/` |
 | `make install` | creates the Python environment and installs the git hooks |
@@ -128,28 +128,45 @@ make check
 
 ## 🤖 Automation
 
-The same checks run in three places, each one a safety net for the previous.
+The checks of the repository run in three places, each one a safety net for the one before.
 
 | When | What runs | Configured in |
 | --- | --- | --- |
-| Before every commit, on the staged files | the pre-commit hooks | [.pre-commit-config.yaml](./.pre-commit-config.yaml) |
-| On every push to `main` and every pull request | CI: the **Sources and scripts** job (`make lint`, `make test`, `make hooks`) and one **Build** job per edition (`make build`, `make verify`, the PDF as an artifact) | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
-| On a tag `vX.Y.Z` | the jobs of CI, then a GitHub release with both PDFs | [.github/workflows/release.yml](./.github/workflows/release.yml) |
-| Twice a month | every URL of the report is requested | [.github/workflows/links.yml](./.github/workflows/links.yml) |
-| Every Monday | Dependabot opens pull requests with updates: Python packages, GitHub Actions, hook versions | [.github/dependabot.yml](./.github/dependabot.yml) |
+| Before each commit, on the files of the commit | the [pre-commit hooks](#the-pre-commit-hooks), once `make install` has installed them | [`.pre-commit-config.yaml`](./.pre-commit-config.yaml) |
+| On every pull request and every push to `main` | **Sources and scripts**: the hooks on every file, `make lint`, `make test`; **Build FR** and **Build EN**: `make build`, `make verify`, the PDF attached to the run; **CI**: one result for the whole run, [required to merge](#-branch-and-tag-rules) | [`ci.yml`](./.github/workflows/ci.yml) |
+| On a version tag (`v*.*.*`) | the same jobs and, once they all passed, **Release**: both PDFs and the notes of `CHANGELOG.md` | [`ci.yml`](./.github/workflows/ci.yml) |
+| On the 1st and the 15th of the month | every URL of the report is requested | [`links.yml`](./.github/workflows/links.yml) |
+| On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](./.github/dependabot.yml) |
+
+- The local commands repeat CI: `make hooks`, `make lint` and `make test` the Sources and
+  scripts job, `make build` and `make verify` the build jobs, `make links` the link check.
+  `make check` runs them all except the hooks and the links.
+- Every action of the workflows is pinned to a commit hash, with its version in a comment
+  (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot.
+  `make test` checks it, and GitHub refuses a run that calls an action by tag
+  ([Security settings](#-security-settings)).
+- The workflows are checked like the code: actionlint and zizmor are two of the hooks. A mistake
+  in the Release job, which only runs on a tag, shows before the tag.
+- The link check is not part of CI on purpose: a site that is down for an hour must not block a
+  pull request.
+- A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its
+  output. When a build fails, its LaTeX log is attached to the run.
+- Each workflow can also be started by hand from the **Actions** tab.
 
 ### The pre-commit hooks
 
 | Hook | What it does |
 | --- | --- |
-| `trailing-whitespace`, `end-of-file-fixer`, `mixed-line-ending` | Remove spaces at the end of lines, make every file end with one newline, keep LF line endings. |
-| `check-merge-conflict`, `check-case-conflict` | Stop a commit that contains conflict markers or two file names that differ only by letter case. |
-| `check-toml`, `check-yaml` | Stop a commit with a broken TOML or YAML file. |
+| `check-yaml`, `check-toml`, `check-json` | Stop a commit with a broken YAML, TOML or JSON file: the workflows, `pyproject.toml`, the rulesets. |
+| `check-merge-conflict`, `check-case-conflict` | Stop a commit that contains conflict markers, or two file names that differ only by letter case. |
 | `check-added-large-files` | Stops a commit that adds a file larger than 1 MB. |
-| `debug-statements`, `detect-private-key` | Stop a commit with a forgotten debugger call or a private key. |
-| `check-github-workflows`, `check-dependabot` | Validate the files in `.github/` against the official schemas. |
-| `ruff-check`, `ruff-format` | Lint with auto-fix and format the Python scripts. |
-| `uv-lock` | Keeps `uv.lock` in step with `pyproject.toml`. |
+| `detect-private-key`, `debug-statements` | Stop a commit with a private key or a forgotten debugger call. |
+| `mixed-line-ending`, `end-of-file-fixer`, `trailing-whitespace` | Keep LF line endings, make every file end with one newline, remove spaces at the end of lines. |
+| `actionlint` | Reads the workflows: their syntax, their expressions, and the shell of their `run` steps, with shellcheck. |
+| `ruff-check`, `ruff-format` | Lint the Python scripts, fix what is safe to fix, and format them. |
+| `ty` | Checks the types of the scripts and of their tests. |
+| `pytest` | Runs the unit tests when a script, a test, a workflow, a ruleset, the `Makefile` or a Markdown file changes. |
+| `zizmor` | Audits the security of the workflows, of `dependabot.yml` and of the hook file: permissions, actions that are not pinned, untrusted text that reaches a script. |
 | `report-sources` | Runs `make lint` when a `.tex`, `.bib`, `.sty` or `.cls` file changes. |
 
 Good to know:
@@ -158,8 +175,12 @@ Good to know:
   changed files again and repeat the commit.
 - To skip one hook once: `SKIP=report-sources git commit -m "..."`. To skip all of them:
   `git commit --no-verify`. CI still runs them.
-- The actions in the workflows are pinned to a full commit hash, with the version in a comment.
-  Dependabot updates both.
+- Ruff, ty, pytest, zizmor and shellcheck come from `uv.lock`: a commit, `make` and CI use the
+  same versions. actionlint and the general hooks have their own `rev` in the hook file;
+  Dependabot updates it.
+- In CI, zizmor gets the token of the run and also asks GitHub whether a pinned action has a
+  known vulnerability, and whether its commit hash belongs to the repository of the action.
+  Dependabot alerts do not cover an action pinned by hash: this check does.
 
 ---
 
@@ -191,8 +212,9 @@ git switch main && git pull                  # 6. main, with the merge
 
 - **The issue** comes first, also for my own changes: it keeps the reason of a change apart
   from its diff. Its body has three parts: *Why* (what is wrong or missing), *Proposal* (what
-  will change) and *Cost* (what it takes, what it risks). An error in the report has its own
-  [form](./.github/ISSUE_TEMPLATE/report_error.yml).
+  will change) and *Cost* (what it takes, what it risks): the
+  [form](./.github/ISSUE_TEMPLATE/change.yml) "Change to the repository" asks for them. An error
+  in the report has its own [form](./.github/ISSUE_TEMPLATE/report_error.yml).
 - **The branch** is named after the type of its commits and its purpose: `feat/english-edition`,
   `fix/callbot-figures`, `docs/readme-preview`, `ci/protect-main`, `release/v1.1.0`.
 - **The pull request** says what changes, what the tools found and which checks ran; the line
@@ -333,12 +355,44 @@ gh api -X PUT repos/DmytroPalahin/apprenticeship-report/actions/permissions/work
 
 ## 📦 Dependencies
 
-- The Python scripts are a uv project without a package (`package = false`): add or remove a
-  dependency with `uv add` and `uv remove`; never edit `uv.lock` by hand.
-- Commit `pyproject.toml` and `uv.lock` together. CI runs with `UV_LOCKED=1` and fails when they
-  disagree.
-- LaTeX packages and fonts come from TeX Live; the repository vendors none. CI uses the
-  `texlive/texlive` image, which follows the current TeX Live.
+The repository depends on four kinds of things, each pinned and updated in its own place.
+
+| Kind | What | Pinned in | Updated with |
+| --- | --- | --- | --- |
+| TeX | LuaLaTeX, latexmk, biber, makeglossaries, the packages and the fonts | the TeX distribution of the machine; in CI, the `texlive/texlive` image, pinned to a digest in `ci.yml` | `sudo tlmgr update --self --all` (TeX Live, MacTeX); the digest of the image by hand, see below |
+| Tools | Poppler (`pdfinfo`, `pdftotext`, `pdffonts`, `pdftoppm`) and uv; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `apt`, `setup-uv` and, for `gh`, the image of the runner | `brew upgrade poppler uv`; GitHub updates the image of the runner |
+| Python packages | the `dev` tools: Ruff, ty, pytest, pre-commit, zizmor, shellcheck (the scripts themselves only use the standard library) | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks, actionlint | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+
+- The Python scripts are a uv project without a package (`package = false`). Add or remove a
+  tool with `uv add --dev <package>` or `uv remove --dev <package>`: uv writes `pyproject.toml`
+  and `uv.lock`. Never edit `uv.lock` by hand.
+- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without
+  the others gives a different environment on another machine.
+- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no
+  longer matches `pyproject.toml` (`uv lock --check` tells the same locally).
+- LaTeX packages and fonts come from TeX Live; the repository vendors none. A missing package
+  stops the build with ``! LaTeX Error: File `tcolorbox.sty' not found``: install it with
+  `sudo tlmgr install tcolorbox`, or install the full scheme.
+- The TeX Live image of CI is pinned to a digest, like the actions to a commit: `latest` is
+  rebuilt every week, and the same sources must give the same PDF. Dependabot does not update
+  the image of a job. To move to a newer TeX Live, read the digest of `latest`, write it in
+  [`ci.yml`](./.github/workflows/ci.yml) with its date, and open a pull request: its build jobs
+  tell whether the report still passes with the new image.
+
+  ```bash
+  curl -fsS https://hub.docker.com/v2/repositories/texlive/texlive/tags/latest | jq -r '"\(.digest) \(.tag_last_pushed)"'
+  ```
+
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once
+  when `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old
+  (`cooldown`): a compromised release is usually withdrawn sooner. A dependency with a known
+  vulnerability does not wait, for these dates or for that week
+  ([Security settings](#-security-settings)). Its commits follow the
+  [convention](#-commit-messages): `👷 build(deps): bump …`. CI checks it like any other change;
+  merge it once its checks are green.
+- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make test`, then
+  commit `uv.lock` (`👷 build(deps): upgrade the Python packages`).
 
 ---
 
