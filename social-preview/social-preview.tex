@@ -1,0 +1,132 @@
+% Social preview of the repository, 1280 x 640 px (2:1), built with pdfLaTeX + TikZ.
+%
+% This is the image shown when a link to the repository is shared (LinkedIn, Slack, messengers).
+% It is uploaded by hand: GitHub > Settings > General > Social preview > Edit > Upload an image.
+%
+% Same look as the cover of the report (src/common/packages/apr-titlepage.sty): its ink, its
+% font, and the three colours of the years as a stripe. Default variant: dark theme.
+% The commands that build both themes as PNG are at the end of this file.
+%
+% 1 unit of the drawing = 1 px of the 1280 x 640 image; the PNG is rendered at 2x (2560 x 1280).
+% Some sites crop the sides or the corners: every text stays at least 64 px away from the edges.
+
+\providecommand{\PreviewTheme}{dark}   % dark | light
+
+\documentclass{standalone}
+% same input, same PDF: no date, no random ID
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1
+\pdfinfo{/Title (Social preview - Apprenticeship report) /Author (Dmytro Palahin)}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{etoolbox}
+\usepackage{letterspace}
+\usepackage{tikz}
+\usetikzlibrary{matrix}
+
+% ---------- Text ----------
+\newcommand{\TxtLabel}{ENGINEERING APPRENTICESHIP}
+\newcommand{\TxtPeriod}{2023 -- 2026}
+\newcommand{\TxtTitle}{Apprenticeship report}
+\newcommand{\TxtSubtitleA}{Three years of data engineering and MLOps}
+\newcommand{\TxtSubtitleB}{at the Sogécap Data Lab, Société Générale Assurances}
+\newcommand{\TxtAuthor}{Dmytro Palahin}
+\newcommand{\TxtFootA}{19 missions}
+\newcommand{\TxtFootB}{LaTeX}
+\newcommand{\TxtFootC}{French and English}
+\newcommand{\TxtFootD}{built and checked in CI}
+% technologies: one capsule each, see the two matrices at the end of the drawing
+
+% ---------- Colours (the ones of src/common/packages/apr-colors.sty) ----------
+\definecolor{yearone}{HTML}{0A8585}
+\definecolor{yeartwo}{HTML}{2D5DB0}
+\definecolor{yearthree}{HTML}{87409A}
+\ifdefstring{\PreviewTheme}{light}{%
+  \definecolor{bg}{HTML}{FFFFFF}
+  \definecolor{ink}{HTML}{16212E}      \definecolor{sub}{HTML}{5D6978}
+  \definecolor{hair}{HTML}{D3DAE3}     \definecolor{capsule}{HTML}{F3F5F8}
+}{%
+  \definecolor{bg}{HTML}{16212E}
+  \definecolor{ink}{HTML}{F3F5F8}      \definecolor{sub}{HTML}{A3AEBC}
+  \definecolor{hair}{HTML}{3B4A5C}     \definecolor{capsule}{HTML}{202D3C}
+}
+
+% ---------- Font: Inter, sizes in px; #3 = tracking in 1/1000 em ----------
+\newcommand{\Sans}[2]{\fontencoding{T1}\fontfamily{Inter-LF}\fontseries{#1}\fontshape{n}%
+  \fontsize{#2bp}{#2bp}\selectfont}
+\newcommand{\Text}[4]{{\Sans{#1}{#2}\textls[#3]{#4}}}
+\newcommand{\Sep}[1]{\hspace{11bp}\Text{medium}{#1}{0}{·}\hspace{11bp}}
+
+\tikzset{
+  capsule/.style={draw=hair, line width=1.1bp, fill=capsule, text=ink, rounded corners=21bp,
+                  inner xsep=20bp, inner ysep=0pt, text height=28bp, text depth=14bp}}
+
+\begin{document}
+\begin{tikzpicture}[x=1bp, y=1bp]
+    \path[use as bounding box] (0,0) rectangle (1280,640);
+    \clip (0,0) rectangle (1280,640);
+
+    % ---------- Background: the ink of the cover, and the stripe of the three years ----------
+    \fill[bg] (0,0) rectangle (1280,640);
+    \fill[yearone]   (0,0)        rectangle (426.67,14);
+    \fill[yeartwo]   (426.67,0)   rectangle (853.33,14);
+    \fill[yearthree] (853.33,0)   rectangle (1280,14);
+
+    % ---------- Label ----------
+    \node[anchor=base west, inner sep=0pt, text=sub] at (96,548)
+    {\Text{medium}{21}{90}{\TxtLabel}\Sep{21}\Text{medium}{21}{90}{\TxtPeriod}};
+
+    % ---------- Title and subtitle ----------
+    \node[anchor=base west, inner sep=0pt, text=ink] at (92,436)
+    {\Text{b}{96}{-22}{\TxtTitle}};
+    \node[anchor=base west, inner sep=0pt, text=ink] at (96,368)
+    {\Text{l}{35}{-6}{\TxtSubtitleA}};
+    \node[anchor=base west, inner sep=0pt, text=ink] at (96,322)
+    {\Text{l}{35}{-6}{\TxtSubtitleB}};
+
+    % ---------- Technologies ----------
+    \matrix[anchor=west, column sep=12bp, inner sep=0pt,
+        nodes={capsule, font=\Sans{medium}{24}}] at (96,236) {
+        \node {Python}; & \node {SQL};    & \node {TypeScript}; & \node {SAS}; &
+        \node {AWS S3}; & \node {Kedro};  & \node {MLflow};                      \\
+    };
+    \matrix[anchor=west, column sep=12bp, inner sep=0pt,
+        nodes={capsule, font=\Sans{medium}{24}}] at (96,182) {
+        \node {JupyterHub}; & \node {VS Code extensions}; & \node {PostgreSQL}; &
+        \node {Polars};     & \node {GitHub Copilot};                             \\
+    };
+
+    % ---------- Who, and what the repository is ----------
+    \node[anchor=base west, inner sep=0pt, text=ink] at (96,84)
+    {\Text{sb}{26}{-4}{\TxtAuthor}};
+    \node[anchor=base east, inner sep=0pt, text=sub] at (1184,84)
+    {\Text{medium}{21}{3}{\TxtFootA}\Sep{21}\Text{medium}{21}{3}{\TxtFootB}\Sep{21}%
+        \Text{medium}{21}{3}{\TxtFootC}\Sep{21}\Text{medium}{21}{3}{\TxtFootD}};
+\end{tikzpicture}
+\end{document}
+
+
+
+/*
+# all commands run from the repository root
+
+# both themes: social-preview/social-preview-dark.png and social-preview-light.png
+make social
+make social THEME=dark
+make social THEME=light
+
+# the same without make (argument: themes)
+sh social-preview/build.sh
+sh social-preview/build.sh dark
+
+# option: PNG at 1280 x 640 px instead of 2560 x 1280 px
+DPI=72 sh social-preview/build.sh dark
+
+# by hand: the default variant (dark) as social-preview/social-preview.pdf
+latexmk -pdf -cd -auxdir=/tmp/apprenticeship-report-build/social-preview -outdir=. social-preview/social-preview.tex
+
+# by hand: one PDF per theme, then PDF to PNG
+latexmk -pdf -cd -jobname=social-preview-dark  -usepretex='\def\PreviewTheme{dark}'  -auxdir=/tmp/apprenticeship-report-build/social-preview -outdir=/tmp/apprenticeship-report-build/social-preview social-preview/social-preview.tex
+latexmk -pdf -cd -jobname=social-preview-light -usepretex='\def\PreviewTheme{light}' -auxdir=/tmp/apprenticeship-report-build/social-preview -outdir=/tmp/apprenticeship-report-build/social-preview social-preview/social-preview.tex
+pdftoppm -png -r 144 -singlefile /tmp/apprenticeship-report-build/social-preview/social-preview-dark.pdf  social-preview/social-preview-dark
+pdftoppm -png -r 144 -singlefile /tmp/apprenticeship-report-build/social-preview/social-preview-light.pdf social-preview/social-preview-light
+*/
