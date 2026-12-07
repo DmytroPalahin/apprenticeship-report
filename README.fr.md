@@ -83,6 +83,19 @@ anglais, à partir des mêmes sources.
 
 ---
 
+## 📥 Télécharger
+
+| Édition | Langue | Dernière version |
+| :---: | --- | --- |
+| `fr` | 🇫🇷 Français | [apprenticeship-report-fr.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-fr.pdf) |
+| `en` | 🇬🇧 English | [apprenticeship-report-en.pdf](https://github.com/DmytroPalahin/apprenticeship-report/releases/latest/download/apprenticeship-report-en.pdf) |
+
+Un clic télécharge le PDF. Comme les boutons en haut de cette page, le tableau sert les fichiers
+de la dernière version, fabriqués par la CI à partir de son étiquette ; chaque version garde les
+deux éditions qui lui correspondent. Toutes les versions : **[Releases](https://github.com/DmytroPalahin/apprenticeship-report/releases)**
+
+---
+
 ## ✨ Ce que montre le dépôt lui-même
 
 Le rapport est aussi un projet d'ingénierie, et il est construit comme tel.
