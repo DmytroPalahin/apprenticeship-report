@@ -12,6 +12,10 @@ on:
 # no permissions by default: every job asks for exactly what it needs
 permissions: {}
 
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
 # a new push to a pull request cancels the run of the previous push;
 # runs on main and on tags are never cancelled
 concurrency:
