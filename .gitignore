@@ -588,3 +588,5 @@ CLAUDE.local.md
 /src/*.pdf
 # the style file that makeglossaries writes for makeindex
 /src/*.ist
+# social preview built straight from the editor (default variant): the published files are the PNGs
+/social-preview/social-preview.pdf
