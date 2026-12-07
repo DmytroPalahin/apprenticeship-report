@@ -11,6 +11,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 - **Social preview** of the repository, the card shown when its link is shared: drawn in TikZ
   in the colours of the cover, in a dark and a light theme (`make social`)
+- **Download table** in both READMEs: one row per edition, linking the PDF of the latest
+  release
+- **Acknowledgements** of the report in both READMEs, in the language of each; a test keeps
+  the people a README thanks those of the report
 
 ---
 
