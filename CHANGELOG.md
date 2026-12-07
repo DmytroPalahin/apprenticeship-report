@@ -13,6 +13,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
   requests with signed commits and a passing **CI** check, release tags are never moved or
   deleted), a **CI** job that sums up each run, and tests that keep the rulesets and the
   workflows in agreement
+- **Documentation**: `CONTRIBUTING.md` describes the branch and tag rules, the path of a change
+  (issue, branch, pull request), signed commits, the security settings, the dependencies and a
+  release through a pull request; a test checks every link of the Markdown files; an issue form
+  for a change of the repository
 
 ### Changed
 
