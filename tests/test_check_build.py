@@ -41,7 +41,7 @@ LaTeX Warning: There were undefined references.
 LaTeX Warning: There were multiply-defined labels.
 """
 
-PDFINFO = """Title:           Rapport d'alternance – 2023 – 2026
+PDFINFO = """Title:           Rapport d'alternance \u2013 2023 \u2013 2026
 Author:          Ada Lovelace
 Creator:         LaTeX with hyperref
 CreationDate:    Mon Nov 30 03:29:10 2026 CET
@@ -150,7 +150,7 @@ def test_a_clean_log(tmp_path):
 
 def test_pdfinfo_fields():
     info = parse_pdfinfo(PDFINFO)
-    assert info["Title"] == "Rapport d'alternance – 2023 – 2026"
+    assert info["Title"] == "Rapport d'alternance \u2013 2023 \u2013 2026"
     assert info["Pages"] == "21"
     assert info["CreationDate"] == "Mon Nov 30 03:29:10 2026 CET"
 
@@ -193,7 +193,7 @@ def test_text_must_be_extractable(tmp_path):
 
 
 def test_expected_text_and_unresolved_references(tmp_path):
-    text = "Rapport\nd’alternance\n\fVoir la figure ??.\n\fPage 3\n\fAnnexe ??\n\f"
+    text = "Rapport\nd\u2019alternance\n\fVoir la figure ??.\n\fPage 3\n\fAnnexe ??\n\f"
     findings = text_findings(
         tmp_path / "report.pdf", text, ["Rapport d'alternance", "Synthèse"]
     )
