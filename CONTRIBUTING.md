@@ -134,6 +134,29 @@ everything they start is a `make` command of the table above.
 - `.gitignore` keeps the rest of `.vscode/` out of the repository: personal settings stay
   personal.
 
+### Editor settings
+
+[`.editorconfig`](.editorconfig) tells the editor how each kind of file is written, so that a
+file is already right when it is saved and the hooks have nothing to repair:
+
+| Files | Indentation |
+| --- | --- |
+| `Makefile` | a tab |
+| `.py`, `.toml`, `src/.latexmkrc`, the rulesets (`.json`) | four spaces |
+| `.tex`, `.sty`, `.cls`, `.bib`, `.yml`, `.md`, `build.sh`, the files of `.vscode/` | two spaces |
+
+- Every text file is UTF-8 with `LF` line endings, ends with one newline and has no space at
+  the end of a line (in Markdown, two spaces are a line break and stay).
+- The file is that of my template, the same in every project of mine: its general sections
+  also name file types this repository does not hold. Its `apprenticeship-report` section,
+  below them, holds what differs here: four spaces in the rulesets.
+- It sets what the Tab key inserts and what the editor does when it saves; it does not
+  re-indent the lines that exist. Lines aligned by hand, such as a TikZ matrix or the
+  continuation lines of a recipe in the `Makefile`, stay as they are.
+- GitHub, the JetBrains editors and Neovim read it on their own; VS Code needs the
+  [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig),
+  one of the recommendations of `.vscode/extensions.json`.
+
 ---
 
 ## ✍️ Changing the report
@@ -552,6 +575,7 @@ git push origin vX.Y.Z
 | `error: ... did not compile` | The first lines of the LaTeX error are printed; the full log is at the path shown. `make fr V=1` shows the whole output of latexmk. |
 | A change is not picked up, or an old error comes back | `make clean`, then build again. |
 | VS Code: `Recipe terminated with error`, `Undefined control sequence` at `\documentclass` of `main.tex` | LaTeX Workshop compiled `src/main.tex` with a recipe of its own. Open the root of the repository as the folder, so that `.vscode/settings.json` applies: see [Building from VS Code](#building-from-vs-code). |
+| The Tab key inserts the wrong indentation (four spaces in a `.tex`, two in `pyproject.toml`) | The editor does not read [`.editorconfig`](.editorconfig): in VS Code, install the EditorConfig extension ([Editor settings](#editor-settings)). |
 | `Font ... not found` | The TeX Live installation is not the full scheme: `tlmgr install sourceserif inter jetbrainsmono-otf fontawesome5`, or install MacTeX. |
 | `make verify` reports an overfull line | The log line gives the file and the source lines. Rephrase, allow a break, or shorten the code line. |
 | `make lint` reports a difference between the editions | The message gives both file positions: the same heading, label, figure or citation must appear at the same place in `src/fr/` and `src/en/`. |

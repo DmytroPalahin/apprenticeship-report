@@ -87,6 +87,7 @@ Three ideas shape everything else:
 ├── social-preview/                       card shown when the repository is shared (TikZ, PNG)
 ├── .github/                              workflows, rulesets of main and of the tags, Dependabot
 ├── .vscode/                              build tasks and LaTeX Workshop recipes: the editor runs make
+├── .editorconfig                         how the editor writes each file type: encoding, line endings, indentation
 ├── Makefile                              every command, the same locally and in CI
 ├── pyproject.toml, uv.lock               Python tools and their pinned versions
 └── .pre-commit-config.yaml               checks that run before each commit
