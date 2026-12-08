@@ -1,0 +1,44 @@
+{
+  "latex-workshop.latex.autoBuild.run": "never",
+  "latex-workshop.latex.search.rootFiles.include": ["src/main.tex"],
+  "latex-workshop.latex.recipe.default": "report: French edition",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "report: French edition",
+      "tools": ["make fr"]
+    },
+    {
+      "name": "report: English edition",
+      "tools": ["make en"]
+    },
+    {
+      "name": "report: both editions",
+      "tools": ["make build"]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "make fr",
+      "command": "make",
+      "args": ["-C", "%WORKSPACE_FOLDER%", "fr"]
+    },
+    {
+      "name": "make en",
+      "command": "make",
+      "args": ["-C", "%WORKSPACE_FOLDER%", "en"]
+    },
+    {
+      "name": "make build",
+      "command": "make",
+      "args": ["-C", "%WORKSPACE_FOLDER%", "build"]
+    }
+  ],
+  "latex-workshop.latex.outDir": "%WORKSPACE_FOLDER%/dist",
+  "latex-workshop.latex.auxDir": "/tmp/apprenticeship-report-build/fr",
+  "latex-workshop.latex.jobname": "apprenticeship-report-fr",
+  "[latex]": {
+    "editor.formatOnSave": false,
+    "editor.formatOnType": false,
+    "editor.formatOnPaste": false
+  }
+}

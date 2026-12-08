@@ -18,6 +18,10 @@ DIST_DIR  ?= dist
 # Partial build: path prefixes of the content files to keep, relative to src/<lang>/.
 ONLY      ?=
 
+# Partial build of one file, named as an editor knows it: FILE=src/fr/year-2/s1/<file>.tex
+# is L=fr ONLY=year-2/s1/<file> (draft, watch).
+FILE      ?=
+
 # What `make verify` requires of a full build: page count, widest overfull line (pt),
 # and text that must be extractable from the PDF.
 MIN_PAGES    ?= 100
@@ -43,6 +47,16 @@ THEME         ?= dark light
 
 ifneq ($(filter /%,$(BUILD_DIR)),$(BUILD_DIR))
 $(error BUILD_DIR must be one absolute path without spaces, got '$(BUILD_DIR)')
+endif
+
+ifneq ($(FILE),)
+FILE_PATH := $(patsubst src/%,%,$(FILE))
+FILE_LANG := $(firstword $(subst /, ,$(FILE_PATH)))
+ifeq ($(filter $(L),$(FILE_LANG)),)
+$(error FILE must be a content file of an edition (src/<lang>/...), got '$(FILE)')
+endif
+override L    := $(FILE_LANG)
+override ONLY := $(basename $(patsubst $(FILE_LANG)/%,%,$(FILE_PATH)))
 endif
 
 .DEFAULT_GOAL := all
@@ -226,6 +240,7 @@ help:
 	@echo
 	@echo "Options:  L=fr                one edition instead of both (draft, watch: the first one)"
 	@echo "          ONLY=year-2/s1      content kept by draft and watch (prefixes, comma-separated)"
+	@echo "          FILE=src/fr/a/b.tex the chapter of one file, for draft and watch (sets L and ONLY)"
 	@echo "          BUILD_DIR=/path     where auxiliary files and test builds go"
 	@echo "          MIN_PAGES=100       smallest page count accepted by verify"
 	@echo "          MAX_OVERFULL=2      widest overfull line accepted by verify, in points"

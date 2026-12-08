@@ -144,6 +144,9 @@ make draft ONLY=year-2/s1          # un chapitre de l'édition française
 make draft ONLY=year-2/s1 L=en     # le même chapitre en anglais
 ```
 
+Dans VS Code, la tâche de fabrication et le bouton de LaTeX Workshop lancent les mêmes
+commandes : [CONTRIBUTING.md](CONTRIBUTING.md#building-from-vs-code).
+
 La liste des commandes, la structure du projet, les contrôles et la CI sont décrits dans le
 [README en anglais](README.md).
 

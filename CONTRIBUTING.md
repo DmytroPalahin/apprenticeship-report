@@ -63,6 +63,7 @@ into the repository.
 | `make` | builds both editions into `dist/` |
 | `make fr`, `make en` | builds one edition |
 | `make draft ONLY=year-2/s1` | builds one chapter of the French edition in a few seconds (add `L=en` for the English one) |
+| `make draft FILE=src/en/year-2/s1/<file>.tex` | builds the chapter of one file: the edition and the path are read from its name |
 | `make watch` | rebuilds the French edition on every save (`L=en` for the English one) |
 | `make lint` | checks the sources: structure, references, style and confidentiality (no LaTeX needed) |
 | `make verify` | checks the log and the PDF of the last build |
@@ -81,6 +82,7 @@ into the repository.
 | --- | --- | --- |
 | `L=fr` | `fr en` | edition(s) to work on |
 | `ONLY=year-2/s1,appendices` | | path prefixes kept by `make draft`, relative to `src/<lang>/` |
+| `FILE=src/fr/year-2/s1/<file>.tex` | | one content file, for `make draft` and `make watch`: sets `L` and `ONLY` |
 | `BUILD_DIR=/path` | `/tmp/apprenticeship-report-build` | where auxiliary files go (an absolute path without spaces) |
 | `V=1` | | shows the output of latexmk |
 | `MIN_PAGES=100` | | smallest page count `make verify` accepts |
@@ -106,6 +108,31 @@ make social THEME=dark     # one theme
   2560 × 1280 px (twice the 1280 × 640 px GitHub recommends), under the 1 MB GitHub accepts.
 - The image is uploaded by hand, GitHub has no API for it: **Settings > General > Social
   preview > Edit > Upload an image**.
+
+### Building from VS Code
+
+Three files of [`.vscode/`](./.vscode) make the editor build the way the terminal does:
+everything they start is a `make` command of the table above.
+
+| In the editor | What runs |
+| --- | --- |
+| **Terminal > Run Build Task** (`⇧⌘B` on macOS, `Ctrl+Shift+B` elsewhere) | `make fr`, the default build task |
+| **Terminal > Run Task** | the other tasks: the English edition, both editions, the draft of the open file (`make draft FILE=...`), `make lint`, `make check`, `make social` |
+| **Build LaTeX project** of LaTeX Workshop (the ▶ button) | `make fr`; the two other recipes build the English edition or both |
+| **View LaTeX PDF** of LaTeX Workshop | `dist/apprenticeship-report-fr.pdf` |
+
+- The draft of the open file prints the path of its PDF, which is outside the repository.
+- LaTeX Workshop does not build on save here: a full edition takes minutes. Left to its own
+  recipes, the extension compiles `src/main.tex`, which is only read by the root file of an
+  edition, and a recipe that passes `-pdf` to latexmk runs pdfLaTeX instead of the LuaLaTeX
+  of `src/.latexmkrc`: both fail.
+- The extension reads the PDF in `dist/` and the auxiliary files of `make fr` in the build
+  directory: its viewer follows the French edition. Open `dist/apprenticeship-report-en.pdf`
+  from the explorer for the English one.
+- LaTeX files are not formatted on save, on paste or while typing: a formatter realigns the
+  tables and the TikZ matrices that are aligned by hand.
+- `.gitignore` keeps the rest of `.vscode/` out of the repository: personal settings stay
+  personal.
 
 ---
 
@@ -187,7 +214,7 @@ The checks of the repository run in three places, each one a safety net for the 
 | `actionlint` | Reads the workflows: their syntax, their expressions, and the shell of their `run` steps, with shellcheck. |
 | `ruff-check`, `ruff-format` | Lint the Python scripts, fix what is safe to fix, and format them. |
 | `ty` | Checks the types of the scripts and of their tests. |
-| `pytest` | Runs the unit tests when a script, a test, a workflow, a ruleset, the `Makefile` or a Markdown file changes. |
+| `pytest` | Runs the unit tests when a script, a test, a workflow, a ruleset, the `Makefile`, an editor file of `.vscode/`, `.gitignore` or a Markdown file changes. |
 | `zizmor` | Audits the security of the workflows, of `dependabot.yml` and of the hook file: permissions, actions that are not pinned, untrusted text that reaches a script. |
 | `report-sources` | Runs `make lint` when a `.tex`, `.bib`, `.sty` or `.cls` file changes. |
 
@@ -524,6 +551,7 @@ git push origin vX.Y.Z
 | `biber: extracting arm64 binary with lipo failed` | macOS: the biber of TeX Live cannot unpack itself with recent Xcode tools. Building through `make` or `latexmk` from `src/` works around it automatically (see `src/.latexmkrc`). |
 | `error: ... did not compile` | The first lines of the LaTeX error are printed; the full log is at the path shown. `make fr V=1` shows the whole output of latexmk. |
 | A change is not picked up, or an old error comes back | `make clean`, then build again. |
+| VS Code: `Recipe terminated with error`, `Undefined control sequence` at `\documentclass` of `main.tex` | LaTeX Workshop compiled `src/main.tex` with a recipe of its own. Open the root of the repository as the folder, so that `.vscode/settings.json` applies: see [Building from VS Code](#building-from-vs-code). |
 | `Font ... not found` | The TeX Live installation is not the full scheme: `tlmgr install sourceserif inter jetbrainsmono-otf fontawesome5`, or install MacTeX. |
 | `make verify` reports an overfull line | The log line gives the file and the source lines. Rephrase, allow a break, or shorten the code line. |
 | `make lint` reports a difference between the editions | The message gives both file positions: the same heading, label, figure or citation must appear at the same place in `src/fr/` and `src/en/`. |

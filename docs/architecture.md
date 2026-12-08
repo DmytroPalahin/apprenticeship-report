@@ -86,6 +86,7 @@ Three ideas shape everything else:
 ├── docs/                                 this file, the authoring guide, README previews
 ├── social-preview/                       card shown when the repository is shared (TikZ, PNG)
 ├── .github/                              workflows, rulesets of main and of the tags, Dependabot
+├── .vscode/                              build tasks and LaTeX Workshop recipes: the editor runs make
 ├── Makefile                              every command, the same locally and in CI
 ├── pyproject.toml, uv.lock               Python tools and their pinned versions
 └── .pre-commit-config.yaml               checks that run before each commit
@@ -185,7 +186,7 @@ When `biber` cannot start, a single-architecture copy is cut once and used inste
 | | `check_style.py` | no | no manual layout, no leftover marker; no person's name outside the acknowledgements, no e-mail address, no internal URL |
 | `make verify` | `check_build.py` | after a build | the log has no undefined reference, missing character or overfull line; the PDF has its metadata, embedded fonts, extractable text and no `??` |
 | `make links` | `check_links.py` | no | every URL of the bibliography and of the text still answers |
-| `make test` | Ruff, ty, pytest | no | the scripts themselves are formatted, linted, type-checked and tested; the rulesets, the workflows and the links of the documentation agree with the repository |
+| `make test` | Ruff, ty, pytest | no | the scripts themselves are formatted, linted, type-checked and tested; the rulesets, the workflows, the editor files and the links of the documentation agree with the repository |
 | `make hooks` | pre-commit | no | the hooks on every file: file hygiene, actionlint and zizmor on the workflows, and the checks above |
 | `make check` | `lint`, `test`, a fresh `build`, `verify` | yes | what CI runs, hooks and links apart |
 
@@ -232,3 +233,4 @@ release is all it takes to update what readers download.
 | Release published by `gh`, in the workflow that builds | no third-party action in the only job that can write; the PDFs of a release are the ones the checks of the same run accepted |
 | TeX Live image pinned to a digest, no cache in the build | the same commit gives the same PDF; nothing a release publishes comes from a cache |
 | Names of people only in the acknowledgements, enforced by a script | the repository is public; a rule that is not checked is eventually broken |
+| Editor files that only call `make` | one way to build: the button of the editor, the terminal and CI run the same commands; a test fails when a task names a target the Makefile no longer has |

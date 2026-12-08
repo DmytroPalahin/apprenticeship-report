@@ -15,6 +15,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
   release
 - **Acknowledgements** of the report in both READMEs, in the language of each; a test keeps
   the people a README thanks those of the report
+- **VS Code** builds the report through `make`: build tasks and LaTeX Workshop recipes in
+  `.vscode/`, no build and no formatting of LaTeX on save
+- **`make draft FILE=src/<lang>/<path>.tex`**: the chapter of one file, as an editor names it
+  (`make watch` takes it too)
 
 ---
 

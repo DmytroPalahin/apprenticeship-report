@@ -1,0 +1,70 @@
+{
+  "version": "2.0.0",
+  "presentation": {
+    "reveal": "always",
+    "panel": "shared",
+    "clear": true
+  },
+  "problemMatcher": [],
+  "tasks": [
+    {
+      "label": "Report: French edition",
+      "detail": "make fr: dist/apprenticeship-report-fr.pdf",
+      "type": "process",
+      "command": "make",
+      "args": ["fr"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Report: English edition",
+      "detail": "make en: dist/apprenticeship-report-en.pdf",
+      "type": "process",
+      "command": "make",
+      "args": ["en"],
+      "group": "build"
+    },
+    {
+      "label": "Report: both editions",
+      "detail": "make: both PDFs in dist/",
+      "type": "process",
+      "command": "make",
+      "args": ["build"],
+      "group": "build"
+    },
+    {
+      "label": "Report: draft of the open file",
+      "detail": "make draft FILE=<open file>: its chapter alone, in less than a minute",
+      "type": "process",
+      "command": "make",
+      "args": ["draft", "FILE=${relativeFile}"],
+      "group": "build"
+    },
+    {
+      "label": "Report: check the sources",
+      "detail": "make lint: structure, references, style, confidentiality",
+      "type": "process",
+      "command": "make",
+      "args": ["lint"],
+      "group": "test"
+    },
+    {
+      "label": "Report: everything CI runs",
+      "detail": "make check: lint, test, a fresh build and verify",
+      "type": "process",
+      "command": "make",
+      "args": ["check"],
+      "group": "test"
+    },
+    {
+      "label": "Social preview: both themes",
+      "detail": "make social: social-preview/social-preview-{dark,light}.png",
+      "type": "process",
+      "command": "make",
+      "args": ["social"],
+      "group": "build"
+    }
+  ]
+}
