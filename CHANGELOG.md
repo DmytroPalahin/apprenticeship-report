@@ -7,6 +7,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Changed
+
+- **`.editorconfig`** is the file of my template, the same as in my other projects: the
+  editor writes every text file in UTF-8 with `LF` line endings, one final newline and no
+  space at the end of a line, and indents each file type as the project does. It corrects
+  the indentation the previous file gave to `pyproject.toml`, to `social-preview/build.sh`
+  and to the rulesets; its `apprenticeship-report` section holds what differs here: four
+  spaces in the rulesets
+
 ---
 
 ## [v1.1.0] - 2026-12-08
