@@ -7,6 +7,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+---
+
+## [v1.1.0] - 2026-12-08
+
+Tooling and documentation around the report: its pages are those of v1.0.0.
+
 ### Added
 
 - **Social preview** of the repository, the card shown when its link is shared: drawn in TikZ
@@ -71,5 +77,6 @@ Compared with the original semester reports:
   report, is described in its final state
 - glossaries and bibliographies are merged, cleaned and split into terms and acronyms
 
-[Unreleased]: https://github.com/DmytroPalahin/apprenticeship-report/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/apprenticeship-report/compare/v1.1.0...HEAD
+[v1.1.0]: https://github.com/DmytroPalahin/apprenticeship-report/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/DmytroPalahin/apprenticeship-report/releases/tag/v1.0.0
