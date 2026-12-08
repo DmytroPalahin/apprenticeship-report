@@ -13,7 +13,7 @@ repos:
     hooks:
       - id: check-yaml                     # workflows, dependabot.yml, this file
       - id: check-toml                     # pyproject.toml
-      - id: check-json                     # the rulesets of .github/rulesets/
+      - id: check-json                     # the rulesets of .github/rulesets/, the files of .vscode/
       - id: check-merge-conflict           # <<<<<<< left in a file
       - id: check-case-conflict            # Figure.tex and figure.tex: one file on macOS
       - id: check-added-large-files
@@ -60,10 +60,10 @@ repos:
         files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: pytest
-        name: pytest (unit tests, links of the Markdown files, rulesets, workflows)
+        name: pytest (unit tests, links of the Markdown files, rulesets, workflows, editor files)
         entry: uv run --quiet pytest -q
         language: unsupported
-        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
+        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|\.vscode/|\.gitignore$|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
         pass_filenames: false
       - id: zizmor
         name: zizmor (security of the workflows, dependabot.yml and this file)
