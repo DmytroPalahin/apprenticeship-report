@@ -590,3 +590,10 @@ CLAUDE.local.md
 /src/*.ist
 # social preview built straight from the editor (default variant): the published files are the PNGs
 /social-preview/social-preview.pdf
+# VS Code: the block above ignores .vscode; the repository shares the three files that
+# make the editor build with `make` (tasks, LaTeX Workshop recipes, recommended extensions)
+!/.vscode/
+/.vscode/*
+!/.vscode/tasks.json
+!/.vscode/settings.json
+!/.vscode/extensions.json
