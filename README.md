@@ -147,6 +147,9 @@ make draft ONLY=year-2/s1          # one chapter of the French edition
 make draft ONLY=year-2/s1 L=en     # the same chapter in English
 ```
 
+In VS Code, the build task and the button of LaTeX Workshop run the same commands:
+[CONTRIBUTING.md](CONTRIBUTING.md#building-from-vs-code).
+
 ---
 
 ## 🧰 Commands
@@ -194,6 +197,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 ├── docs/                               architecture, authoring guide, previews
 ├── social-preview/                     card shown when the repository is shared (TikZ, PNG)
 ├── .github/                            workflows, rulesets of main and of the tags, Dependabot
+├── .vscode/                            build tasks and LaTeX Workshop recipes: the editor runs make
 ├── Makefile                            every command, the same locally and in CI
 └── pyproject.toml, uv.lock             Python tools and their pinned versions
 ```
@@ -211,7 +215,7 @@ make draft ONLY=year-2/s1 L=en     # the same chapter in English
 | [`check_links.py`](scripts/check_links.py) | every URL of the bibliography and of the text still answers |
 | Ruff, ty, pytest | the scripts themselves: formatted, linted, type-checked, and covered by more than 200 unit tests |
 | actionlint, zizmor | the workflows: their syntax, the shell of their steps, their security (permissions, pinned actions and images, no cache in a release build) |
-| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens, each README thanks the people the report thanks |
+| [`test_rulesets.py`](tests/test_rulesets.py), [`test_workflows.py`](tests/test_workflows.py), [`test_docs.py`](tests/test_docs.py), [`test_editor.py`](tests/test_editor.py) | the repository itself: the check `main` requires is a job of the workflow, every action is pinned to a commit, every link of the documentation opens, each README thanks the people the report thanks, the editor files name targets of the Makefile |
 
 ---
 
